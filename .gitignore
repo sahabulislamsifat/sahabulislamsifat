@@ -8,4 +8,8 @@ node_modules/
 .next/
 dist/
 
-
+# Local AI Agent Skill Caches
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
