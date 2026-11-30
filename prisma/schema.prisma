@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProjectCategory {
+  FULL_STACK
+  INTERACTIVE_3D
+  AGENCY
+}
+
+enum SkillTier {
+  CORE_STACK
+  PROJECT_EXPERIENCE
+  CURRENTLY_EXPLORING
+}
+
+model OwnerAuth {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  totpEnabled Boolean  @default(false)
+  totpSecret  String?  // AES-256-GCM encrypted at rest
+  updatedAt   DateTime @updatedAt
+}
+
+// Atomic Draft/Live single-row configuration snapshot
+model SiteConfig {
+  id             String   @id @default("primary")
+  draftRevision  Int      @default(1)
+  liveRevision   Int      @default(1)
+  hasUnpublished Boolean  @default(false)
+  draftPayload   Json     // Identity, SEO, Hero, 6 Stack Layers, Contact, Resume meta
+  livePayload    Json     // Read exclusively by cached public routes
+  publishedAt    DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Project {
+  id             String          @id @default(cuid())
+  slug           String          @unique
+  title          String
+  tagline        String
+  overview       String
+  role           String
+  category       ProjectCategory
+  statusLabel    String          // e.g., "Engineered Platform", "Live", "Shipped", "Architecture Case Study"
+  previewVariant String          // "booking" | "sneaker3d" | "agency" | "marketplace" | "bidding"
+  liveUrl        String?
+  repoUrl        String?
+  techStack      String[]
+  layersTouched  String[]        // ["Interface", "Motion & 3D", "API", "Access", "Data", "Release"]
+  caseStudyMd    String          @db.Text
+  featured       Boolean         @default(true)
+  isPublished    Boolean         @default(true)
+  sortOrder      Int             @default(0)
+  coverMediaId   String?
+  coverMedia     MediaAsset?     @relation(fields: [coverMediaId], references: [id], onDelete: SetNull)
+  updatedAt      DateTime        @updatedAt
+}
+
+model Experience {
+  id            String   @id @default(cuid())
+  organization  String
+  role          String
+  location      String?
+  periodLabel   String   // Verified v1.2 ranges: "Aug 2025 – Present" | "Jun 2025 – Present" | "Dec 2015 – Present"
+  summary       String
+  highlights    String[]
+  techStack     String[]
+  layersTouched String[]
+  isCurrent     Boolean  @default(false)
+  showOnResume  Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  updatedAt     DateTime @updatedAt
+}
+
+model Capability {
+  id        String    @id @default(cuid())
+  name      String
+  tier      SkillTier
+  category  String    // "Frontend" | "Motion & 3D" | "Backend & Data" | "Tools & Exploration"
+  sortOrder Int       @default(0)
+}
+
+model StoryChapter {
+  id            String   @id @default(cuid())
+  chapterNumber Int      @unique
+  eyebrow       String
+  title         String
+  bodyMd        String   @db.Text
+  takeawayLabel String   @default("What stayed with me")
+  takeawayQuote String
+  updatedAt     DateTime @updatedAt
+}
+
+model NowEntry {
+  id        String   @id @default(cuid())
+  bucket    String   // "Building" | "Exploring" | "Growing"
+  title     String
+  detail    String
+  sortOrder Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model ProfileLink {
+  id          String  @id @default(cuid())
+  label       String
+  handle      String
+  description String
+  url         String
+  category    String  // "Work" | "Social"
+  iconKey     String  // "github" | "linkedin" | "facebook" | "globe" | "mail"
+  featured    Boolean @default(false)
+  sortOrder   Int     @default(0)
+}
+
+model MediaAsset {
+  id        String    @id @default(cuid())
+  key       String    @unique // Cloudflare R2 object key
+  url       String
+  filename  String
+  mimeType  String
+  sizeBytes Int
+  width     Int?
+  height    Int?
+  altText   String?
+  createdAt DateTime  @default(now())
+  projects  Project[]
+}
+
+model PageView {
+  id        String   @id @default(cuid())
+  path      String
+  referrer  String?  // Hostname only, no query params
+  device    String?  // "desktop" | "mobile"
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([path, createdAt])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  action    String   // "SAVE_DRAFT" | "PUBLISH_LIVE" | "UPLOAD_MEDIA" | "UPDATE_PROJECT"
+  target    String   // e.g., "Hero", "Project: Anticyber"
+  summary   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

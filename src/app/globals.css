@@ -1,0 +1,206 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Global Corner Radius Standard: strict 0.25rem (rounded-sm) */
+  --radius-xs: 0.125rem;
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+
+  /* Semantic Surface & Ink Tokens */
+  --color-canvas: var(--bg-canvas);
+  --color-subtle: var(--bg-subtle);
+  --color-surface: var(--bg-surface);
+  --color-surface-hover: var(--bg-surface-hover);
+  --color-glass: var(--bg-glass);
+  --color-admin-sidebar: var(--admin-sidebar-bg);
+  --color-admin-card: var(--admin-card-bg);
+  --color-admin-border: var(--admin-card-border);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+
+  /* Selectable Accent Tokens */
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+
+  /* Elevation Shadows */
+  --shadow-pill: var(--shadow-pill);
+  --shadow-card: var(--shadow-card);
+
+  /* shadcn/ui Semantic Bridges */
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
+  --color-card: var(--bg-surface);
+  --color-card-foreground: var(--text-primary);
+  --color-popover: var(--bg-surface);
+  --color-popover-foreground: var(--text-primary);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-fg);
+  --color-secondary: var(--bg-subtle);
+  --color-secondary-foreground: var(--text-primary);
+  --color-muted: var(--bg-subtle);
+  --color-muted-foreground: var(--text-secondary);
+  --color-accent-foreground: var(--accent-fg);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border-subtle);
+  --color-input: var(--border-strong);
+  --color-ring: var(--accent);
+}
+
+/* Global Corner Radius & Dark Baseline (Default: dark + sky) */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --radius: 0.25rem;
+
+  --bg-canvas: #07090d;
+  --bg-subtle: #0c1017;
+  --bg-surface: #0f141d;
+  --bg-surface-hover: #151c28;
+  --bg-glass: rgba(13, 17, 24, 0.78);
+  --admin-bg-gradient: radial-gradient(circle at 20% 0%, #101826 0%, #090c12 55%, #06080c 100%);
+  --admin-sidebar-bg: rgba(12, 16, 23, 0.88);
+  --admin-card-bg: rgba(17, 22, 31, 0.72);
+  --admin-card-border: rgba(255, 255, 255, 0.08);
+  --text-primary: #f4f6fa;
+  --text-secondary: #98a2b3;
+  --text-muted: #646f82;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --shadow-pill: 0 12px 36px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 40px rgba(0, 0, 0, 0.35);
+  --destructive: #ef4444;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-canvas: #ffffff;
+  --bg-subtle: #f7f8fa;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f3f5f8;
+  --bg-glass: rgba(255, 255, 255, 0.78);
+  --admin-bg-gradient: radial-gradient(circle at 15% 10%, #e4effd 0%, #f1f5fb 48%, #f7f9fc 100%);
+  --admin-sidebar-bg: rgba(246, 249, 253, 0.82);
+  --admin-card-bg: rgba(255, 255, 255, 0.76);
+  --admin-card-border: rgba(15, 23, 42, 0.08);
+  --text-primary: #0b0f17;
+  --text-secondary: #525b6a;
+  --text-muted: #848e9e;
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
+  --shadow-pill: 0 8px 30px rgba(15, 23, 42, 0.08);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.05);
+  --destructive: #dc2626;
+}
+
+/* 6 Selectable Accents (Default: sky) */
+:root,
+[data-accent="sky"] {
+  --accent: #0ea5e9;
+  --accent-soft: rgba(14, 165, 233, 0.15);
+  --accent-fg: #04121b;
+}
+
+[data-accent="cobalt"] {
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.14);
+  --accent-fg: #ffffff;
+}
+
+[data-accent="azure"] {
+  --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.15);
+  --accent-fg: #ffffff;
+}
+
+[data-accent="tangerine"] {
+  --accent: #f97316;
+  --accent-soft: rgba(249, 115, 22, 0.15);
+  --accent-fg: #ffffff;
+}
+
+[data-accent="violet"] {
+  --accent: #8b5cf6;
+  --accent-soft: rgba(139, 92, 246, 0.15);
+  --accent-fg: #ffffff;
+}
+
+[data-accent="mint"] {
+  --accent: #10b981;
+  --accent-soft: rgba(16, 185, 129, 0.15);
+  --accent-fg: #031912;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Reduced-Motion Accessibility Safeguard */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Crisp Print Styles */
+@media print {
+  @page {
+    margin: 1.25cm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0b0f17 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  article,
+  section,
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+}
