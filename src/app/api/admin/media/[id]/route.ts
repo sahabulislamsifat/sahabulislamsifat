@@ -1,7 +1,51 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ownerAuthErrorResponse, requireOwnerSession } from "@/lib/auth";
+import {
+  adminMutationErrorResponse,
+  readValidatedJson,
+  recordDraftMutationInTx,
+} from "@/lib/admin-mutations";
 import { db } from "@/lib/db";
 import { deleteR2Object, isR2Configured } from "@/lib/r2";
+import { mediaAltTextSchema } from "@/lib/validations";
+
+export async function PATCH(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    await requireOwnerSession();
+
+    const body = await readValidatedJson(request, mediaAltTextSchema);
+    if (!body.ok) {
+      return body.response;
+    }
+
+    const { id } = await context.params;
+    const result = await db.$transaction(async (tx) => {
+      const updated = await tx.mediaAsset.update({
+        where: { id },
+        data: {
+          altText: body.data.altText,
+        },
+      });
+
+      const revision = await recordDraftMutationInTx(tx, {
+        action: "UPDATE_MEDIA",
+        target: `Media: ${updated.filename}`,
+        summary: updated.altText
+          ? `Updated alt text on ${updated.filename}.`
+          : `Cleared alt text on ${updated.filename}.`,
+      });
+
+      return { asset: updated, revision };
+    });
+
+    return NextResponse.json(result, { status: 200 });
+  } catch (error) {
+    return adminMutationErrorResponse(error);
+  }
+}
 
 export async function DELETE(
   _request: NextRequest,

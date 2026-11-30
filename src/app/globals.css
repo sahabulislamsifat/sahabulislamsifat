@@ -77,7 +77,7 @@
   --admin-card-border: rgba(255, 255, 255, 0.08);
   --text-primary: #f4f6fa;
   --text-secondary: #98a2b3;
-  --text-muted: #646f82;
+  --text-muted: #828fa4;
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
   --shadow-pill: 0 12px 36px rgba(0, 0, 0, 0.45);
@@ -99,7 +99,7 @@
   --admin-card-border: rgba(15, 23, 42, 0.08);
   --text-primary: #0b0f17;
   --text-secondary: #525b6a;
-  --text-muted: #848e9e;
+  --text-muted: #616b7c;
   --border-subtle: rgba(15, 23, 42, 0.08);
   --border-strong: rgba(15, 23, 42, 0.14);
   --shadow-pill: 0 8px 30px rgba(15, 23, 42, 0.08);
@@ -183,7 +183,26 @@
 /* Crisp Print Styles */
 @media print {
   @page {
+    size: A4;
     margin: 1.25cm;
+  }
+
+  :root,
+  [data-theme="dark"],
+  [data-theme="light"] {
+    color-scheme: light !important;
+    --bg-canvas: #ffffff !important;
+    --bg-subtle: #f7f8fa !important;
+    --bg-surface: #ffffff !important;
+    --bg-surface-hover: #f3f5f8 !important;
+    --bg-glass: #ffffff !important;
+    --text-primary: #0b0f17 !important;
+    --text-secondary: #374151 !important;
+    --text-muted: #525b6a !important;
+    --border-subtle: rgba(15, 23, 42, 0.14) !important;
+    --border-strong: rgba(15, 23, 42, 0.24) !important;
+    --shadow-card: none !important;
+    --shadow-pill: none !important;
   }
 
   html,

@@ -6,6 +6,7 @@ import {
   DEFAULT_RESOLVED_THEME,
   buildThemeInitScript,
 } from "@/lib/theme";
+import { getLiveSeoContext } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
@@ -21,29 +22,46 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://sahabulislamsifat.web.app"),
-  title: {
-    default: "Sahabul Islam Sifat",
-    template: "%s — Sahabul Islam Sifat",
-  },
-  description:
-    "Personal portfolio and engineering workspace of Sahabul Islam Sifat.",
-  openGraph: {
-    type: "website",
-    url: "https://sahabulislamsifat.web.app",
-    siteName: "Sahabul Islam Sifat",
-    title: "Sahabul Islam Sifat",
-    description:
-      "Personal portfolio and engineering workspace of Sahabul Islam Sifat.",
-  },
-  twitter: {
-    card: "summary",
-    title: "Sahabul Islam Sifat",
-    description:
-      "Personal portfolio and engineering workspace of Sahabul Islam Sifat.",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { siteConfig, siteUrl } = await getLiveSeoContext();
+  const ogImage = siteConfig.seo.ogImageUrl
+    ? [
+        {
+          url: siteConfig.seo.ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: siteConfig.seo.title,
+        },
+      ]
+    : undefined;
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: siteConfig.seo.title,
+      template: `%s — ${siteConfig.identity.fullName}`,
+    },
+    description: siteConfig.seo.description,
+    authors: [{ name: siteConfig.identity.fullName, url: siteUrl }],
+    creator: siteConfig.identity.fullName,
+    openGraph: {
+      type: "website",
+      url: siteUrl,
+      siteName: siteConfig.identity.fullName,
+      title: siteConfig.seo.title,
+      description: siteConfig.seo.description,
+      ...(ogImage ? { images: ogImage } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: siteConfig.seo.title,
+      description: siteConfig.seo.description,
+      ...(siteConfig.seo.ogImageUrl
+        ? { images: [siteConfig.seo.ogImageUrl] }
+        : {}),
+    },
+  };
+}
 
 const THEME_INIT_SCRIPT = buildThemeInitScript();
 

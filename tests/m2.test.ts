@@ -163,7 +163,7 @@ test("entity Zod schemas validate verified portfolio shapes and reject invalid i
         statusLabel: "Building thoughtful web systems",
       },
       seo: {
-        siteUrl: "https://sahabulislamsifat.web.app",
+        siteUrl: "https://sahabulislamsifat.vercel.app",
         title: "Sahabul Islam Sifat",
         description: "Personal portfolio of Sahabul Islam Sifat.",
         ogImageUrl: null,

@@ -228,9 +228,115 @@ export const profileLinkSchema = z
 export type PresignMediaInput = z.infer<typeof presignMediaSchema>;
 export type ConfirmMediaInput = z.infer<typeof confirmMediaSchema>;
 export type SiteConfigPayload = z.infer<typeof siteConfigDraftSchema>;
+
+export function parseSiteConfigPayload(raw: unknown): SiteConfigPayload {
+  const parsed = siteConfigDraftSchema.parse(raw);
+
+  try {
+    const parsedUrl = new URL(parsed.seo.siteUrl);
+    if (parsedUrl.hostname.toLowerCase().endsWith(".web.app")) {
+      const normalizedUrl =
+        process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "") ||
+        "https://sahabulislamsifat.vercel.app";
+      return {
+        ...parsed,
+        seo: {
+          ...parsed.seo,
+          siteUrl: normalizedUrl,
+        },
+      };
+    }
+  } catch {
+    // Keep validated value if URL parsing fails
+  }
+
+  return parsed;
+}
 export type ProjectInput = z.infer<typeof projectSchema>;
 export type ExperienceInput = z.infer<typeof experienceSchema>;
 export type CapabilityInput = z.infer<typeof capabilitySchema>;
 export type StoryChapterInput = z.infer<typeof storyChapterSchema>;
 export type NowEntryInput = z.infer<typeof nowEntrySchema>;
 export type ProfileLinkInput = z.infer<typeof profileLinkSchema>;
+
+export const trackDeviceSchema = z.enum(["desktop", "mobile"]);
+
+export const trackPageViewSchema = z
+  .object({
+    path: z
+      .string()
+      .trim()
+      .min(1)
+      .max(240)
+      .refine((p) => p.startsWith("/") && !p.startsWith("//"), {
+        message: "Path must be a clean internal route starting with /.",
+      })
+      .refine((p) => !p.includes("?") && !p.includes("#"), {
+        message: "Path must not contain query parameters or fragments.",
+      })
+      .refine(
+        (p) =>
+          p !== "/admin" &&
+          !p.startsWith("/admin/") &&
+          p !== "/api" &&
+          !p.startsWith("/api/") &&
+          !p.startsWith("/_next/"),
+        {
+          message: "Telemetry path is restricted to public portfolio routes.",
+        }
+      ),
+    referrer: z.string().trim().max(500).nullable().optional(),
+    device: trackDeviceSchema.optional(),
+  })
+  .strict();
+
+export type TrackPageViewInput = z.infer<typeof trackPageViewSchema>;
+
+export const siteConfigPatchSchema = siteConfigDraftSchema.partial().strict();
+
+export const mediaAltTextSchema = z
+  .object({
+    altText: z.string().trim().max(240).nullable(),
+  })
+  .strict();
+
+export const trafficRangeSchema = z.enum(["24h", "7d", "30d"]);
+
+export const projectPatchSchema = projectSchema.partial().strict();
+export const experiencePatchSchema = experienceSchema.partial().strict();
+export const capabilityPatchSchema = capabilitySchema.partial().strict();
+export const storyChapterPatchSchema = storyChapterSchema.partial().strict();
+export const nowEntryPatchSchema = nowEntrySchema.partial().strict();
+export const profileLinkPatchSchema = profileLinkSchema.partial().strict();
+
+export const totpManageActionSchema = z.discriminatedUnion("action", [
+  z
+    .object({
+      action: z.literal("setup"),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("enable"),
+      secret: z.string().trim().min(16).max(64),
+      setupToken: z.string().trim().min(16).max(128),
+      code: z
+        .string()
+        .trim()
+        .regex(/^\d{6}$/, "Enter a valid 6-digit authenticator code."),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("disable"),
+      code: z
+        .string()
+        .trim()
+        .regex(/^\d{6}$/, "Enter your current 6-digit code to disable 2FA."),
+    })
+    .strict(),
+]);
+
+export type SiteConfigPatchInput = z.infer<typeof siteConfigPatchSchema>;
+export type TrafficRangeInput = z.infer<typeof trafficRangeSchema>;
+export type TotpManageActionInput = z.infer<typeof totpManageActionSchema>;

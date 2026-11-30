@@ -80,17 +80,17 @@ export function LoginPanel({
           borderColor: "var(--admin-card-border)",
         }}
       >
-        <div className="mb-6 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface font-mono text-xs font-semibold text-text-primary">
               SI
             </div>
-            <div>
+            <div className="min-w-0">
               <h1 className="text-base font-semibold tracking-tight text-text-primary">
                 Control Plane Access
               </h1>
-              <p className="font-mono text-xs text-text-secondary">
-                sahabulislamsifat.web.app
+              <p className="truncate font-mono text-xs text-text-secondary">
+                sahabulislamsifat.vercel.app
               </p>
             </div>
           </div>

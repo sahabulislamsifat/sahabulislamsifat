@@ -1,7 +1,7 @@
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { db } from "@/lib/db";
 import {
-  siteConfigDraftSchema,
+  parseSiteConfigPayload,
   type SiteConfigPayload,
 } from "@/lib/validations";
 
@@ -40,7 +40,7 @@ export const getLiveSiteConfig = unstable_cache(
     return {
       liveRevision: config.liveRevision,
       publishedAt: config.publishedAt.toISOString(),
-      payload: siteConfigDraftSchema.parse(config.livePayload),
+      payload: parseSiteConfigPayload(config.livePayload),
     };
   },
   ["portfolio-live-site-config"],
@@ -141,14 +141,16 @@ export const getProfileLinks = unstable_cache(
 );
 
 /**
- * Invalidate Cloud Run / Next.js data and route caches after atomic Publish.
- * Uses Next.js 16 two-argument revalidateTag(tag, profile) signature.
+ * Invalidate Vercel / Next.js data and route caches immediately after atomic Publish.
+ * Uses Next.js 16 `{ expire: 0 }` profile inside Route Handlers so the next request
+ * renders fresh data rather than serving stale content.
  */
 export function revalidatePortfolioCache(projectSlugs: string[] = []): void {
-  revalidateTag(PORTFOLIO_CACHE_TAG, "max");
+  revalidateTag(PORTFOLIO_CACHE_TAG, { expire: 0 });
   for (const path of PUBLIC_REVALIDATE_PATHS) {
     revalidatePath(path);
   }
+  revalidatePath("/work/[slug]", "page");
   for (const slug of projectSlugs) {
     revalidatePath(`/work/${slug}`);
   }
