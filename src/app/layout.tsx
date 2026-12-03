@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Hind_Siliguri } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { AppProviders } from "@/components/providers/app-providers";
 import {
   DEFAULT_ACCENT,
@@ -115,6 +116,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col font-sans bg-canvas text-foreground">
         <AppProviders>{children}</AppProviders>
+        <Analytics />
       </body>
     </html>
   );
