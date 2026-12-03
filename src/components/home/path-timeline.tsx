@@ -147,6 +147,8 @@ function DepthGauge({
   const deepest =
     litIndices.length > 0 ? Math.max(...litIndices) : 0;
   const gap = 14 + litIndices.length * 3;
+  const isOfficeFoundation =
+    litIndices.length === 0 && role?.id === "exp-office-operations";
 
   return (
     <div className="mt-12 hidden lg:block" aria-hidden="true">
@@ -191,13 +193,16 @@ function DepthGauge({
               ? pickLocalizedText(locale, role.role, role.roleBn).trim()
               : "—"}
           </span>
-          <span className="mono-label shrink-0 text-primary-text">
-            {litIndices.length} / {stackLayers.length}{" "}
-            {locale === "bn" ? "লেয়ার" : "layers"}
+          <span className="mono-label text-right text-primary-text">
+            {isOfficeFoundation
+              ? locale === "bn"
+                ? `০ / ${new Intl.NumberFormat("bn-BD").format(stackLayers.length)} লেয়ার · অফিস ও অপারেশনসের ভিত্তি`
+                : `0 / ${stackLayers.length} LAYERS · OFFICE & OPERATIONS FOUNDATION`
+              : `${litIndices.length} / ${stackLayers.length} ${locale === "bn" ? "লেয়ার" : "layers"}`}
           </span>
         </p>
         <p className="mono-label m-0 text-muted-foreground">
-          {role
+          {role && !isOfficeFoundation
             ? `${pickLocalizedText(locale, role.organization, role.organizationBn).trim()} · ${pickLocalizedText(locale, role.periodLabel, role.periodLabelBn).trim()}`
             : ""}
         </p>
@@ -263,7 +268,7 @@ export function PathTimeline({
       aria-labelledby={titleId}
     >
       <div className="grid min-w-0 gap-x-[clamp(40px,6vw,96px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div className="min-w-0">
+        <div className="min-w-0 lg:h-full">
           <div className="lg:sticky lg:top-[calc(var(--dock-space-top)+40px)]">
             <SectionHeading
               id={titleId}
@@ -273,13 +278,11 @@ export function PathTimeline({
               description={messages.trajectory.description}
               className="lg:mb-0"
             />
-            {activeLitIndices.length > 0 ? (
-              <DepthGauge
-                role={active}
-                stackLayers={stackLayers}
-                litIndices={activeLitIndices}
-              />
-            ) : null}
+            <DepthGauge
+              role={active}
+              stackLayers={stackLayers}
+              litIndices={activeLitIndices}
+            />
           </div>
         </div>
 

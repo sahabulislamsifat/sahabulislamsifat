@@ -5,12 +5,7 @@ import Link from "next/link";
 import { Check, Copy } from "lucide-react";
 import { Monogram } from "@/components/chrome/chrome-icons";
 import { DeferredHeroStack } from "@/components/home/deferred-hero-stack";
-import {
-  groupShortWords,
-  HERO_CSS,
-  splitHeadline,
-  useHeroScroll,
-} from "@/components/home/stack-trace-data";
+import { splitHeadline } from "@/components/home/stack-trace-data";
 import { Magnetic } from "@/components/motion/home-motion";
 import { useHydratedLocale } from "@/components/providers/locale-provider";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -19,8 +14,6 @@ import { pickLocalizedText } from "@/lib/i18n/localize";
 import type { SiteConfigPayload } from "@/lib/validations";
 import { cn } from "@/lib/utils";
 
-const WORD_START_MS = 160;
-const WORD_STEP_MS = 60;
 interface HeroSectionProps {
   siteConfig: SiteConfigPayload;
 }
@@ -28,39 +21,13 @@ interface HeroSectionProps {
 function Headline({ title }: { title: string }) {
   const { lead, accent } = splitHeadline(title);
 
-  const word = (text: string, index: number, accented: boolean) => (
-    <span
-      key={`${text}-${index}`}
-      className={cn(
-        "hero-word",
-        accented && "text-accent-gradient pr-[0.04em] pb-[0.06em]"
-      )}
-      style={{ "--w": index } as React.CSSProperties}
-    >
-      {text}
-    </span>
-  );
-
-  const join = (words: string[], offset: number, accented: boolean) =>
-    groupShortWords(words).flatMap((group, groupIndex) => [
-      groupIndex > 0 ? " " : null,
-      <span key={`group-${offset + group.start}`} className="hero-group">
-        {group.words.flatMap((text, index) => [
-          index > 0 ? " " : null,
-          word(text, offset + group.start + index, accented),
-        ])}
-      </span>,
-    ]);
-
   return (
     <>
-      <span className="hero-lead">{join(lead, 0, false)}</span>
+      {lead.join(" ")}
       {accent.length > 0 ? (
         <>
           {" "}
-          <span className="hero-accent">
-            {join(accent, lead.length, true)}
-          </span>
+          <span className="text-accent-gradient">{accent.join(" ")}</span>
         </>
       ) : null}
     </>
@@ -107,11 +74,8 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
       messages.hero.defaultSecondaryCta
     : hero.secondaryCtaLabel || messages.hero.defaultSecondaryCta;
 
-  const sectionRef = React.useRef<HTMLElement>(null);
   const [copiedEmail, setCopiedEmail] = React.useState(false);
   const copyTimerRef = React.useRef<number | null>(null);
-
-  useHeroScroll(sectionRef);
 
   React.useEffect(() => {
     return () => {
@@ -136,30 +100,16 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
     }
   }
 
-  const wordCount = displayHeadline
-    .replaceAll("[", "")
-    .replaceAll("]", "")
-    .split(/\s+/u)
-    .filter(Boolean).length;
-  const afterTitle = WORD_START_MS + wordCount * WORD_STEP_MS;
-  const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
-
   return (
     <section
-      ref={sectionRef}
       aria-labelledby="hero-title"
       data-slot="home-hero"
       className="relative min-w-0 overflow-x-clip pt-[clamp(16px,3vw,40px)] pb-[calc(var(--section-space)/2)] lg:flex lg:min-h-[min(calc(100svh-var(--dock-space-top)),980px)] lg:flex-col lg:justify-center lg:pb-[clamp(72px,8vw,112px)]"
     >
-      <style dangerouslySetInnerHTML={{ __html: HERO_CSS }} />
-
       <div className="grid min-w-0 items-center gap-x-[clamp(32px,5vw,68px)] gap-y-10 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)]">
-        <div className="hero-copy min-w-0">
+        <div className="min-w-0">
           {/* Top Architectural Identity Strip */}
-          <div
-            className="hero-fade flex min-w-0 flex-wrap items-center gap-3.5"
-            style={delay(0)}
-          >
+          <div className="flex min-w-0 flex-wrap items-center gap-3.5">
             <Monogram
               monogram={identity.monogram}
               avatarUrl={identity.avatarUrl}
@@ -191,17 +141,11 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
             <Headline title={displayHeadline} />
           </h1>
 
-          <p
-            className="hero-fade mt-6 mb-0 max-w-[54ch] text-lead text-ink-soft"
-            style={delay(afterTitle + 80)}
-          >
+          <p className="mt-6 mb-0 max-w-[54ch] text-lead text-ink-soft">
             {displaySubheadline}
           </p>
 
-          <div
-            className="hero-fade mt-8 flex min-w-0 flex-wrap items-center gap-3"
-            style={delay(afterTitle + 180)}
-          >
+          <div className="mt-8 flex min-w-0 flex-wrap items-center gap-3">
             <Magnetic className="max-sm:w-full">
               <Link
                 href="#work"
@@ -249,10 +193,7 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
           </div>
 
           {/* Dynamic Verified Engineering Metric Strip */}
-          <dl
-            className="hero-fade mt-8 grid grid-cols-1 overflow-hidden rounded-sm border border-line bg-surface-translucent sm:grid-cols-3"
-            style={delay(afterTitle + 240)}
-          >
+          <dl className="mt-8 grid grid-cols-1 overflow-hidden rounded-sm border border-line bg-surface-translucent sm:grid-cols-3">
             {hero.metrics.slice(0, 3).map((metric, idx, list) => {
               const localizedLabel = pickLocalizedText(
                 locale,
@@ -301,7 +242,7 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
           </dl>
         </div>
 
-        <div className="hero-side min-w-0 w-full max-lg:mx-auto max-lg:max-w-[580px]">
+        <div className="min-w-0 w-full max-lg:mx-auto max-lg:max-w-[580px]">
           <DeferredHeroStack layers={stackLayers} />
         </div>
       </div>
