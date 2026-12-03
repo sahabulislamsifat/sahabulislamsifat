@@ -14,6 +14,18 @@ function buildImageRemotePatterns(): RemotePattern[] {
       protocol: "https",
       hostname: "**.sahabulislamsifat.me",
     },
+    {
+      protocol: "https",
+      hostname: "lh3.googleusercontent.com",
+    },
+    {
+      protocol: "https",
+      hostname: "avatars.githubusercontent.com",
+    },
+    {
+      protocol: "https",
+      hostname: "drive.google.com",
+    },
   ];
 
   const r2PublicBaseUrl = process.env.R2_PUBLIC_BASE_URL?.trim();
@@ -37,7 +49,7 @@ function buildImageRemotePatterns(): RemotePattern[] {
 
 const nextConfig: NextConfig = {
   images: {
-    qualities: [75, 90],
+    qualities: [75, 80, 90],
     remotePatterns: buildImageRemotePatterns(),
   },
   async headers() {
@@ -82,14 +94,6 @@ const nextConfig: NextConfig = {
         ],
       },
     ];
-  },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
   },
 };
 
