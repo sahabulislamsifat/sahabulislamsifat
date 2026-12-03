@@ -40,6 +40,8 @@ export type NowEntryMinAggregateOutputType = {
   title: string | null
   detail: string | null
   sortOrder: number | null
+  titleBn: string | null
+  detailBn: string | null
   updatedAt: Date | null
 }
 
@@ -49,6 +51,8 @@ export type NowEntryMaxAggregateOutputType = {
   title: string | null
   detail: string | null
   sortOrder: number | null
+  titleBn: string | null
+  detailBn: string | null
   updatedAt: Date | null
 }
 
@@ -58,6 +62,8 @@ export type NowEntryCountAggregateOutputType = {
   title: number
   detail: number
   sortOrder: number
+  titleBn: number
+  detailBn: number
   updatedAt: number
   _all: number
 }
@@ -77,6 +83,8 @@ export type NowEntryMinAggregateInputType = {
   title?: true
   detail?: true
   sortOrder?: true
+  titleBn?: true
+  detailBn?: true
   updatedAt?: true
 }
 
@@ -86,6 +94,8 @@ export type NowEntryMaxAggregateInputType = {
   title?: true
   detail?: true
   sortOrder?: true
+  titleBn?: true
+  detailBn?: true
   updatedAt?: true
 }
 
@@ -95,6 +105,8 @@ export type NowEntryCountAggregateInputType = {
   title?: true
   detail?: true
   sortOrder?: true
+  titleBn?: true
+  detailBn?: true
   updatedAt?: true
   _all?: true
 }
@@ -191,6 +203,8 @@ export type NowEntryGroupByOutputType = {
   title: string
   detail: string
   sortOrder: number
+  titleBn: string | null
+  detailBn: string | null
   updatedAt: Date
   _count: NowEntryCountAggregateOutputType | null
   _avg: NowEntryAvgAggregateOutputType | null
@@ -223,6 +237,8 @@ export type NowEntryWhereInput = {
   title?: Prisma.StringFilter<"NowEntry"> | string
   detail?: Prisma.StringFilter<"NowEntry"> | string
   sortOrder?: Prisma.IntFilter<"NowEntry"> | number
+  titleBn?: Prisma.StringNullableFilter<"NowEntry"> | string | null
+  detailBn?: Prisma.StringNullableFilter<"NowEntry"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"NowEntry"> | Date | string
 }
 
@@ -232,6 +248,8 @@ export type NowEntryOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   detail?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  titleBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  detailBn?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -244,6 +262,8 @@ export type NowEntryWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"NowEntry"> | string
   detail?: Prisma.StringFilter<"NowEntry"> | string
   sortOrder?: Prisma.IntFilter<"NowEntry"> | number
+  titleBn?: Prisma.StringNullableFilter<"NowEntry"> | string | null
+  detailBn?: Prisma.StringNullableFilter<"NowEntry"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"NowEntry"> | Date | string
 }, "id">
 
@@ -253,6 +273,8 @@ export type NowEntryOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   detail?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  titleBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  detailBn?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.NowEntryCountOrderByAggregateInput
   _avg?: Prisma.NowEntryAvgOrderByAggregateInput
@@ -270,6 +292,8 @@ export type NowEntryScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"NowEntry"> | string
   detail?: Prisma.StringWithAggregatesFilter<"NowEntry"> | string
   sortOrder?: Prisma.IntWithAggregatesFilter<"NowEntry"> | number
+  titleBn?: Prisma.StringNullableWithAggregatesFilter<"NowEntry"> | string | null
+  detailBn?: Prisma.StringNullableWithAggregatesFilter<"NowEntry"> | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"NowEntry"> | Date | string
 }
 
@@ -279,6 +303,8 @@ export type NowEntryCreateInput = {
   title: string
   detail: string
   sortOrder?: number
+  titleBn?: string | null
+  detailBn?: string | null
   updatedAt?: Date | string
 }
 
@@ -288,6 +314,8 @@ export type NowEntryUncheckedCreateInput = {
   title: string
   detail: string
   sortOrder?: number
+  titleBn?: string | null
+  detailBn?: string | null
   updatedAt?: Date | string
 }
 
@@ -297,6 +325,8 @@ export type NowEntryUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   detail?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -306,6 +336,8 @@ export type NowEntryUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   detail?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -315,6 +347,8 @@ export type NowEntryCreateManyInput = {
   title: string
   detail: string
   sortOrder?: number
+  titleBn?: string | null
+  detailBn?: string | null
   updatedAt?: Date | string
 }
 
@@ -324,6 +358,8 @@ export type NowEntryUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   detail?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -333,6 +369,8 @@ export type NowEntryUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   detail?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -342,6 +380,8 @@ export type NowEntryCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   detail?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  titleBn?: Prisma.SortOrder
+  detailBn?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -355,6 +395,8 @@ export type NowEntryMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   detail?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  titleBn?: Prisma.SortOrder
+  detailBn?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -364,6 +406,8 @@ export type NowEntryMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   detail?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  titleBn?: Prisma.SortOrder
+  detailBn?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -379,6 +423,8 @@ export type NowEntrySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   title?: boolean
   detail?: boolean
   sortOrder?: boolean
+  titleBn?: boolean
+  detailBn?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["nowEntry"]>
 
@@ -388,6 +434,8 @@ export type NowEntrySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   title?: boolean
   detail?: boolean
   sortOrder?: boolean
+  titleBn?: boolean
+  detailBn?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["nowEntry"]>
 
@@ -397,6 +445,8 @@ export type NowEntrySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   title?: boolean
   detail?: boolean
   sortOrder?: boolean
+  titleBn?: boolean
+  detailBn?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["nowEntry"]>
 
@@ -406,10 +456,12 @@ export type NowEntrySelectScalar = {
   title?: boolean
   detail?: boolean
   sortOrder?: boolean
+  titleBn?: boolean
+  detailBn?: boolean
   updatedAt?: boolean
 }
 
-export type NowEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bucket" | "title" | "detail" | "sortOrder" | "updatedAt", ExtArgs["result"]["nowEntry"]>
+export type NowEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bucket" | "title" | "detail" | "sortOrder" | "titleBn" | "detailBn" | "updatedAt", ExtArgs["result"]["nowEntry"]>
 
 export type $NowEntryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "NowEntry"
@@ -420,6 +472,8 @@ export type $NowEntryPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     title: string
     detail: string
     sortOrder: number
+    titleBn: string | null
+    detailBn: string | null
     updatedAt: Date
   }, ExtArgs["result"]["nowEntry"]>
   composites: {}
@@ -849,6 +903,8 @@ export interface NowEntryFieldRefs {
   readonly title: Prisma.FieldRef<"NowEntry", 'String'>
   readonly detail: Prisma.FieldRef<"NowEntry", 'String'>
   readonly sortOrder: Prisma.FieldRef<"NowEntry", 'Int'>
+  readonly titleBn: Prisma.FieldRef<"NowEntry", 'String'>
+  readonly detailBn: Prisma.FieldRef<"NowEntry", 'String'>
   readonly updatedAt: Prisma.FieldRef<"NowEntry", 'DateTime'>
 }
     

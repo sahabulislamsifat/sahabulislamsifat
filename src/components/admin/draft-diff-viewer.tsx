@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUp, CheckCircle2, RotateCcw } from "lucide-react";
+import { ArrowUp, CheckCircle2, Loader2, RotateCcw } from "lucide-react";
 import {
   AdminFrostedCard,
   AdminWorkspaceHeader,
@@ -10,6 +10,7 @@ import {
 import { useAdminWorkspace } from "@/components/admin/admin-workspace-context";
 import { Button } from "@/components/ui/button";
 import type { AdminChangesPayload } from "@/lib/admin-data";
+import { adminFetch } from "@/lib/admin-fetch";
 
 const FMT_TIME = new Intl.DateTimeFormat("en-US", {
   timeZone: "Asia/Dhaka",
@@ -34,21 +35,20 @@ export function DraftDiffViewer({
   async function handleDiscard() {
     setDiscarding(true);
     try {
-      const response = await fetch("/api/admin/site-config/discard", {
-        method: "POST",
-      });
-      const data = (await response.json()) as {
+      const result = await adminFetch<{
         draftRevision?: number;
         liveRevision?: number;
         hasUnpublished?: boolean;
         publishedAt?: string;
-        error?: string;
-      };
-      if (!response.ok) {
-        notify("error", data.error ?? "Failed to discard SiteConfig draft.");
+      }>("/api/admin/site-config/discard", {
+        method: "POST",
+      });
+      if (!result.ok) {
+        notify("error", result.error);
         return;
       }
 
+      const data = result.data;
       applyRevisionUpdate({
         draftRevision: data.draftRevision,
         liveRevision: data.liveRevision,
@@ -63,7 +63,7 @@ export function DraftDiffViewer({
       notify("success", "Reset SiteConfig draftPayload back to live state.");
       router.refresh();
     } catch {
-      notify("error", "Network error resetting SiteConfig draft.");
+      notify("error", "Unexpected error resetting SiteConfig draft.");
     } finally {
       setDiscarding(false);
     }
@@ -103,7 +103,11 @@ export function DraftDiffViewer({
                 onClick={() => void handleDiscard()}
                 className="font-mono text-xs"
               >
-                <RotateCcw className="size-3.5" />
+                {discarding ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <RotateCcw className="size-3.5" />
+                )}
                 <span>
                   {discarding ? "Resetting..." : "Discard draft changes"}
                 </span>
@@ -117,7 +121,11 @@ export function DraftDiffViewer({
               onClick={() => void handlePublishFromChanges()}
               className="font-mono text-xs"
             >
-              <ArrowUp className="size-3.5" />
+              {isPublishing ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <ArrowUp className="size-3.5" />
+              )}
               <span>
                 {isPublishing ? "Publishing..." : "Publish changes live"}
               </span>
@@ -160,32 +168,32 @@ export function DraftDiffViewer({
                 {changes.siteConfigDiffs.map((diff) => (
                   <div
                     key={diff.field}
-                    className="rounded-sm border border-border-subtle bg-subtle p-3.5"
+                    className="cms-nested p-4"
                   >
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] tracking-[0.12em] text-accent uppercase">
+                      <span className="font-mono text-[10px] tracking-[0.12em] text-primary-text uppercase">
                         {diff.section} · {diff.label}
                       </span>
-                      <span className="font-mono text-[10px] text-text-muted">
+                      <span className="font-mono text-[10px] text-muted-foreground">
                         {diff.field}
                       </span>
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                      <div className="rounded-sm border border-border-subtle bg-surface/70 p-2.5">
-                        <div className="mb-1 font-mono text-[10px] text-text-muted uppercase">
+                      <div className="rounded-sm border border-line bg-surface-solid/75 p-3">
+                        <div className="mb-1 font-mono text-[10px] text-muted-foreground uppercase">
                           Live (r{revision.liveRevision})
                         </div>
-                        <div className="text-xs break-words text-text-secondary">
+                        <div className="text-xs break-words text-ink-soft">
                           {diff.liveValue}
                         </div>
                       </div>
 
-                      <div className="rounded-sm border border-accent/35 bg-accent-soft p-2.5">
-                        <div className="mb-1 font-mono text-[10px] text-accent uppercase">
+                      <div className="rounded-sm border border-primary-line bg-primary-soft p-3">
+                        <div className="mb-1 font-mono text-[10px] text-primary-text uppercase">
                           Draft (r{revision.draftRevision})
                         </div>
-                        <div className="text-xs break-words text-text-primary">
+                        <div className="text-xs break-words text-foreground">
                           {diff.draftValue}
                         </div>
                       </div>
@@ -219,7 +227,7 @@ export function DraftDiffViewer({
                     className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
-                      <span className="mr-2 rounded-sm border border-border-subtle bg-subtle px-1.5 py-0.5 font-mono text-[10px] text-text-primary">
+                      <span className="mr-2 rounded-xs border border-line bg-(--cms-well) px-2 py-0.5 font-mono text-[10px] text-foreground">
                         {entry.action}
                       </span>
                       <span className="text-xs font-medium text-text-primary">

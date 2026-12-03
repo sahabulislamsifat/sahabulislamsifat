@@ -55,11 +55,15 @@ export const ModelName = {
   SiteConfig: 'SiteConfig',
   Project: 'Project',
   Experience: 'Experience',
+  SkillTrack: 'SkillTrack',
   Capability: 'Capability',
+  Certificate: 'Certificate',
   StoryChapter: 'StoryChapter',
   NowEntry: 'NowEntry',
+  FieldNote: 'FieldNote',
   ProfileLink: 'ProfileLink',
   MediaAsset: 'MediaAsset',
+  VideoShowcase: 'VideoShowcase',
   PageView: 'PageView',
   ActivityLog: 'ActivityLog'
 } as const
@@ -99,7 +103,9 @@ export const SiteConfigScalarFieldEnum = {
   draftPayload: 'draftPayload',
   livePayload: 'livePayload',
   publishedAt: 'publishedAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  githubSnapshot: 'githubSnapshot',
+  githubSyncedAt: 'githubSyncedAt'
 } as const
 
 export type SiteConfigScalarFieldEnum = (typeof SiteConfigScalarFieldEnum)[keyof typeof SiteConfigScalarFieldEnum]
@@ -113,6 +119,7 @@ export const ProjectScalarFieldEnum = {
   overview: 'overview',
   role: 'role',
   category: 'category',
+  productType: 'productType',
   statusLabel: 'statusLabel',
   previewVariant: 'previewVariant',
   liveUrl: 'liveUrl',
@@ -121,9 +128,19 @@ export const ProjectScalarFieldEnum = {
   layersTouched: 'layersTouched',
   caseStudyMd: 'caseStudyMd',
   featured: 'featured',
+  showInMobileShowcase: 'showInMobileShowcase',
   isPublished: 'isPublished',
   sortOrder: 'sortOrder',
+  coverImageUrl: 'coverImageUrl',
+  galleryUrls: 'galleryUrls',
   coverMediaId: 'coverMediaId',
+  titleBn: 'titleBn',
+  taglineBn: 'taglineBn',
+  overviewBn: 'overviewBn',
+  roleBn: 'roleBn',
+  caseStudyMdBn: 'caseStudyMdBn',
+  productTypeBn: 'productTypeBn',
+  statusLabelBn: 'statusLabelBn',
   updatedAt: 'updatedAt'
 } as const
 
@@ -143,21 +160,74 @@ export const ExperienceScalarFieldEnum = {
   isCurrent: 'isCurrent',
   showOnResume: 'showOnResume',
   sortOrder: 'sortOrder',
+  organizationBn: 'organizationBn',
+  roleBn: 'roleBn',
+  locationBn: 'locationBn',
+  periodLabelBn: 'periodLabelBn',
+  summaryBn: 'summaryBn',
+  highlightsBn: 'highlightsBn',
   updatedAt: 'updatedAt'
 } as const
 
 export type ExperienceScalarFieldEnum = (typeof ExperienceScalarFieldEnum)[keyof typeof ExperienceScalarFieldEnum]
 
 
+export const SkillTrackScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  name: 'name',
+  nameBn: 'nameBn',
+  description: 'description',
+  descriptionBn: 'descriptionBn',
+  iconKey: 'iconKey',
+  sortOrder: 'sortOrder',
+  isVisible: 'isVisible',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SkillTrackScalarFieldEnum = (typeof SkillTrackScalarFieldEnum)[keyof typeof SkillTrackScalarFieldEnum]
+
+
 export const CapabilityScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  nameBn: 'nameBn',
   tier: 'tier',
   category: 'category',
-  sortOrder: 'sortOrder'
+  sortOrder: 'sortOrder',
+  trackId: 'trackId',
+  categoryBn: 'categoryBn',
+  summary: 'summary',
+  summaryBn: 'summaryBn',
+  deliverables: 'deliverables',
+  deliverablesBn: 'deliverablesBn'
 } as const
 
 export type CapabilityScalarFieldEnum = (typeof CapabilityScalarFieldEnum)[keyof typeof CapabilityScalarFieldEnum]
+
+
+export const CertificateScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  titleBn: 'titleBn',
+  issuer: 'issuer',
+  issuerBn: 'issuerBn',
+  issuedLabel: 'issuedLabel',
+  category: 'category',
+  driveUrl: 'driveUrl',
+  driveFileId: 'driveFileId',
+  previewMediaId: 'previewMediaId',
+  summary: 'summary',
+  summaryBn: 'summaryBn',
+  issuedLabelBn: 'issuedLabelBn',
+  sortOrder: 'sortOrder',
+  isVisible: 'isVisible',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CertificateScalarFieldEnum = (typeof CertificateScalarFieldEnum)[keyof typeof CertificateScalarFieldEnum]
 
 
 export const StoryChapterScalarFieldEnum = {
@@ -168,6 +238,11 @@ export const StoryChapterScalarFieldEnum = {
   bodyMd: 'bodyMd',
   takeawayLabel: 'takeawayLabel',
   takeawayQuote: 'takeawayQuote',
+  eyebrowBn: 'eyebrowBn',
+  titleBn: 'titleBn',
+  bodyMdBn: 'bodyMdBn',
+  takeawayLabelBn: 'takeawayLabelBn',
+  takeawayQuoteBn: 'takeawayQuoteBn',
   updatedAt: 'updatedAt'
 } as const
 
@@ -180,10 +255,32 @@ export const NowEntryScalarFieldEnum = {
   title: 'title',
   detail: 'detail',
   sortOrder: 'sortOrder',
+  titleBn: 'titleBn',
+  detailBn: 'detailBn',
   updatedAt: 'updatedAt'
 } as const
 
 export type NowEntryScalarFieldEnum = (typeof NowEntryScalarFieldEnum)[keyof typeof NowEntryScalarFieldEnum]
+
+
+export const FieldNoteScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  summary: 'summary',
+  bodyMd: 'bodyMd',
+  tags: 'tags',
+  isPublished: 'isPublished',
+  publishedAt: 'publishedAt',
+  titleBn: 'titleBn',
+  summaryBn: 'summaryBn',
+  bodyMdBn: 'bodyMdBn',
+  coverImageUrl: 'coverImageUrl',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FieldNoteScalarFieldEnum = (typeof FieldNoteScalarFieldEnum)[keyof typeof FieldNoteScalarFieldEnum]
 
 
 export const ProfileLinkScalarFieldEnum = {
@@ -191,6 +288,8 @@ export const ProfileLinkScalarFieldEnum = {
   label: 'label',
   handle: 'handle',
   description: 'description',
+  labelBn: 'labelBn',
+  descriptionBn: 'descriptionBn',
   url: 'url',
   category: 'category',
   iconKey: 'iconKey',
@@ -215,6 +314,36 @@ export const MediaAssetScalarFieldEnum = {
 } as const
 
 export type MediaAssetScalarFieldEnum = (typeof MediaAssetScalarFieldEnum)[keyof typeof MediaAssetScalarFieldEnum]
+
+
+export const VideoShowcaseScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  titleBn: 'titleBn',
+  caption: 'caption',
+  captionBn: 'captionBn',
+  category: 'category',
+  categoryBn: 'categoryBn',
+  sourceType: 'sourceType',
+  videoUrl: 'videoUrl',
+  r2Key: 'r2Key',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  durationLabel: 'durationLabel',
+  posterMediaId: 'posterMediaId',
+  posterUrl: 'posterUrl',
+  projectSlug: 'projectSlug',
+  showOnProjectCaseStudy: 'showOnProjectCaseStudy',
+  showOnWorkDemos: 'showOnWorkDemos',
+  showOnStory: 'showOnStory',
+  sortOrder: 'sortOrder',
+  isVisible: 'isVisible',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VideoShowcaseScalarFieldEnum = (typeof VideoShowcaseScalarFieldEnum)[keyof typeof VideoShowcaseScalarFieldEnum]
 
 
 export const PageViewScalarFieldEnum = {
@@ -252,6 +381,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {

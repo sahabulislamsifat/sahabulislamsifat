@@ -39,6 +39,8 @@ export type ProfileLinkMinAggregateOutputType = {
   label: string | null
   handle: string | null
   description: string | null
+  labelBn: string | null
+  descriptionBn: string | null
   url: string | null
   category: string | null
   iconKey: string | null
@@ -51,6 +53,8 @@ export type ProfileLinkMaxAggregateOutputType = {
   label: string | null
   handle: string | null
   description: string | null
+  labelBn: string | null
+  descriptionBn: string | null
   url: string | null
   category: string | null
   iconKey: string | null
@@ -63,6 +67,8 @@ export type ProfileLinkCountAggregateOutputType = {
   label: number
   handle: number
   description: number
+  labelBn: number
+  descriptionBn: number
   url: number
   category: number
   iconKey: number
@@ -85,6 +91,8 @@ export type ProfileLinkMinAggregateInputType = {
   label?: true
   handle?: true
   description?: true
+  labelBn?: true
+  descriptionBn?: true
   url?: true
   category?: true
   iconKey?: true
@@ -97,6 +105,8 @@ export type ProfileLinkMaxAggregateInputType = {
   label?: true
   handle?: true
   description?: true
+  labelBn?: true
+  descriptionBn?: true
   url?: true
   category?: true
   iconKey?: true
@@ -109,6 +119,8 @@ export type ProfileLinkCountAggregateInputType = {
   label?: true
   handle?: true
   description?: true
+  labelBn?: true
+  descriptionBn?: true
   url?: true
   category?: true
   iconKey?: true
@@ -208,6 +220,8 @@ export type ProfileLinkGroupByOutputType = {
   label: string
   handle: string
   description: string
+  labelBn: string | null
+  descriptionBn: string | null
   url: string
   category: string
   iconKey: string
@@ -243,6 +257,8 @@ export type ProfileLinkWhereInput = {
   label?: Prisma.StringFilter<"ProfileLink"> | string
   handle?: Prisma.StringFilter<"ProfileLink"> | string
   description?: Prisma.StringFilter<"ProfileLink"> | string
+  labelBn?: Prisma.StringNullableFilter<"ProfileLink"> | string | null
+  descriptionBn?: Prisma.StringNullableFilter<"ProfileLink"> | string | null
   url?: Prisma.StringFilter<"ProfileLink"> | string
   category?: Prisma.StringFilter<"ProfileLink"> | string
   iconKey?: Prisma.StringFilter<"ProfileLink"> | string
@@ -255,6 +271,8 @@ export type ProfileLinkOrderByWithRelationInput = {
   label?: Prisma.SortOrder
   handle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  labelBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  descriptionBn?: Prisma.SortOrderInput | Prisma.SortOrder
   url?: Prisma.SortOrder
   category?: Prisma.SortOrder
   iconKey?: Prisma.SortOrder
@@ -270,6 +288,8 @@ export type ProfileLinkWhereUniqueInput = Prisma.AtLeast<{
   label?: Prisma.StringFilter<"ProfileLink"> | string
   handle?: Prisma.StringFilter<"ProfileLink"> | string
   description?: Prisma.StringFilter<"ProfileLink"> | string
+  labelBn?: Prisma.StringNullableFilter<"ProfileLink"> | string | null
+  descriptionBn?: Prisma.StringNullableFilter<"ProfileLink"> | string | null
   url?: Prisma.StringFilter<"ProfileLink"> | string
   category?: Prisma.StringFilter<"ProfileLink"> | string
   iconKey?: Prisma.StringFilter<"ProfileLink"> | string
@@ -282,6 +302,8 @@ export type ProfileLinkOrderByWithAggregationInput = {
   label?: Prisma.SortOrder
   handle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  labelBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  descriptionBn?: Prisma.SortOrderInput | Prisma.SortOrder
   url?: Prisma.SortOrder
   category?: Prisma.SortOrder
   iconKey?: Prisma.SortOrder
@@ -302,6 +324,8 @@ export type ProfileLinkScalarWhereWithAggregatesInput = {
   label?: Prisma.StringWithAggregatesFilter<"ProfileLink"> | string
   handle?: Prisma.StringWithAggregatesFilter<"ProfileLink"> | string
   description?: Prisma.StringWithAggregatesFilter<"ProfileLink"> | string
+  labelBn?: Prisma.StringNullableWithAggregatesFilter<"ProfileLink"> | string | null
+  descriptionBn?: Prisma.StringNullableWithAggregatesFilter<"ProfileLink"> | string | null
   url?: Prisma.StringWithAggregatesFilter<"ProfileLink"> | string
   category?: Prisma.StringWithAggregatesFilter<"ProfileLink"> | string
   iconKey?: Prisma.StringWithAggregatesFilter<"ProfileLink"> | string
@@ -314,6 +338,8 @@ export type ProfileLinkCreateInput = {
   label: string
   handle: string
   description: string
+  labelBn?: string | null
+  descriptionBn?: string | null
   url: string
   category: string
   iconKey: string
@@ -326,6 +352,8 @@ export type ProfileLinkUncheckedCreateInput = {
   label: string
   handle: string
   description: string
+  labelBn?: string | null
+  descriptionBn?: string | null
   url: string
   category: string
   iconKey: string
@@ -338,6 +366,8 @@ export type ProfileLinkUpdateInput = {
   label?: Prisma.StringFieldUpdateOperationsInput | string
   handle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  labelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   iconKey?: Prisma.StringFieldUpdateOperationsInput | string
@@ -350,6 +380,8 @@ export type ProfileLinkUncheckedUpdateInput = {
   label?: Prisma.StringFieldUpdateOperationsInput | string
   handle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  labelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   iconKey?: Prisma.StringFieldUpdateOperationsInput | string
@@ -362,6 +394,8 @@ export type ProfileLinkCreateManyInput = {
   label: string
   handle: string
   description: string
+  labelBn?: string | null
+  descriptionBn?: string | null
   url: string
   category: string
   iconKey: string
@@ -374,6 +408,8 @@ export type ProfileLinkUpdateManyMutationInput = {
   label?: Prisma.StringFieldUpdateOperationsInput | string
   handle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  labelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   iconKey?: Prisma.StringFieldUpdateOperationsInput | string
@@ -386,6 +422,8 @@ export type ProfileLinkUncheckedUpdateManyInput = {
   label?: Prisma.StringFieldUpdateOperationsInput | string
   handle?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  labelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   iconKey?: Prisma.StringFieldUpdateOperationsInput | string
@@ -398,6 +436,8 @@ export type ProfileLinkCountOrderByAggregateInput = {
   label?: Prisma.SortOrder
   handle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  labelBn?: Prisma.SortOrder
+  descriptionBn?: Prisma.SortOrder
   url?: Prisma.SortOrder
   category?: Prisma.SortOrder
   iconKey?: Prisma.SortOrder
@@ -414,6 +454,8 @@ export type ProfileLinkMaxOrderByAggregateInput = {
   label?: Prisma.SortOrder
   handle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  labelBn?: Prisma.SortOrder
+  descriptionBn?: Prisma.SortOrder
   url?: Prisma.SortOrder
   category?: Prisma.SortOrder
   iconKey?: Prisma.SortOrder
@@ -426,6 +468,8 @@ export type ProfileLinkMinOrderByAggregateInput = {
   label?: Prisma.SortOrder
   handle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  labelBn?: Prisma.SortOrder
+  descriptionBn?: Prisma.SortOrder
   url?: Prisma.SortOrder
   category?: Prisma.SortOrder
   iconKey?: Prisma.SortOrder
@@ -444,6 +488,8 @@ export type ProfileLinkSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   label?: boolean
   handle?: boolean
   description?: boolean
+  labelBn?: boolean
+  descriptionBn?: boolean
   url?: boolean
   category?: boolean
   iconKey?: boolean
@@ -456,6 +502,8 @@ export type ProfileLinkSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   label?: boolean
   handle?: boolean
   description?: boolean
+  labelBn?: boolean
+  descriptionBn?: boolean
   url?: boolean
   category?: boolean
   iconKey?: boolean
@@ -468,6 +516,8 @@ export type ProfileLinkSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   label?: boolean
   handle?: boolean
   description?: boolean
+  labelBn?: boolean
+  descriptionBn?: boolean
   url?: boolean
   category?: boolean
   iconKey?: boolean
@@ -480,6 +530,8 @@ export type ProfileLinkSelectScalar = {
   label?: boolean
   handle?: boolean
   description?: boolean
+  labelBn?: boolean
+  descriptionBn?: boolean
   url?: boolean
   category?: boolean
   iconKey?: boolean
@@ -487,7 +539,7 @@ export type ProfileLinkSelectScalar = {
   sortOrder?: boolean
 }
 
-export type ProfileLinkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "label" | "handle" | "description" | "url" | "category" | "iconKey" | "featured" | "sortOrder", ExtArgs["result"]["profileLink"]>
+export type ProfileLinkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "label" | "handle" | "description" | "labelBn" | "descriptionBn" | "url" | "category" | "iconKey" | "featured" | "sortOrder", ExtArgs["result"]["profileLink"]>
 
 export type $ProfileLinkPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ProfileLink"
@@ -497,6 +549,8 @@ export type $ProfileLinkPayload<ExtArgs extends runtime.Types.Extensions.Interna
     label: string
     handle: string
     description: string
+    labelBn: string | null
+    descriptionBn: string | null
     url: string
     category: string
     iconKey: string
@@ -929,6 +983,8 @@ export interface ProfileLinkFieldRefs {
   readonly label: Prisma.FieldRef<"ProfileLink", 'String'>
   readonly handle: Prisma.FieldRef<"ProfileLink", 'String'>
   readonly description: Prisma.FieldRef<"ProfileLink", 'String'>
+  readonly labelBn: Prisma.FieldRef<"ProfileLink", 'String'>
+  readonly descriptionBn: Prisma.FieldRef<"ProfileLink", 'String'>
   readonly url: Prisma.FieldRef<"ProfileLink", 'String'>
   readonly category: Prisma.FieldRef<"ProfileLink", 'String'>
   readonly iconKey: Prisma.FieldRef<"ProfileLink", 'String'>

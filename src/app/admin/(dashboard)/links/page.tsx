@@ -15,8 +15,10 @@ export default async function AdminLinksPage() {
       initialLinks={links.map((l) => ({
         id: l.id,
         label: l.label,
+        labelBn: l.labelBn,
         handle: l.handle,
         description: l.description,
+        descriptionBn: l.descriptionBn,
         url: l.url,
         category: l.category === "Social" ? "Social" : "Work",
         iconKey:

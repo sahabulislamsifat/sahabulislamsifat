@@ -1,5 +1,8 @@
+import type { LocaleMessages } from "@/lib/i18n/messages";
+
 export type AdminWorkspaceIconKey =
   | "overview"
+  | "telemetry"
   | "media"
   | "seo"
   | "identity"
@@ -10,139 +13,208 @@ export type AdminWorkspaceIconKey =
   | "projects"
   | "experience"
   | "capabilities"
+  | "certificates"
+  | "notes"
+  | "videos"
   | "links"
   | "changes"
   | "activity";
 
+export type AdminNavGroupKey = keyof LocaleMessages["admin"]["groups"];
+export type AdminNavItemKey = keyof LocaleMessages["admin"]["nav"];
+
 export interface AdminNavItem {
+  navKey: AdminNavItemKey;
   label: string;
   href: string;
-  description: string;
   iconKey: AdminWorkspaceIconKey;
+  description: string;
+  section: "Command" | "Identity" | "Content" | "Release";
 }
 
 export interface AdminNavGroup {
+  groupKey: AdminNavGroupKey;
   group: string;
   items: AdminNavItem[];
 }
 
-/** Strictly the 14 active Control Plane workspaces from MASTER_PLAN.md Section 03. */
-export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
+export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
-    group: "Overview",
+    groupKey: "command",
+    group: "Command",
     items: [
       {
+        navKey: "overview",
         label: "Overview",
         href: "/admin",
-        description: "First-party PageView telemetry, KPIs, top routes, and activity",
         iconKey: "overview",
+        description: "Sync posture, inventory KPIs, and quick workspace access",
+        section: "Command",
+      },
+      {
+        navKey: "telemetry",
+        label: "System & Analytics",
+        href: "/admin/telemetry",
+        iconKey: "telemetry",
+        description: "Traffic spline, referrers, Neon Postgres health & R2 storage",
+        section: "Command",
       },
     ],
   },
   {
-    group: "Assets",
+    groupKey: "identity",
+    group: "Site & Identity",
     items: [
       {
-        label: "Media library",
-        href: "/admin/media",
-        description: "Cloudflare R2 image uploads, alt text, URLs, and cleanup",
-        iconKey: "media",
-      },
-    ],
-  },
-  {
-    group: "Identity",
-    items: [
-      {
-        label: "Site & SEO",
-        href: "/admin/seo",
-        description: "Canonical URL, search title, description, and OG image",
-        iconKey: "seo",
-      },
-      {
-        label: "Identity",
-        href: "/admin/identity",
-        description: "Owner identity, avatar/monogram, philosophy, and TOTP 2FA",
-        iconKey: "identity",
-      },
-      {
-        label: "Home hero",
+        navKey: "hero",
+        label: "Hero & Metrics",
         href: "/admin/hero",
-        description: "Hero headline, CTAs, and 6-layer interactive stack",
         iconKey: "hero",
+        description: "Bilingual headline, CTAs, hero metrics, and stack layers",
+        section: "Identity",
       },
       {
-        label: "Story & Now",
+        navKey: "identity",
+        label: "Identity & Positioning",
+        href: "/admin/identity",
+        iconKey: "identity",
+        description: "Terminal handle, ventures, Dhaka map hubs & quote band",
+        section: "Identity",
+      },
+      {
+        navKey: "story",
+        label: "Biography & Story",
         href: "/admin/story",
-        description: "Story chapters (01 / 04) and living /now focus entries",
         iconKey: "story",
+        description: "Structured education/community bio, 4 chapters & /now",
+        section: "Identity",
       },
       {
-        label: "Contact",
+        navKey: "links",
+        label: "Links & Social",
+        href: "/admin/links",
+        iconKey: "links",
+        description: "Bilingual direct contact channels & social profiles",
+        section: "Identity",
+      },
+      {
+        navKey: "contact",
+        label: "Contact & Availability",
         href: "/admin/contact",
-        description: "Public contact email and availability message",
         iconKey: "contact",
+        description: "Public contact email & bilingual availability note",
+        section: "Identity",
       },
       {
-        label: "Résumé",
+        navKey: "resume",
+        label: "Résumé & Education",
         href: "/admin/resume",
-        description: "Résumé summary and role print visibility toggles",
         iconKey: "resume",
+        description: "CV summary, Dhaka Central University record & teaching",
+        section: "Identity",
+      },
+      {
+        navKey: "seo",
+        label: "SEO & Metadata",
+        href: "/admin/seo",
+        iconKey: "seo",
+        description: "Canonical URL, search metadata, and Open Graph image",
+        section: "Identity",
       },
     ],
   },
   {
-    group: "Work",
+    groupKey: "content",
+    group: "Portfolio & Content",
     items: [
       {
-        label: "Projects",
+        navKey: "projects",
+        label: "Projects (10)",
         href: "/admin/projects",
-        description: "Portfolio case studies, schematics, cover media, and links",
         iconKey: "projects",
+        description: "Bilingual case studies, mobile showcase & R2 covers",
+        section: "Content",
       },
       {
+        navKey: "experience",
         label: "Experience",
         href: "/admin/experience",
-        description: "Verified roles, dates, highlights, and layers owned",
         iconKey: "experience",
+        description: "Career roles, highlights, and résumé visibility",
+        section: "Content",
       },
       {
-        label: "Capabilities",
+        navKey: "capabilities",
+        label: "Skills & Tracks",
         href: "/admin/capabilities",
-        description: "Honest 3-tier technical stack and exploration tracks",
         iconKey: "capabilities",
+        description: "Extensible AI/Full-Stack & creative tracks + skills",
+        section: "Content",
+      },
+      {
+        navKey: "certificates",
+        label: "Certificates",
+        href: "/admin/certificates",
+        iconKey: "certificates",
+        description: "Verified credentials, Google Drive links & R2 previews",
+        section: "Content",
+      },
+      {
+        navKey: "notes",
+        label: "Field Notes",
+        href: "/admin/notes",
+        iconKey: "notes",
+        description: "Bilingual Markdown engineering notes & write-ups",
+        section: "Content",
+      },
+      {
+        navKey: "videos",
+        label: "Videos & Demos",
+        href: "/admin/videos",
+        iconKey: "videos",
+        description: "R2 uploads, external demos & public placements",
+        section: "Content",
       },
     ],
   },
   {
-    group: "Links",
+    groupKey: "release",
+    group: "Assets & Release",
     items: [
       {
-        label: "Profile links",
-        href: "/admin/links",
-        description: "Outbound social, GitHub, and agency bio directory",
-        iconKey: "links",
+        navKey: "media",
+        label: "Media Library",
+        href: "/admin/media",
+        iconKey: "media",
+        description: "Cloudflare R2 images, portraits & alt descriptions",
+        section: "Release",
       },
-    ],
-  },
-  {
-    group: "Release",
-    items: [
       {
-        label: "Changes",
+        navKey: "changes",
+        label: "Changes & Publish",
         href: "/admin/changes",
-        description: "Draft vs. Live diff inspector and publish gate",
         iconKey: "changes",
+        description: "Field-level Draft vs Live diff & ISR revalidation",
+        section: "Release",
       },
       {
-        label: "Activity",
+        navKey: "activity",
+        label: "Activity & Security",
         href: "/admin/activity",
-        description: "Chronological Control Plane mutation and release log",
         iconKey: "activity",
+        description: "Chronological audit logs & TOTP 2FA configuration",
+        section: "Release",
       },
     ],
   },
 ];
 
-export const ADMIN_FLAT_NAV_ITEMS: readonly AdminNavItem[] =
-  ADMIN_NAV_GROUPS.flatMap((group) => group.items);
+export const ADMIN_FLAT_NAV_ITEMS = ADMIN_NAV_GROUPS.flatMap((g) => g.items);
+
+export function getActiveAdminNavItem(pathname: string): AdminNavItem | undefined {
+  return ADMIN_FLAT_NAV_ITEMS.find((item) =>
+    item.href === "/admin"
+      ? pathname === "/admin"
+      : pathname === item.href || pathname.startsWith(`${item.href}/`)
+  );
+}

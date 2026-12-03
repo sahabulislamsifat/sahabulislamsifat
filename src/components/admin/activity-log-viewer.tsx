@@ -7,6 +7,7 @@ import {
   AdminWorkspaceHeader,
 } from "@/components/admin/admin-ui";
 import { Input } from "@/components/ui/input";
+import { useLocale } from "@/components/providers/locale-provider";
 import { cn } from "@/lib/utils";
 
 export interface AdminActivityLogItem {
@@ -18,17 +19,6 @@ export interface AdminActivityLogItem {
 }
 
 type ActivityFilter = "ALL" | "PUBLISH" | "DRAFT" | "ENTITIES" | "MEDIA_SECURITY";
-
-const TIMESTAMP_FMT = new Intl.DateTimeFormat("en-US", {
-  timeZone: "Asia/Dhaka",
-  year: "numeric",
-  month: "short",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-  hour12: false,
-});
 
 function matchesCategory(action: string, filter: ActivityFilter): boolean {
   switch (filter) {
@@ -45,7 +35,11 @@ function matchesCategory(action: string, filter: ActivityFilter): boolean {
         action.includes("CAPABILITY") ||
         action.includes("STORY") ||
         action.includes("NOW") ||
-        action.includes("LINK")
+        action.includes("LINK") ||
+        action.includes("NOTE") ||
+        action.includes("CERTIFICATE") ||
+        action.includes("VIDEO") ||
+        action.includes("SKILL")
       );
     case "MEDIA_SECURITY":
       return action.includes("MEDIA") || action.includes("TOTP");
@@ -59,6 +53,22 @@ export function ActivityLogViewer({
 }) {
   const [filter, setFilter] = React.useState<ActivityFilter>("ALL");
   const [query, setQuery] = React.useState("");
+  const { locale, messages } = useLocale();
+  const text = messages.admin.activity;
+  const timestampFormatter = React.useMemo(
+    () =>
+      new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-US", {
+        timeZone: "Asia/Dhaka",
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      }),
+    [locale]
+  );
 
   const filteredLogs = React.useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -72,19 +82,19 @@ export function ActivityLogViewer({
   }, [filter, initialLogs, query]);
 
   const filterTabs: Array<{ value: ActivityFilter; label: string }> = [
-    { value: "ALL", label: "All Events" },
-    { value: "PUBLISH", label: "Publish" },
-    { value: "DRAFT", label: "Draft Saves" },
-    { value: "ENTITIES", label: "Content Entities" },
-    { value: "MEDIA_SECURITY", label: "Media & Security" },
+    { value: "ALL", label: text.allEvents },
+    { value: "PUBLISH", label: text.publish },
+    { value: "DRAFT", label: text.draftSaves },
+    { value: "ENTITIES", label: text.contentEntities },
+    { value: "MEDIA_SECURITY", label: text.mediaSecurity },
   ];
 
   return (
     <div>
       <AdminWorkspaceHeader
-        eyebrow="RELEASE · AUDIT TRAIL"
-        title="Control Plane Activity Log"
-        description="Immutable chronological ledger of draft saves, media operations, entity edits, TOTP changes, and live releases."
+        eyebrow={text.eyebrow}
+        title={text.title}
+        description={text.description}
       />
 
       <AdminFrostedCard className="space-y-4">
@@ -98,10 +108,10 @@ export function ActivityLogViewer({
                   type="button"
                   onClick={() => setFilter(tab.value)}
                   className={cn(
-                    "rounded-sm border px-2.5 py-1 font-mono text-xs transition-colors",
+                    "h-8 rounded-xs border px-3 font-mono text-xs leading-none transition-colors",
                     active
-                      ? "border-accent bg-accent-soft text-text-primary"
-                      : "border-border-subtle bg-subtle text-text-secondary hover:text-text-primary"
+                      ? "border-primary-line bg-primary-soft text-foreground"
+                      : "border-line bg-(--cms-well) text-ink-soft hover:text-foreground"
                   )}
                 >
                   {tab.label}
@@ -115,21 +125,21 @@ export function ActivityLogViewer({
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter logs..."
-              aria-label="Filter activity log entries"
+              placeholder={text.searchPlaceholder}
+              aria-label={text.searchLabel}
               className="h-8 pl-8 text-xs"
             />
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-sm border border-border-subtle">
+        <div className="overflow-x-auto rounded-sm border border-line bg-(--cms-well)">
           <table className="w-full border-collapse text-left text-xs">
             <thead className="border-b border-border-subtle bg-subtle font-mono text-[10px] tracking-[0.12em] text-text-muted uppercase">
               <tr>
-                <th className="px-3.5 py-2.5">Timestamp (GMT+6)</th>
-                <th className="px-3.5 py-2.5">Action</th>
-                <th className="px-3.5 py-2.5">Target</th>
-                <th className="px-3.5 py-2.5">Summary</th>
+                <th className="px-3.5 py-2.5">{text.timestamp}</th>
+                <th className="px-3.5 py-2.5">{text.action}</th>
+                <th className="px-3.5 py-2.5">{text.target}</th>
+                <th className="px-3.5 py-2.5">{text.summary}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
@@ -139,7 +149,7 @@ export function ActivityLogViewer({
                     colSpan={4}
                     className="px-3.5 py-8 text-center font-mono text-xs text-text-muted"
                   >
-                    No matching activity log entries.
+                    {text.noResults}
                   </td>
                 </tr>
               ) : (
@@ -149,18 +159,19 @@ export function ActivityLogViewer({
                     className="align-top transition-colors hover:bg-surface-hover"
                   >
                     <td className="px-3.5 py-2.5 font-mono whitespace-nowrap text-text-muted tabular-nums">
-                      {TIMESTAMP_FMT.format(new Date(entry.createdAt))}
+                      {timestampFormatter.format(new Date(entry.createdAt))}
                     </td>
                     <td className="px-3.5 py-2.5 whitespace-nowrap">
                       <span
                         className={cn(
-                          "rounded-sm border px-1.5 py-0.5 font-mono text-[10px]",
+                          "rounded-xs border px-2 py-0.5 font-mono text-[10px]",
                           entry.action === "PUBLISH_LIVE"
-                            ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-500"
-                            : "border-border-subtle bg-subtle text-text-primary"
+                            ? "border-success/40 bg-success/12 text-success"
+                            : "border-line bg-surface-solid text-foreground"
                         )}
                       >
-                        {entry.action}
+                        {text.actionLabels[entry.action as keyof typeof text.actionLabels] ??
+                          entry.action.replaceAll("_", " ")}
                       </span>
                     </td>
                     <td className="px-3.5 py-2.5 font-medium whitespace-nowrap text-text-primary">

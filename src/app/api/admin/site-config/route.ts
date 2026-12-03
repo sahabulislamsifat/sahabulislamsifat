@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { computeEffectiveHasUnpublished } from "@/lib/admin-diff";
 import { requireOwnerSession } from "@/lib/auth";
 import {
   adminMutationErrorResponse,
+  countPendingEntityMutationsInTx,
   getOrInitializeSiteConfigRow,
   readValidatedJson,
 } from "@/lib/admin-mutations";
@@ -16,6 +18,11 @@ const SECTION_LABELS: Record<string, string> = {
   seo: "Site & SEO",
   hero: "Home Hero",
   stackLayers: "Home Stack Layers",
+  quoteBand: "Quote Band",
+  ventures: "Ventures & Leadership",
+  globalPresence: "Global Presence & Hubs",
+  biography: "Biography & Education",
+  bilingualOverrides: "Bilingual (বাংলা)",
   contact: "Contact",
   resumeMeta: "Résumé Meta",
 };
@@ -69,11 +76,21 @@ export async function PATCH(request: NextRequest) {
       .join(", ");
 
     const updated = await db.$transaction(async (tx) => {
+      const pendingEntityMutations = await countPendingEntityMutationsInTx(
+        tx,
+        current.publishedAt
+      );
+      const nextHasUnpublished = computeEffectiveHasUnpublished(
+        mergedDraft,
+        current.livePayload,
+        pendingEntityMutations
+      );
+
       const savedConfig = await tx.siteConfig.update({
         where: { id: "primary" },
         data: {
           draftPayload: mergedDraft,
-          hasUnpublished: true,
+          hasUnpublished: nextHasUnpublished,
           draftRevision: { increment: 1 },
         },
         select: {
@@ -89,7 +106,9 @@ export async function PATCH(request: NextRequest) {
         data: {
           action: "SAVE_DRAFT",
           target: targetLabel,
-          summary: `Saved draft revision r${savedConfig.draftRevision} for ${targetLabel}.`,
+          summary: nextHasUnpublished
+            ? `Saved draft revision r${savedConfig.draftRevision} for ${targetLabel}.`
+            : `Updated ${targetLabel} matching live r${savedConfig.liveRevision}; auto-synced draft state.`,
         },
       });
 

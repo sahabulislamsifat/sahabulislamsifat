@@ -2,7 +2,7 @@ import { OG_IMAGE_SIZE, renderPortfolioOgImage } from "@/lib/og-card";
 import { getLiveSeoContext } from "@/lib/seo";
 
 export const alt =
-  "Sahabul Islam Sifat — Design-Minded Full-Stack Web Developer";
+  "Sahabul Islam Sifat — AI-First Full-Stack Web, App & Software Developer";
 export const size = OG_IMAGE_SIZE;
 export const contentType = "image/png";
 

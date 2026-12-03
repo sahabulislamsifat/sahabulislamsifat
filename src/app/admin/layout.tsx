@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: {
-    default: "Control Plane",
-    template: "%s — Control Plane",
+    default: "Sahabul Islam Sifat Admin",
+    template: "%s — Sahabul Islam Sifat Admin",
   },
   robots: {
     index: false,

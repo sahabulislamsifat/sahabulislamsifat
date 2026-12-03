@@ -11,8 +11,8 @@ export function renderPortfolioOgImage({
   subtitle,
   badges,
   monogram = "SI",
-  footerLeft = "Sahabul Islam Sifat · Design-Minded Full-Stack Web Developer",
-  footerRight = "sahabulislamsifat.vercel.app",
+  footerLeft = "Sahabul Islam Sifat · AI-First Full-Stack Web, App & Software Developer",
+  footerRight = "sahabulislamsifat.me",
 }: {
   eyebrow: string;
   title: string;

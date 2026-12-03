@@ -13,3 +13,11 @@ dist/
 .claude/
 .windsurf/
 skills-lock.json
+
+# Local build and verification artifacts
+tsconfig.tsbuildinfo
+.playwright-cli/
+output/
+walkthrough.md
+*_implementation_plan.md
+final_polish_plan.md

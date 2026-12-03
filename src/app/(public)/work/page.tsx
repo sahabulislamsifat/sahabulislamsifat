@@ -1,5 +1,14 @@
 import type { Metadata } from "next";
+import { LocalizedPageHeader } from "@/components/shared/localized-page-header";
+import { PageShell } from "@/components/ui/portfolio-primitives";
 import { WorkIndexClient } from "@/components/work/work-index-client";
+import { VideoShowcaseSection } from "@/components/shared/video-showcase-section";
+import {
+  getGitHubSnapshot,
+  matchPublicProjectRepoStats,
+  type GitHubRepoStats,
+} from "@/lib/github";
+import { BN_MESSAGES, EN_MESSAGES } from "@/lib/i18n/messages";
 import { getWorkIndexData } from "@/lib/public-pages-data";
 import { buildPublicPageMetadata, getLiveSeoContext } from "@/lib/seo";
 
@@ -8,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return buildPublicPageMetadata({
     title: "Work",
-    description: `Selected production web platforms, multi-tenant SaaS systems, creative studio builds, and 3D interfaces by ${siteConfig.identity.fullName}.`,
+    description: `Selected production web platforms, AI-first systems, creative studio builds, and 3D interfaces by ${siteConfig.identity.fullName}.`,
     path: "/work",
     siteConfig,
     siteUrl,
@@ -16,25 +25,36 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function WorkPage() {
-  const { projects } = await getWorkIndexData();
+  const [{ projects, videos }, githubSnapshot] = await Promise.all([
+    getWorkIndexData(),
+    getGitHubSnapshot(),
+  ]);
+
+  const repoStatsBySlug: Record<string, GitHubRepoStats> = {};
+  for (const project of projects) {
+    const matched = matchPublicProjectRepoStats(project.repoUrl, githubSnapshot);
+    if (matched) {
+      repoStatsBySlug[project.slug] = matched;
+    }
+  }
 
   return (
-    <main className="mx-auto max-w-[1160px] px-5 pt-12 pb-24 sm:px-8 lg:pt-16 lg:pb-28">
-      <header className="mb-10 max-w-3xl space-y-4">
-        <p className="font-mono text-[11px] tracking-[0.14em] text-text-muted uppercase">
-          WORK · SELECTED BUILDS
-        </p>
-        <h1 className="text-[clamp(2.25rem,4.4vw,3.75rem)] leading-[1.06] font-bold tracking-[-0.04em] text-text-primary">
-          Production web platforms, systems, and 3D interfaces.
-        </h1>
-        <p className="max-w-[62ch] text-[15.5px] leading-[1.65] text-text-secondary sm:text-[16.5px]">
-          Five verified projects spanning full-stack travel architecture,
-          multi-tenant SaaS systems, creative studio engineering, marketplace
-          workflows, and 60fps interactive 3D graphics.
-        </p>
-      </header>
+    <PageShell width="wide" spacing="compact" data-page="work">
+      <LocalizedPageHeader
+        enEyebrow={EN_MESSAGES.workPage.eyebrow}
+        bnEyebrow={BN_MESSAGES.workPage.eyebrow}
+        enTitle={EN_MESSAGES.workPage.title}
+        bnTitle={BN_MESSAGES.workPage.title}
+        enDescription={EN_MESSAGES.workPage.description}
+        bnDescription={BN_MESSAGES.workPage.description}
+      />
 
-      <WorkIndexClient projects={projects} />
-    </main>
+      <WorkIndexClient projects={projects} repoStatsBySlug={repoStatsBySlug} />
+      <div className="relative z-20 mt-10 bg-background">
+        <div className="bg-surface-solid">
+          <VideoShowcaseSection videos={videos} />
+        </div>
+      </div>
+    </PageShell>
   );
 }

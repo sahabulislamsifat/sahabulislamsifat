@@ -1,12 +1,18 @@
 import type { MetadataRoute } from "next";
-import { getProjectStaticSlugs } from "@/lib/public-pages-data";
+import {
+  getFieldNoteStaticSlugs,
+  getProjectStaticSlugs,
+} from "@/lib/public-pages-data";
 import { buildSitemapEntries, getLiveSeoContext } from "@/lib/seo";
 
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ siteUrl }, projectSlugs] = await Promise.all([
+  const [{ siteUrl }, projectSlugs, noteSlugs] = await Promise.all([
     getLiveSeoContext(),
     getProjectStaticSlugs(),
+    getFieldNoteStaticSlugs(),
   ]);
 
-  return buildSitemapEntries(siteUrl, projectSlugs);
+  return buildSitemapEntries(siteUrl, projectSlugs, noteSlugs);
 }

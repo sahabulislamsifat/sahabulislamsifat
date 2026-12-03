@@ -62,10 +62,20 @@ export type Project = Prisma.ProjectModel
  */
 export type Experience = Prisma.ExperienceModel
 /**
+ * Model SkillTrack
+ * 
+ */
+export type SkillTrack = Prisma.SkillTrackModel
+/**
  * Model Capability
  * 
  */
 export type Capability = Prisma.CapabilityModel
+/**
+ * Model Certificate
+ * 
+ */
+export type Certificate = Prisma.CertificateModel
 /**
  * Model StoryChapter
  * 
@@ -77,6 +87,11 @@ export type StoryChapter = Prisma.StoryChapterModel
  */
 export type NowEntry = Prisma.NowEntryModel
 /**
+ * Model FieldNote
+ * 
+ */
+export type FieldNote = Prisma.FieldNoteModel
+/**
  * Model ProfileLink
  * 
  */
@@ -86,6 +101,11 @@ export type ProfileLink = Prisma.ProfileLinkModel
  * 
  */
 export type MediaAsset = Prisma.MediaAssetModel
+/**
+ * Model VideoShowcase
+ * 
+ */
+export type VideoShowcase = Prisma.VideoShowcaseModel
 /**
  * Model PageView
  * 

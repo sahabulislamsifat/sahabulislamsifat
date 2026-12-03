@@ -27,6 +27,11 @@ function buildProxyRedirectUrl(
   return targetUrl;
 }
 
+function withNoIndexHeader(response: NextResponse): NextResponse {
+  response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  return response;
+}
+
 export const proxy = auth((req) => {
   const { pathname } = req.nextUrl;
   const sessionEmail = req.auth?.user?.email?.trim().toLowerCase();
@@ -35,27 +40,34 @@ export const proxy = auth((req) => {
   if (pathname === "/admin/login" || pathname.startsWith("/admin/login/")) {
     const step = req.nextUrl.searchParams.get("step");
     if (isOwner && step !== "totp") {
-      return NextResponse.redirect(buildProxyRedirectUrl(req, "/admin"));
+      return withNoIndexHeader(
+        NextResponse.redirect(buildProxyRedirectUrl(req, "/admin"))
+      );
     }
-    return NextResponse.next();
+    return withNoIndexHeader(NextResponse.next());
   }
 
   if (pathname.startsWith("/api/admin")) {
     if (!isOwner) {
-      return NextResponse.json(
-        { error: "Unauthorized", code: "UNAUTHENTICATED" },
-        { status: 401 }
+      return withNoIndexHeader(
+        NextResponse.json(
+          { error: "Unauthorized", code: "UNAUTHENTICATED" },
+          { status: 401 }
+        )
       );
     }
-    return NextResponse.next();
+    return withNoIndexHeader(NextResponse.next());
   }
 
   if (pathname.startsWith("/admin")) {
     if (!isOwner) {
-      return NextResponse.redirect(
-        buildProxyRedirectUrl(req, "/admin/login", pathname)
+      return withNoIndexHeader(
+        NextResponse.redirect(
+          buildProxyRedirectUrl(req, "/admin/login", pathname)
+        )
       );
     }
+    return withNoIndexHeader(NextResponse.next());
   }
 
   return NextResponse.next();

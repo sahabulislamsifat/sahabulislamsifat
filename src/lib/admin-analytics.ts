@@ -19,6 +19,19 @@ export interface TopRouteRow {
   sharePct: number;
 }
 
+export interface ReferrerHostRow {
+  host: string;
+  views: number;
+  sharePct: number;
+}
+
+export interface DeviceBreakdownRow {
+  device: "desktop" | "mobile";
+  label: string;
+  views: number;
+  sharePct: number;
+}
+
 const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -185,4 +198,64 @@ export function countUniquePaths(
   views: ReadonlyArray<Pick<RawPageViewRecord, "path">>
 ): number {
   return new Set(views.map((v) => v.path)).size;
+}
+
+/** Aggregate sanitized referrer hostnames from first-party PageView records. */
+export function aggregateReferrerHosts(
+  views: ReadonlyArray<Pick<RawPageViewRecord, "referrer">>,
+  limit = 10
+): ReferrerHostRow[] {
+  if (views.length === 0) return [];
+
+  const counts = new Map<string, number>();
+  for (const row of views) {
+    const rawHost = row.referrer?.trim().toLowerCase();
+    const host = rawHost && rawHost.length > 0 ? rawHost : "(direct)";
+    counts.set(host, (counts.get(host) ?? 0) + 1);
+  }
+
+  const total = views.length;
+  return Array.from(counts.entries())
+    .map(([host, count]) => ({
+      host,
+      views: count,
+      sharePct: Math.round((count / total) * 100),
+    }))
+    .sort((a, b) => b.views - a.views || a.host.localeCompare(b.host))
+    .slice(0, limit);
+}
+
+/** Aggregate Desktop vs. Mobile pageview split without device fingerprinting. */
+export function aggregateDeviceBreakdown(
+  views: ReadonlyArray<Pick<RawPageViewRecord, "device">>
+): DeviceBreakdownRow[] {
+  let desktop = 0;
+  let mobile = 0;
+
+  for (const row of views) {
+    const normalized = row.device?.trim().toLowerCase();
+    if (normalized === "mobile") {
+      mobile += 1;
+    } else {
+      desktop += 1;
+    }
+  }
+
+  const total = desktop + mobile;
+  const pct = (count: number) => (total === 0 ? 0 : Math.round((count / total) * 100));
+
+  return [
+    {
+      device: "desktop",
+      label: "Desktop",
+      views: desktop,
+      sharePct: pct(desktop),
+    },
+    {
+      device: "mobile",
+      label: "Mobile",
+      views: mobile,
+      sharePct: pct(mobile),
+    },
+  ];
 }

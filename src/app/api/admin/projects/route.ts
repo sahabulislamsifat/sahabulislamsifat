@@ -6,6 +6,7 @@ import {
 } from "@/lib/admin-mutations";
 import { requireOwnerSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { normalizeOptionalBn } from "@/lib/i18n/localize";
 import { projectSchema } from "@/lib/validations";
 
 export async function GET() {
@@ -40,20 +41,31 @@ export async function POST(request: NextRequest) {
         data: {
           slug: input.slug,
           title: input.title,
+          titleBn: normalizeOptionalBn(input.titleBn),
           tagline: input.tagline,
+          taglineBn: normalizeOptionalBn(input.taglineBn),
           overview: input.overview,
+          overviewBn: normalizeOptionalBn(input.overviewBn),
           role: input.role,
+          roleBn: normalizeOptionalBn(input.roleBn),
           category: input.category,
+          productType: input.productType,
+          productTypeBn: normalizeOptionalBn(input.productTypeBn),
           statusLabel: input.statusLabel,
+          statusLabelBn: normalizeOptionalBn(input.statusLabelBn),
           previewVariant: input.previewVariant,
           liveUrl: input.liveUrl ?? null,
           repoUrl: input.repoUrl ?? null,
           techStack: input.techStack,
           layersTouched: input.layersTouched,
           caseStudyMd: input.caseStudyMd,
+          caseStudyMdBn: normalizeOptionalBn(input.caseStudyMdBn),
           featured: input.featured,
+          showInMobileShowcase: input.showInMobileShowcase,
           isPublished: input.isPublished,
           sortOrder: input.sortOrder,
+          coverImageUrl: input.coverImageUrl ?? null,
+          galleryUrls: input.galleryUrls,
           coverMediaId: input.coverMediaId ?? null,
         },
         include: {

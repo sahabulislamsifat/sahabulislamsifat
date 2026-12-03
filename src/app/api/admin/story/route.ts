@@ -6,6 +6,7 @@ import {
 } from "@/lib/admin-mutations";
 import { requireOwnerSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { normalizeOptionalBn } from "@/lib/i18n/localize";
 import { storyChapterSchema } from "@/lib/validations";
 
 export async function GET() {
@@ -35,10 +36,15 @@ export async function POST(request: NextRequest) {
         data: {
           chapterNumber: input.chapterNumber,
           eyebrow: input.eyebrow,
+          eyebrowBn: normalizeOptionalBn(input.eyebrowBn),
           title: input.title,
+          titleBn: normalizeOptionalBn(input.titleBn),
           bodyMd: input.bodyMd,
+          bodyMdBn: normalizeOptionalBn(input.bodyMdBn),
           takeawayLabel: input.takeawayLabel,
+          takeawayLabelBn: normalizeOptionalBn(input.takeawayLabelBn),
           takeawayQuote: input.takeawayQuote,
+          takeawayQuoteBn: normalizeOptionalBn(input.takeawayQuoteBn),
         },
       });
 

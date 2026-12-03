@@ -15,5 +15,11 @@ export default async function AdminSeoPage() {
     }),
   ]);
 
-  return <SeoEditor initialSeo={config.draftPayload.seo} mediaOptions={media} />;
+  return (
+    <SeoEditor
+      initialSeo={config.draftPayload.seo}
+      initialIdentity={config.draftPayload.identity}
+      mediaOptions={media}
+    />
+  );
 }

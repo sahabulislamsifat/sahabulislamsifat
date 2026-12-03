@@ -50,6 +50,50 @@ export async function readValidatedJson<TSchema extends z.ZodTypeAny>(
   return { ok: true, data: parsed.data };
 }
 
+export const PENDING_ENTITY_MUTATION_ACTIONS = [
+  "CREATE_PROJECT",
+  "UPDATE_PROJECT",
+  "DELETE_PROJECT",
+  "CREATE_EXPERIENCE",
+  "UPDATE_EXPERIENCE",
+  "DELETE_EXPERIENCE",
+  "CREATE_CAPABILITY",
+  "UPDATE_CAPABILITY",
+  "DELETE_CAPABILITY",
+  "CREATE_SKILL_TRACK",
+  "UPDATE_SKILL_TRACK",
+  "DELETE_SKILL_TRACK",
+  "CREATE_CERTIFICATE",
+  "UPDATE_CERTIFICATE",
+  "DELETE_CERTIFICATE",
+  "CREATE_STORY",
+  "UPDATE_STORY",
+  "CREATE_NOW",
+  "UPDATE_NOW",
+  "DELETE_NOW",
+  "CREATE_NOTE",
+  "UPDATE_NOTE",
+  "DELETE_NOTE",
+  "CREATE_LINK",
+  "UPDATE_LINK",
+  "DELETE_LINK",
+  "CREATE_VIDEO",
+  "UPDATE_VIDEO",
+  "DELETE_VIDEO",
+] as const;
+
+export async function countPendingEntityMutationsInTx(
+  tx: Prisma.TransactionClient,
+  publishedAt: Date
+): Promise<number> {
+  return tx.activityLog.count({
+    where: {
+      createdAt: { gt: publishedAt },
+      action: { in: [...PENDING_ENTITY_MUTATION_ACTIONS] },
+    },
+  });
+}
+
 export interface DraftAuditMetadata {
   action: string;
   target: string;

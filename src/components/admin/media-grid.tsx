@@ -5,22 +5,28 @@ import {
   AlertCircle,
   Check,
   Copy,
+  Loader2,
   Save,
   Trash2,
   Upload,
+  UserCheck,
 } from "lucide-react";
 import {
   AdminFrostedCard,
   AdminWorkspaceHeader,
 } from "@/components/admin/admin-ui";
 import { useAdminWorkspace } from "@/components/admin/admin-workspace-context";
+import { useLocale } from "@/components/providers/locale-provider";
+import { TechBrandIcon } from "@/components/chrome/chrome-icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { adminFetch } from "@/lib/admin-fetch";
+import { getAdminCopy } from "@/lib/i18n/admin-copy";
 import {
   ALLOWED_MEDIA_MIME_TYPES,
-  MAX_MEDIA_SIZE_BYTES,
+  MAX_SERVER_MEDIA_SIZE_BYTES,
+  type SiteConfigPayload,
 } from "@/lib/validations";
-import { cn } from "@/lib/utils";
 
 export interface AdminMediaItem {
   id: string;
@@ -73,7 +79,9 @@ export function MediaGrid({
   initialAssets: AdminMediaItem[];
   r2Configured: boolean;
 }) {
-  const { notify, applyRevisionUpdate } = useAdminWorkspace();
+  const { identity, notify, applyRevisionUpdate } = useAdminWorkspace();
+  const { locale } = useLocale();
+  const copy = (text: string) => getAdminCopy(text, locale);
   const [assets, setAssets] = React.useState(initialAssets);
   const [altDrafts, setAltDrafts] = React.useState<Record<string, string>>(() =>
     Object.fromEntries(initialAssets.map((a) => [a.id, a.altText ?? ""]))
@@ -82,6 +90,9 @@ export function MediaGrid({
   const [uploading, setUploading] = React.useState(false);
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
   const [savingAltId, setSavingAltId] = React.useState<string | null>(null);
+  const [assigningSlotId, setAssigningSlotId] = React.useState<string | null>(
+    null
+  );
   const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(
     null
   );
@@ -106,77 +117,42 @@ export function MediaGrid({
       return;
     }
 
-    if (file.size <= 0 || file.size > MAX_MEDIA_SIZE_BYTES) {
-      notify("error", "File must be larger than 0 bytes and at most 5 MB.");
+    if (file.size <= 0 || file.size > MAX_SERVER_MEDIA_SIZE_BYTES) {
+      notify(
+        "error",
+        "File must be larger than 0 bytes and at most 4 MB for CORS-safe server upload."
+      );
       return;
     }
 
     setUploading(true);
     try {
-      const presignRes = await fetch("/api/admin/media/presign", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          filename: file.name,
-          mimeType: file.type,
-          sizeBytes: file.size,
-        }),
-      });
-      const presignData = (await presignRes.json()) as {
-        uploadUrl?: string;
-        key?: string;
-        publicUrl?: string;
-        error?: string;
-      };
-
-      if (
-        !presignRes.ok ||
-        !presignData.uploadUrl ||
-        !presignData.key ||
-        !presignData.publicUrl
-      ) {
-        notify("error", presignData.error ?? "Failed to create R2 presigned URL.");
-        return;
-      }
-
-      const putRes = await fetch(presignData.uploadUrl, {
-        method: "PUT",
-        headers: { "Content-Type": file.type },
-        body: file,
-      });
-
-      if (!putRes.ok) {
-        notify("error", `Direct R2 upload failed (${putRes.status}).`);
-        return;
-      }
-
       const dims = await readImageDimensions(file);
-      const confirmRes = await fetch("/api/admin/media", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          key: presignData.key,
-          url: presignData.publicUrl,
-          filename: file.name,
-          mimeType: file.type,
-          sizeBytes: file.size,
-          width: dims.width,
-          height: dims.height,
-          altText: file.name.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " "),
-        }),
-      });
+      const defaultAlt = file.name
+        .replace(/\.[^/.]+$/, "")
+        .replace(/[-_]+/g, " ");
 
-      const confirmData = (await confirmRes.json()) as {
-        asset?: AdminMediaItem;
-        error?: string;
-      };
+      const form = new FormData();
+      form.set("file", file);
+      form.set("altText", defaultAlt);
+      if (dims.width) form.set("width", String(dims.width));
+      if (dims.height) form.set("height", String(dims.height));
 
-      if (!confirmRes.ok || !confirmData.asset) {
-        notify("error", confirmData.error ?? "Failed to save MediaAsset record.");
+      const uploadResult = await adminFetch<{ asset?: AdminMediaItem }>(
+        "/api/admin/media/upload",
+        {
+          method: "POST",
+          body: form,
+          timeoutMs: 25_000,
+        }
+      );
+
+      if (!uploadResult.ok || !uploadResult.data.asset) {
+        notify("error", uploadResult.ok ? "Missing uploaded asset payload." : uploadResult.error);
         return;
       }
 
-      const created = confirmData.asset;
+      const created = uploadResult.data.asset;
       setAssets((prev) => [created, ...prev]);
       setAltDrafts((prev) => ({
         ...prev,
@@ -184,7 +160,7 @@ export function MediaGrid({
       }));
       notify("success", `Uploaded ${created.filename} to Cloudflare R2.`);
     } catch {
-      notify("error", "Unexpected error during R2 media upload.");
+      notify("error", "Unexpected error while uploading image.");
     } finally {
       setUploading(false);
     }
@@ -194,38 +170,96 @@ export function MediaGrid({
     setSavingAltId(id);
     try {
       const nextAlt = (altDrafts[id] ?? "").trim() || null;
-      const res = await fetch(`/api/admin/media/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ altText: nextAlt }),
-      });
-
-      const data = (await res.json()) as {
+      const result = await adminFetch<{
         asset?: AdminMediaItem;
         revision?: {
           draftRevision: number;
           liveRevision: number;
           hasUnpublished: boolean;
         };
-        error?: string;
-      };
+      }>(`/api/admin/media/${id}`, {
+        method: "PATCH",
+        body: { altText: nextAlt },
+      });
 
-      if (!res.ok || !data.asset) {
-        notify("error", data.error ?? "Failed to update alt text.");
+      if (!result.ok || !result.data.asset) {
+        notify("error", result.ok ? "Failed to update alt text." : result.error);
         return;
       }
 
       setAssets((prev) =>
         prev.map((item) => (item.id === id ? { ...item, altText: nextAlt } : item))
       );
-      if (data.revision) {
-        applyRevisionUpdate(data.revision);
+      if (result.data.revision) {
+        applyRevisionUpdate(result.data.revision);
       }
       notify("success", "Saved image alt text.");
     } catch {
-      notify("error", "Network error saving alt text.");
+      notify("error", "Unexpected error saving alt text.");
     } finally {
       setSavingAltId(null);
+    }
+  }
+
+  async function handleAssignSlot(
+    asset: AdminMediaItem,
+    slot: "avatarUrl" | keyof SiteConfigPayload["identity"]["mediaSlots"] | "clear"
+  ) {
+    setAssigningSlotId(asset.id);
+    try {
+      const nextIdentity: SiteConfigPayload["identity"] = {
+        ...identity,
+        avatarUrl:
+          slot === "clear"
+            ? identity.avatarUrl === asset.url
+              ? null
+              : identity.avatarUrl
+            : slot === "avatarUrl"
+              ? asset.url
+              : identity.avatarUrl,
+        mediaSlots:
+          slot === "clear"
+            ? Object.fromEntries(
+                Object.entries(identity.mediaSlots).map(([key, url]) => [
+                  key,
+                  url === asset.url ? null : url,
+                ])
+              ) as SiteConfigPayload["identity"]["mediaSlots"]
+            : slot === "avatarUrl"
+              ? identity.mediaSlots
+              : { ...identity.mediaSlots, [slot]: asset.url },
+      };
+      const result = await adminFetch<{
+        draftRevision?: number;
+        liveRevision?: number;
+        hasUnpublished?: boolean;
+        publishedAt?: string;
+        draftPayload?: SiteConfigPayload;
+      }>("/api/admin/site-config", {
+        method: "PATCH",
+        body: { identity: nextIdentity },
+      });
+
+      if (!result.ok || !result.data.draftPayload) {
+        notify("error", result.ok ? "Failed to assign portrait avatar." : result.error);
+        return;
+      }
+
+      const data = result.data;
+      applyRevisionUpdate(
+        {
+          draftRevision: data.draftRevision,
+          liveRevision: data.liveRevision,
+          hasUnpublished: data.hasUnpublished,
+          publishedAt: data.publishedAt,
+        },
+        data.draftPayload?.identity
+      );
+      notify("success", `Assigned ${asset.filename} to the selected draft image slot.`);
+    } catch {
+      notify("error", "Unexpected error updating identity avatar.");
+    } finally {
+      setAssigningSlotId(null);
     }
   }
 
@@ -244,55 +278,63 @@ export function MediaGrid({
   async function handleDelete(id: string) {
     setDeletingId(id);
     try {
-      const res = await fetch(`/api/admin/media/${id}`, {
+      const result = await adminFetch(`/api/admin/media/${id}`, {
         method: "DELETE",
       });
-      const data = (await res.json()) as { error?: string };
-      if (!res.ok) {
-        notify("error", data.error ?? "Failed to delete media asset.");
+      if (!result.ok) {
+        notify("error", result.error);
         return;
       }
 
       setAssets((prev) => prev.filter((item) => item.id !== id));
       setConfirmDeleteId(null);
-      notify("success", "Deleted object from R2 and database.");
+      notify("success", "Deleted object from Cloudflare R2 and Postgres.");
     } catch {
-      notify("error", "Network error deleting media asset.");
+      notify("error", "Unexpected error deleting media asset.");
     } finally {
       setDeletingId(null);
     }
   }
 
   return (
-    <div>
+    <div className="space-y-6">
       <AdminWorkspaceHeader
-        eyebrow="ASSETS · CLOUDFLARE R2"
-        title="Media Library"
-        description="Direct presigned R2 uploads for project showcase imagery, Open Graph previews, and your avatar. Max 5 MB per asset (WebP, PNG, JPEG, AVIF, SVG)."
+        eyebrow="Assets · Cloudflare R2"
+        title="Media library"
+        description="CORS-safe server upload directly into Cloudflare R2 for your portrait avatar, project showcase frames, and Open Graph banners. Up to 4 MB per asset (WebP, PNG, JPEG, AVIF, SVG)."
       />
 
-      {!r2Configured && (
+      <div className="inline-flex items-center gap-2 rounded-xs border border-line bg-surface-solid px-3 py-2 text-xs text-muted-foreground">
+        <TechBrandIcon name="Cloudflare R2" size={15} />
+        <span>{copy("Cloudflare R2 media storage")}</span>
+      </div>
+
+      {!r2Configured ? (
         <div
           role="alert"
-          className="mb-6 flex items-start gap-3 rounded-sm border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-text-primary"
+          className="flex items-start gap-3 rounded-sm border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-foreground"
         >
           <AlertCircle className="mt-0.5 size-4 shrink-0 text-amber-500" />
           <div>
-            <div className="font-semibold">Cloudflare R2 env variables missing</div>
-            <p className="mt-0.5 text-text-secondary">
+            <div className="font-semibold">
+              {copy("Cloudflare R2 env variables missing")}
+            </div>
+            <p className="mt-0.5 text-ink-soft">
               Configure <code className="font-mono">R2_ACCOUNT_ID</code>,{" "}
               <code className="font-mono">R2_ACCESS_KEY_ID</code>,{" "}
               <code className="font-mono">R2_SECRET_ACCESS_KEY</code>,{" "}
               <code className="font-mono">R2_BUCKET_NAME</code>, and{" "}
-              <code className="font-mono">R2_PUBLIC_BASE_URL</code> to upload or delete assets.
+              <code className="font-mono">R2_PUBLIC_BASE_URL</code> to upload or
+              delete assets.
             </p>
           </div>
         </div>
-      )}
+      ) : null}
 
-      {/* Drag-and-Drop Presigned Uploader */}
-      <AdminFrostedCard className="mb-6">
+      {/* Drag-and-Drop Dropzone */}
+      <AdminFrostedCard>
         <div
+          data-dragging={dragActive ? "true" : undefined}
           onDragOver={(e) => {
             e.preventDefault();
             setDragActive(true);
@@ -304,21 +346,19 @@ export function MediaGrid({
             const file = e.dataTransfer.files?.[0];
             if (file) void uploadSingleFile(file);
           }}
-          className={cn(
-            "flex flex-col items-center justify-center rounded-sm border border-dashed p-8 text-center transition-colors",
-            dragActive
-              ? "border-accent bg-accent-soft"
-              : "border-border-strong bg-subtle/40"
-          )}
+          className="cms-dropzone flex flex-col items-center justify-center p-8 text-center"
         >
-          <Upload className="size-6 text-accent" />
-          <p className="mt-3 text-sm font-medium text-text-primary">
+          <span className="grid size-11 place-items-center rounded-sm border border-primary-line bg-primary-soft text-primary-text">
+            <Upload className="size-5" aria-hidden="true" />
+          </span>
+
+          <p className="mt-3 text-sm font-medium text-foreground">
             {uploading
-              ? "Uploading directly to Cloudflare R2..."
-              : "Drop an image here or select a file"}
+              ? copy("Uploading securely to Cloudflare R2...")
+              : copy("Drop an image here or choose a file")}
           </p>
-          <p className="mt-1 font-mono text-xs text-text-muted">
-            WebP · PNG · JPEG · AVIF · SVG up to 5 MB (presigned PUT)
+          <p className="mt-1 font-mono text-xs text-muted-foreground">
+            WebP · PNG · JPEG · AVIF · SVG up to 4 MB
           </p>
 
           <input
@@ -341,9 +381,9 @@ export function MediaGrid({
             size="sm"
             disabled={!r2Configured || uploading}
             onClick={() => fileInputRef.current?.click()}
-            className="mt-4 font-mono text-xs"
+            className="mt-4"
           >
-            {uploading ? "Uploading..." : "Choose image file"}
+            {copy(uploading ? "Uploading..." : "Choose image file")}
           </Button>
         </div>
       </AdminFrostedCard>
@@ -351,122 +391,179 @@ export function MediaGrid({
       {/* Media Assets Grid */}
       {assets.length === 0 ? (
         <AdminFrostedCard className="py-12 text-center">
-          <p className="text-sm font-medium text-text-primary">
+          <p className="text-sm font-medium text-foreground">
             No uploaded R2 media assets yet
           </p>
-          <p className="mt-1 text-xs text-text-muted">
-            Upload images above to attach custom covers in Projects or update your Identity avatar.
+          <p className="mt-1 text-xs text-muted-foreground">
+            Upload your portrait or project covers above, then assign them in
+            one click.
           </p>
         </AdminFrostedCard>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {assets.map((asset) => (
-            <AdminFrostedCard key={asset.id} className="flex flex-col justify-between p-4">
-              <div>
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-border-subtle bg-subtle">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={asset.url}
-                    alt={asset.altText || asset.filename}
-                    className="size-full object-cover"
-                  />
-                </div>
+          {assets.map((asset) => {
+            const assignedSlots = [
+              ["Primary portrait", identity.avatarUrl],
+              ["Navbar", identity.mediaSlots.navbarAvatarUrl],
+              ["Story", identity.mediaSlots.storyPortraitUrl],
+              ["Résumé", identity.mediaSlots.resumePortraitUrl],
+              ["Links", identity.mediaSlots.linksPortraitUrl],
+              ["Open Graph", identity.mediaSlots.ogBannerUrl],
+            ].filter(([, url]) => url === asset.url).map(([label]) => label);
 
-                <div className="mt-3 flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold text-text-primary">
-                      {asset.filename}
+            return (
+              <AdminFrostedCard
+                key={asset.id}
+                className="flex flex-col justify-between p-4"
+              >
+                <div>
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xs bg-(--cms-well)">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={asset.url}
+                      alt={asset.altText || asset.filename}
+                      className="size-full object-cover"
+                    />
+                    {assignedSlots.length ? (
+                      <div className="absolute top-2 right-2 flex max-w-[90%] flex-wrap justify-end gap-1">
+                        {assignedSlots.map((label) => (
+                          <span key={label} className="rounded-xs border border-primary-line bg-surface-solid/90 px-1.5 py-0.5 font-mono text-[9px] text-primary-text backdrop-blur-md">{label}</span>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="mt-3 flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold text-foreground">
+                        {asset.filename}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                        {asset.mimeType} · {formatBytes(asset.sizeBytes)}
+                        {asset.width && asset.height
+                          ? ` · ${asset.width}x${asset.height}`
+                          : ""}
+                      </div>
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] text-text-muted">
-                      {asset.mimeType} · {formatBytes(asset.sizeBytes)}
-                      {asset.width && asset.height
-                        ? ` · ${asset.width}x${asset.height}`
-                        : ""}
-                    </div>
+                  </div>
+
+                  <div className="mt-3 flex gap-1.5">
+                    <Input
+                      value={altDrafts[asset.id] ?? ""}
+                      onChange={(e) =>
+                        setAltDrafts((prev) => ({
+                          ...prev,
+                          [asset.id]: e.target.value,
+                        }))
+                      }
+              placeholder={copy("Accessible alt description...")}
+              aria-label={copy(`Alt text for ${asset.filename}`)}
+                      className="h-9 text-xs"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={savingAltId === asset.id}
+                      onClick={() => void handleSaveAltText(asset.id)}
+              aria-label={copy(`Save alt text for ${asset.filename}`)}
+                      className="h-9 shrink-0 px-2.5"
+                    >
+                      {savingAltId === asset.id ? (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      ) : (
+                        <Save className="size-3.5" />
+                      )}
+                    </Button>
                   </div>
                 </div>
 
-                <div className="mt-3 flex gap-1.5">
-                  <Input
-                    value={altDrafts[asset.id] ?? ""}
-                    onChange={(e) =>
-                      setAltDrafts((prev) => ({
-                        ...prev,
-                        [asset.id]: e.target.value,
-                      }))
-                    }
-                    placeholder="Accessible alt description..."
-                    aria-label={`Alt text for ${asset.filename}`}
-                    className="h-8 text-xs"
-                  />
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={savingAltId === asset.id}
-                    onClick={() => void handleSaveAltText(asset.id)}
-                    aria-label={`Save alt text for ${asset.filename}`}
-                    className="h-8 shrink-0 px-2.5"
-                  >
-                    <Save className="size-3.5" />
-                  </Button>
-                </div>
-              </div>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="outline"
+                      onClick={() => void handleCopyUrl(asset.id, asset.url)}
+                    >
+                      {copiedId === asset.id ? (
+                        <Check className="size-3 text-primary-text" />
+                      ) : (
+                        <Copy className="size-3 text-muted-foreground" />
+                      )}
+                      <span>{copy(copiedId === asset.id ? "Copied" : "Copy URL")}</span>
+                    </Button>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-3">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => void handleCopyUrl(asset.id, asset.url)}
-                  className="h-7 font-mono text-[11px]"
-                >
-                  {copiedId === asset.id ? (
-                    <Check className="size-3 text-accent" />
+                    <label className="inline-flex items-center gap-1.5">
+                      {assigningSlotId === asset.id ? <Loader2 className="size-3 animate-spin" /> : <UserCheck className="size-3" />}
+                      <span className="sr-only">{copy(`Assign image slot for ${asset.filename}`)}</span>
+                      <select
+                        aria-label={copy(`Assign image slot for ${asset.filename}`)}
+                        className="h-7 rounded-xs border border-line bg-surface-solid px-2 text-[11px] text-foreground"
+                        value=""
+                        disabled={assigningSlotId === asset.id}
+                        onChange={(event) => {
+                          const slot = event.currentTarget.value as "avatarUrl" | keyof SiteConfigPayload["identity"]["mediaSlots"] | "clear";
+                          if (slot) void handleAssignSlot(asset, slot);
+                          event.currentTarget.value = "";
+                        }}
+                      >
+                        <option value="">{copy("Assign to Slot ▾")}</option>
+                        <option value="avatarUrl">{copy("Primary Portrait (Default Fallback)")}</option>
+                        <option value="navbarAvatarUrl">{copy("Navbar Avatar")}</option>
+                        <option value="storyPortraitUrl">{copy("Story Hero Portrait")}</option>
+                        <option value="resumePortraitUrl">{copy("Résumé Headshot")}</option>
+                        <option value="linksPortraitUrl">{copy("Links Calling Card")}</option>
+                        <option value="ogBannerUrl">{copy("Default Open Graph Banner")}</option>
+                        <option value="clear">{copy("Clear slots assigned to this image")}</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  {confirmDeleteId === asset.id ? (
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="destructive"
+                        disabled={deletingId === asset.id}
+                        onClick={() => void handleDelete(asset.id)}
+                      >
+                        {deletingId === asset.id ? (
+                          <>
+                            <Loader2 className="size-3 animate-spin" />
+                            <span>{copy("Deleting...")}</span>
+                          </>
+                        ) : (
+                          copy("Confirm")
+                        )}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="ghost"
+                        onClick={() => setConfirmDeleteId(null)}
+                      >
+                        {copy("Cancel")}
+                      </Button>
+                    </div>
                   ) : (
-                    <Copy className="size-3 text-text-muted" />
-                  )}
-                  <span>{copiedId === asset.id ? "Copied" : "Copy URL"}</span>
-                </Button>
-
-                {confirmDeleteId === asset.id ? (
-                  <div className="flex items-center gap-1.5">
                     <Button
                       type="button"
-                      size="sm"
-                      variant="destructive"
-                      disabled={deletingId === asset.id}
-                      onClick={() => void handleDelete(asset.id)}
-                      className="h-7 font-mono text-[11px]"
-                    >
-                      {deletingId === asset.id ? "Deleting..." : "Confirm"}
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
+                      size="xs"
                       variant="ghost"
-                      onClick={() => setConfirmDeleteId(null)}
-                      className="h-7 font-mono text-[11px]"
+                      disabled={!r2Configured}
+                      onClick={() => setConfirmDeleteId(asset.id)}
+                      className="text-muted-foreground hover:text-destructive"
                     >
-                      Cancel
+                      <Trash2 className="size-3" />
+                      <span>{copy("Delete")}</span>
                     </Button>
-                  </div>
-                ) : (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    disabled={!r2Configured}
-                    onClick={() => setConfirmDeleteId(asset.id)}
-                    className="h-7 font-mono text-[11px] text-text-secondary hover:text-destructive"
-                  >
-                    <Trash2 className="size-3" />
-                    <span>Delete</span>
-                  </Button>
-                )}
-              </div>
-            </AdminFrostedCard>
-          ))}
+                  )}
+                </div>
+              </AdminFrostedCard>
+            );
+          })}
         </div>
       )}
     </div>

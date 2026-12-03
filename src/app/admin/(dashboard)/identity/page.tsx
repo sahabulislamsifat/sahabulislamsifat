@@ -28,6 +28,7 @@ export default async function AdminIdentityPage() {
   return (
     <IdentityEditor
       initialIdentity={config.draftPayload.identity}
+      initialBilingualOverrides={config.draftPayload.bilingualOverrides}
       mediaOptions={media}
       totpEnabled={session.totpEnabled}
       totpKeyConfigured={isEncryptionKeyReady()}

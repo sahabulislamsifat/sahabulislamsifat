@@ -1,98 +1,93 @@
-import Image from "next/image";
+"use client";
+
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Lock } from "lucide-react";
-import { SchematicPreview } from "@/components/home/schematic-preview";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { useLocale } from "@/components/providers/locale-provider";
+import { ProjectShowcaseFrame } from "@/components/work/project-showcase-frame";
+import { buttonVariants } from "@/components/ui/button";
+import { pickLocalizedText } from "@/lib/i18n/localize";
 import type { PublicProject } from "@/lib/public-pages-data";
 import { cn } from "@/lib/utils";
 
 export function ProjectVisualFrame({
   project,
   priority = false,
+  depth = "card",
   className,
 }: {
   project: PublicProject;
   priority?: boolean;
+  depth?: "card" | "hero";
   className?: string;
 }) {
-  if (project.coverMedia?.url) {
-    return (
-      <div
-        className={cn(
-          "relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-border-subtle bg-subtle",
-          className
-        )}
-      >
-        <Image
-          src={project.coverMedia.url}
-          alt={project.coverMedia.altText || `${project.title} preview`}
-          fill
-          priority={priority}
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 720px"
-          className="object-cover"
-        />
-      </div>
-    );
-  }
+  const { locale } = useLocale();
+  const title = pickLocalizedText(locale, project.title, project.titleBn);
 
-  return <SchematicPreview variant={project.previewVariant} className={className} />;
+  return (
+    <ProjectShowcaseFrame
+      slug={project.slug}
+      title={title}
+      previewVariant={project.previewVariant}
+      liveUrl={project.liveUrl}
+      visualUrl={project.resolvedVisualUrl}
+      techStack={project.techStack}
+      altText={project.coverMedia?.altText}
+      priority={priority}
+      depth={depth}
+      className={className}
+    />
+  );
 }
 
 export function ProjectActionRow({
   project,
-  showCaseStudyLink = true,
+  className,
 }: {
   project: PublicProject;
-  showCaseStudyLink?: boolean;
+  className?: string;
 }) {
-  return (
-    <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-border-subtle pt-4 text-xs">
-      {showCaseStudyLink && (
-        <Link
-          href={`/work/${project.slug}`}
-          className="inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-subtle px-3 py-1.5 font-medium text-text-primary transition-colors hover:border-accent hover:bg-surface-hover"
-        >
-          <span>Case study</span>
-          <ArrowRight className="size-3.5 text-accent" />
-        </Link>
-      )}
+  const { locale } = useLocale();
+  const isBn = locale === "bn";
 
-      {project.liveUrl && (
+  return (
+    <div
+      className={cn(
+        "relative z-10 mt-6 flex flex-wrap items-center gap-2.5 border-t border-line pt-4",
+        className
+      )}
+    >
+      <Link
+        href={`/work/${project.slug}`}
+        className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+      >
+        <span>{isBn ? "কেস স্টাডি" : "Case study"}</span>
+        <ArrowRight className="size-3.5" aria-hidden="true" />
+      </Link>
+
+      {project.liveUrl ? (
         <a
           href={project.liveUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-sm border border-border-subtle bg-surface px-3 py-1.5 font-medium text-text-secondary transition-colors hover:border-border-strong hover:bg-surface-hover hover:text-text-primary"
+          className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
         >
-          <span>Live Site</span>
-          <ArrowUpRight className="size-3.5 text-accent" />
+          <span>{isBn ? "লাইভ" : "Live"}</span>
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </a>
-      )}
+      ) : null}
 
-      {project.repoUrl && (
+      {project.repoUrl ? (
         <a
           href={project.repoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-sm border border-border-subtle bg-surface px-3 py-1.5 font-medium text-text-secondary transition-colors hover:border-border-strong hover:bg-surface-hover hover:text-text-primary"
+          className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
         >
-          <span>GitHub Repo</span>
-          <ArrowUpRight className="size-3.5" />
+          <span>{isBn ? "সোর্স" : "Source"}</span>
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </a>
-      )}
+      ) : null}
 
-      {project.liveUrl && !project.repoUrl && (
-        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-text-muted">
-          <Lock className="size-3" />
-          <span>Private Repository</span>
-        </span>
-      )}
-
-      {!project.liveUrl && !project.repoUrl && (
-        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-text-muted">
-          <Lock className="size-3" />
-          <span>Architecture Case Study · Private Repository</span>
-        </span>
-      )}
     </div>
   );
 }

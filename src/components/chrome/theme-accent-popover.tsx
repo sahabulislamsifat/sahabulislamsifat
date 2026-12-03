@@ -1,55 +1,76 @@
 "use client";
 
 import * as React from "react";
-import { Monitor, Moon, Sun } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
+import { ThemeModeGlyph } from "@/components/chrome/chrome-icons";
+import { MenuIndicator, MenuSurface } from "@/components/ui/portfolio-primitives";
+import { useLocale } from "@/components/providers/locale-provider";
 import { useTheme } from "@/components/providers/theme-provider";
-import { ACCENT_OPTIONS, type ThemeMode } from "@/lib/theme";
+import {
+  ACCENT_OPTIONS,
+  THEME_MODES,
+  THEME_MODE_LABELS,
+  type ThemeMode,
+} from "@/lib/theme";
 import { cn } from "@/lib/utils";
-
-const THEME_MODES: ReadonlyArray<{
-  mode: ThemeMode;
-  label: string;
-  Icon: typeof Sun;
-}> = [
-  { mode: "light", label: "Light", Icon: Sun },
-  { mode: "dark", label: "Dark", Icon: Moon },
-  { mode: "auto", label: "Auto", Icon: Monitor },
-];
 
 export function ThemeAccentPopover({
   align = "end",
-  triggerClassName,
+  className,
 }: {
   align?: "start" | "center" | "end";
-  triggerClassName?: string;
+  className?: string;
 }) {
-  const { themeMode, resolvedTheme, accent, setThemeMode, setAccent } =
-    useTheme();
+  const { messages } = useLocale();
+  const {
+    themeMode,
+    resolvedTheme,
+    accent,
+    transitioning,
+    setThemeMode,
+    setAccent,
+  } = useTheme();
   const [open, setOpen] = React.useState(false);
+
+  const modeLabels: Record<ThemeMode, string> = {
+    light: messages.chrome.themeLight,
+    dark: messages.chrome.themeDark,
+    auto: messages.chrome.themeAuto,
+  };
 
   const activeAccent =
     ACCENT_OPTIONS.find((item) => item.id === accent) ?? ACCENT_OPTIONS[1];
+
+  const swatchColor = (option: (typeof ACCENT_OPTIONS)[number]) =>
+    resolvedTheme === "dark" ? option.darkSwatch : option.swatch;
+
+  const selectTheme = (mode: ThemeMode, source: HTMLButtonElement) => {
+    if (transitioning || mode === themeMode) return;
+    void setThemeMode(mode, source).then(() => {
+      if (source.isConnected && document.activeElement !== source) {
+        source.focus({ preventScroll: true });
+      }
+    });
+  };
 
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
       <PopoverPrimitive.Trigger asChild>
         <button
           type="button"
-          aria-label={`Appearance settings (${resolvedTheme}, ${activeAccent.label} accent)`}
+          data-slot="popover-trigger"
+          aria-label={`${messages.chrome.appearancePrefix} ${modeLabels[themeMode] ?? THEME_MODE_LABELS[themeMode]} / ${activeAccent.label}`}
+          aria-haspopup="dialog"
           className={cn(
-            "relative inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-surface/80 text-text-secondary transition-colors hover:border-border-strong hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-            triggerClassName
+            "pressable relative grid size-11 shrink-0 place-items-center rounded-sm border border-transparent bg-transparent p-0 text-ink-soft outline-hidden hover:bg-[color-mix(in_srgb,var(--theme-ink)_6%,transparent)] hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-expanded:bg-[color-mix(in_srgb,var(--theme-ink)_7%,transparent)] aria-expanded:text-foreground sm:size-9",
+            className
           )}
         >
-          {resolvedTheme === "dark" ? (
-            <Moon className="size-3.5" />
-          ) : (
-            <Sun className="size-3.5" />
-          )}
+          <ThemeModeGlyph mode={themeMode} className="size-[18px]" />
           <span
+          className="absolute right-[7px] bottom-[7px] size-2 rounded-full ring-2 ring-paper"
+            style={{ background: "var(--theme-accent)" }}
             aria-hidden="true"
-            className="absolute right-1 bottom-1 size-1.5 rounded-full bg-accent ring-1 ring-surface"
           />
         </button>
       </PopoverPrimitive.Trigger>
@@ -58,94 +79,104 @@ export function ThemeAccentPopover({
         <PopoverPrimitive.Content
           align={align}
           sideOffset={12}
-          className="z-50 w-[264px] rounded-sm border border-border-subtle bg-glass p-3.5 text-text-primary shadow-card backdrop-blur-xl outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
+          collisionPadding={16}
+          className="appearance-pop z-(--z-overlay) w-auto rounded-xs border-0 bg-transparent p-0 shadow-none ring-0 outline-hidden"
         >
-          <div className="space-y-3.5">
-            <div>
-              <div className="mb-2 flex items-center justify-between">
-                <span className="font-mono text-[10px] font-medium tracking-[0.14em] text-text-muted uppercase">
-                  Theme
-                </span>
-                <span className="font-mono text-[10px] text-text-muted">
-                  {themeMode === "auto" ? `auto (${resolvedTheme})` : resolvedTheme}
-                </span>
-              </div>
-
-              <div
-                role="group"
-                aria-label="Theme mode"
-                className="grid grid-cols-3 gap-1 rounded-sm border border-border-subtle bg-subtle p-0.5"
-              >
-                {THEME_MODES.map(({ mode, label, Icon }) => {
-                  const isActive = themeMode === mode;
-                  return (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => setThemeMode(mode)}
-                      aria-pressed={isActive}
-                      className={cn(
-                        "inline-flex h-7 items-center justify-center gap-1.5 rounded-sm text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                        isActive
-                          ? "border border-border-subtle bg-surface text-text-primary shadow-xs"
-                          : "text-text-secondary hover:text-text-primary"
-                      )}
-                    >
-                      <Icon className="size-3" />
-                      <span>{label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+          <MenuSurface className="flex w-[min(300px,calc(100vw-24px))] flex-col gap-3 p-3">
+            <p
+              className="mono-label px-1 pt-0.5 text-muted-foreground"
+              aria-hidden="true"
+            >
+              {messages.chrome.themeLabel}
+            </p>
+            <div
+              className="grid grid-cols-3 gap-1 rounded-sm bg-[color-mix(in_srgb,var(--theme-ink)_5%,transparent)] p-1"
+              role="group"
+              aria-label={messages.chrome.themeLabel}
+            >
+              {THEME_MODES.map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={themeMode === mode}
+                  aria-disabled={transitioning || undefined}
+                  onClick={(event) => selectTheme(mode, event.currentTarget)}
+                  className="pressable relative flex min-h-10 items-center justify-center gap-1.5 rounded-xs border-0 bg-transparent px-2 text-[13px] font-medium text-muted-foreground outline-hidden hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:text-foreground aria-disabled:pointer-events-none"
+                >
+                  {themeMode === mode ? (
+                    <MenuIndicator
+                      className="rounded-xs bg-surface-raised shadow-raised"
+                      layoutId="appearance-mode-indicator"
+                      transition={{ type: "spring", duration: 0.3, bounce: 0 }}
+                    />
+                  ) : null}
+                  <span className="relative z-[1]">
+                    <ThemeModeGlyph mode={mode} />
+                  </span>
+                  <span className="relative z-[1]">
+                    {modeLabels[mode] ?? THEME_MODE_LABELS[mode]}
+                  </span>
+                </button>
+              ))}
             </div>
 
-            <div className="border-t border-border-subtle pt-3">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="font-mono text-[10px] font-medium tracking-[0.14em] text-text-muted uppercase">
-                  Accent
-                </span>
-                <span className="font-mono text-[10px] text-accent">
-                  {activeAccent.label}
-                </span>
-              </div>
-
-              <div
-                role="group"
-                aria-label="Accent color"
-                className="grid grid-cols-6 gap-1.5"
+            <p className="mono-label flex items-baseline justify-between px-1 pt-1 text-muted-foreground">
+              <span aria-hidden="true">{messages.chrome.accentLabel}</span>
+              <span
+                className="tracking-normal text-foreground normal-case"
+                aria-hidden="true"
               >
-                {ACCENT_OPTIONS.map((option) => {
-                  const isActive = accent === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      title={option.label}
-                      aria-label={`${option.label} accent`}
-                      aria-pressed={isActive}
-                      onClick={() => setAccent(option.id)}
-                      className={cn(
-                        "flex h-8 items-center justify-center rounded-sm border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                        isActive
-                          ? "border-border-strong bg-surface shadow-xs"
-                          : "border-transparent bg-subtle hover:border-border-subtle hover:bg-surface-hover"
-                      )}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "size-3.5 rounded-full transition-transform",
-                          isActive &&
-                            "scale-110 ring-2 ring-text-primary ring-offset-2 ring-offset-surface"
-                        )}
-                        style={{ backgroundColor: option.swatch }}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
+                {activeAccent.label}
+              </span>
+            </p>
+
+            <div
+              className="grid grid-cols-6 justify-items-center"
+              role="group"
+              aria-label={messages.chrome.accentColorAria}
+            >
+              {ACCENT_OPTIONS.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-label={option.label}
+                  aria-pressed={accent === option.id}
+                  aria-disabled={transitioning || undefined}
+                  onClick={(event) => {
+                    if (transitioning || accent === option.id) return;
+                    const source = event.currentTarget;
+                    void setAccent(option.id, source).then(() => {
+                      if (
+                        source.isConnected &&
+                        document.activeElement !== source
+                      ) {
+                        source.focus({ preventScroll: true });
+                      }
+                    });
+                  }}
+                  className="pressable group/swatch grid size-11 place-items-center rounded-xs border-0 bg-transparent p-0 outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring aria-disabled:pointer-events-none"
+                >
+                  <span
+                    className="grid size-[26px] place-items-center rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] transition-[scale,box-shadow] duration-200 ease-trace group-hover/swatch:scale-110 group-aria-pressed/swatch:shadow-[0_0_0_2px_var(--theme-surface-solid),0_0_0_3.5px_currentColor]"
+                    style={{
+                      background: swatchColor(option),
+                      color: swatchColor(option),
+                    }}
+                    aria-hidden="true"
+                  >
+                    {accent === option.id ? (
+                      <svg
+                        viewBox="0 0 16 16"
+                        className="size-3 fill-none stroke-white stroke-[2.2] [stroke-linecap:round] [stroke-linejoin:round] dark:stroke-[#0a0a0c]"
+                      >
+                        <path d="m4 8.4 2.6 2.4L12 5.4" />
+                      </svg>
+                    ) : null}
+                  </span>
+                </button>
+              ))}
             </div>
-          </div>
+          </MenuSurface>
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>
     </PopoverPrimitive.Root>

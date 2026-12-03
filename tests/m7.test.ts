@@ -11,33 +11,61 @@ import nextConfig from "../next.config";
 import {
   DEFAULT_CANONICAL_SITE_URL,
   buildPersonWebsiteJsonLd,
+  buildFieldNoteJsonLd,
+  buildProjectJsonLd,
   buildPublicPageMetadata,
   buildRobotsConfig,
   buildSitemapEntries,
   getCanonicalSiteUrl,
 } from "../src/lib/seo";
-import { parseSiteConfigPayload } from "../src/lib/validations";
-import { VERIFIED_PROJECTS, VERIFIED_SITE_CONFIG } from "../src/lib/verified-baseline";
+import {
+  parseSiteConfigPayload,
+  siteConfigDraftSchema,
+} from "../src/lib/validations";
+import {
+  VERIFIED_CAPABILITIES,
+  VERIFIED_PROFILE_LINKS,
+  VERIFIED_PROJECTS,
+  VERIFIED_SITE_CONFIG,
+  VERIFIED_SKILL_TRACKS,
+} from "../src/lib/verified-baseline";
+import { resolveInitialLocale } from "../src/lib/i18n/locale";
+import { buildPublishedFieldNoteQuery } from "../src/lib/portfolio-data";
+import {
+  resolveFieldNotePublishedAt,
+  serializeFieldNoteTimestamp,
+  serializeNullableFieldNoteTimestamp,
+} from "../src/lib/field-note-publication";
+import {
+  computeHostCpuPercent,
+  computeNormalizedLoadPercent,
+} from "../src/lib/admin-runtime-health";
+import { BN_MESSAGES, EN_MESSAGES } from "../src/lib/i18n/messages";
+import {
+  hasVisibleCertificates,
+  resolveCertificatePreviewMedia,
+} from "../src/lib/certificates";
 
-test("getCanonicalSiteUrl migrates legacy .web.app URLs to Vercel canonical URL and respects overrides", () => {
+test("getCanonicalSiteUrl migrates legacy .web.app URLs to sahabulislamsifat.me and supports Vercel preview overrides", () => {
   const previousEnv = process.env.NEXT_PUBLIC_SITE_URL;
 
   try {
     delete process.env.NEXT_PUBLIC_SITE_URL;
+    assert.equal(DEFAULT_CANONICAL_SITE_URL, "https://sahabulislamsifat.me");
     assert.equal(getCanonicalSiteUrl(undefined), DEFAULT_CANONICAL_SITE_URL);
     assert.equal(
       getCanonicalSiteUrl("https://sahabulislamsifat.web.app"),
       DEFAULT_CANONICAL_SITE_URL
     );
     assert.equal(
-      getCanonicalSiteUrl("https://sahabulislamsifat.com/"),
-      "https://sahabulislamsifat.com"
+      getCanonicalSiteUrl("https://sahabulislamsifat.me/"),
+      "https://sahabulislamsifat.me"
     );
 
-    process.env.NEXT_PUBLIC_SITE_URL = "https://preview-test.sahabulislamsifat.vercel.app/";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://sahabulislamsifat.vercel.app/";
     assert.equal(
-      getCanonicalSiteUrl("https://sahabulislamsifat.com"),
-      "https://preview-test.sahabulislamsifat.vercel.app"
+      getCanonicalSiteUrl("https://sahabulislamsifat.me"),
+      "https://sahabulislamsifat.vercel.app"
     );
   } finally {
     if (previousEnv === undefined) {
@@ -61,6 +89,7 @@ test("buildSitemapEntries and sitemap() include all public routes and project sl
     `${DEFAULT_CANONICAL_SITE_URL}/story`,
     `${DEFAULT_CANONICAL_SITE_URL}/resume`,
     `${DEFAULT_CANONICAL_SITE_URL}/links`,
+    `${DEFAULT_CANONICAL_SITE_URL}/notes`,
     `${DEFAULT_CANONICAL_SITE_URL}/now`,
   ]) {
     assert.equal(urls.has(expected), true, `Expected sitemap to contain ${expected}`);
@@ -98,7 +127,7 @@ test("buildRobotsConfig and robots() disallow /admin and /api and link sitemap.x
   assert.ok(disallowList.includes("/api/"));
 });
 
-test("buildPersonWebsiteJsonLd emits linked Person + WebSite graph without street or phone PII", () => {
+test("buildPersonWebsiteJsonLd emits linked Person + WebSite graph without contact PII", () => {
   const graph = buildPersonWebsiteJsonLd(
     VERIFIED_SITE_CONFIG,
     DEFAULT_CANONICAL_SITE_URL,
@@ -115,6 +144,8 @@ test("buildPersonWebsiteJsonLd emits linked Person + WebSite graph without stree
 
   const serialized = JSON.stringify(graph);
   assert.equal(serialized.includes("javascript:"), false);
+  assert.equal(serialized.includes(VERIFIED_SITE_CONFIG.contact.email), false);
+  assert.equal(serialized.includes('"email"'), false);
   assert.equal(serialized.includes("telephone"), false);
   assert.equal(serialized.includes("streetAddress"), false);
   assert.equal(serialized.includes("Dhaka"), true);
@@ -139,10 +170,10 @@ test("parseSiteConfigPayload migrates legacy .web.app siteUrl while keeping cust
       ...VERIFIED_SITE_CONFIG,
       seo: {
         ...VERIFIED_SITE_CONFIG.seo,
-        siteUrl: "https://sahabulislamsifat.com",
+        siteUrl: "https://sahabulislamsifat.me",
       },
     });
-    assert.equal(customPayload.seo.siteUrl, "https://sahabulislamsifat.com");
+    assert.equal(customPayload.seo.siteUrl, "https://sahabulislamsifat.me");
   } finally {
     if (previousEnv === undefined) {
       delete process.env.NEXT_PUBLIC_SITE_URL;
@@ -159,7 +190,7 @@ test("buildPublicPageMetadata constructs canonical URLs, OG fallback, and Twitte
     path: "/work",
     siteConfig: VERIFIED_SITE_CONFIG,
     siteUrl: DEFAULT_CANONICAL_SITE_URL,
-    imageUrl: "https://media.sahabulislamsifat.vercel.app/cover.png",
+    imageUrl: "https://media.sahabulislamsifat.me/cover.png",
   });
 
   assert.equal(meta.alternates?.canonical, `${DEFAULT_CANONICAL_SITE_URL}/work`);
@@ -182,9 +213,88 @@ test("buildPublicPageMetadata constructs canonical URLs, OG fallback, and Twitte
     path: "/work/fly-with-safety",
     siteConfig: VERIFIED_SITE_CONFIG,
     siteUrl: DEFAULT_CANONICAL_SITE_URL,
-    useRouteOgImage: true,
   });
-  assert.equal(routeOgMeta.openGraph?.images, undefined);
+  assert.equal(
+    (routeOgMeta.openGraph?.images as Array<{ url: string }>)[0]?.url,
+    `${DEFAULT_CANONICAL_SITE_URL}/opengraph-image`
+  );
+  assert.equal(routeOgMeta.openGraph?.locale, "en_US");
+  assert.deepEqual(routeOgMeta.openGraph?.alternateLocale, ["bn_BD"]);
+});
+
+test("published field-note query excludes drafts and sorts by publish/update time", () => {
+  assert.deepEqual(buildPublishedFieldNoteQuery(), {
+    where: { isPublished: true },
+    orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }],
+  });
+});
+
+test("published field notes always retain or backfill publishedAt", () => {
+  const existing = new Date("2026-12-03T00:00:00.000Z");
+
+  assert.equal(resolveFieldNotePublishedAt(true, null, existing), existing);
+  assert.ok(resolveFieldNotePublishedAt(true, null) instanceof Date);
+  assert.equal(resolveFieldNotePublishedAt(false, null, existing), null);
+  assert.equal(resolveFieldNotePublishedAt(false, undefined, existing), existing);
+});
+
+test("published field-note DTOs normalize Prisma and cached ISO timestamps", () => {
+  const date = new Date("2026-12-03T00:00:00.000Z");
+  const iso = "2026-12-03T00:00:00.000Z";
+
+  assert.equal(serializeFieldNoteTimestamp(date), iso);
+  assert.equal(serializeFieldNoteTimestamp(iso), iso);
+  assert.equal(serializeNullableFieldNoteTimestamp(null), null);
+  assert.equal(serializeNullableFieldNoteTimestamp(iso), iso);
+});
+
+test("runtime CPU helpers normalize load and calculate sampled host utilization", () => {
+  assert.equal(computeNormalizedLoadPercent(2, 8), 25);
+  assert.equal(computeNormalizedLoadPercent(12, 8), 100);
+  assert.equal(
+    computeHostCpuPercent(
+      [
+        { user: 100, nice: 0, sys: 0, idle: 900, irq: 0 },
+        { user: 100, nice: 0, sys: 0, idle: 900, irq: 0 },
+      ],
+      [
+        { user: 150, nice: 0, sys: 0, idle: 950, irq: 0 },
+        { user: 190, nice: 0, sys: 0, idle: 910, irq: 0 },
+      ]
+    ),
+    70
+  );
+});
+
+test("note and project JSON-LD include canonical content while omitting private project repositories", () => {
+  const note = buildFieldNoteJsonLd(
+    {
+      slug: "cache-boundaries",
+      title: "Cache Boundaries",
+      summary: "A short field note.",
+      publishedAt: null,
+      updatedAt: "2026-12-03T00:00:00.000Z",
+    },
+    DEFAULT_CANONICAL_SITE_URL
+  );
+  assert.equal(note["@type"], "BlogPosting");
+  assert.equal(note.datePublished, "2026-12-03T00:00:00.000Z");
+  assert.equal(note.url, `${DEFAULT_CANONICAL_SITE_URL}/notes/cache-boundaries`);
+
+  const projectWithPrivateRepo = {
+    slug: "private-case-study",
+    title: "Private Case Study",
+    tagline: "A shipped application.",
+    category: "FULL_STACK",
+    productType: "Web Application",
+    techStack: ["Next.js", "PostgreSQL"],
+    liveUrl: "https://example.com",
+    repoUrl: "https://github.com/private/repository",
+  };
+  const project = buildProjectJsonLd(projectWithPrivateRepo, DEFAULT_CANONICAL_SITE_URL);
+  assert.equal(project["@type"], "SoftwareApplication");
+  assert.equal(project.url, `${DEFAULT_CANONICAL_SITE_URL}/work/private-case-study`);
+  assert.equal(JSON.stringify(project).includes("private/repository"), false);
 });
 
 test("Vercel build config and security headers are configured and apphosting.yaml is removed", async () => {
@@ -208,14 +318,136 @@ test("Vercel build config and security headers are configured and apphosting.yam
   );
   assert.equal(typeof nextConfig.headers, "function");
   const headerRules = await nextConfig.headers!();
-  assert.ok(headerRules.length >= 1);
-  const keys = new Set(headerRules[0].headers.map((h) => h.key));
+  assert.ok(headerRules.length >= 2);
+  const allHeaders = headerRules.flatMap((rule) => rule.headers.map((h) => h.key));
+  const keys = new Set(allHeaders);
   for (const requiredHeader of [
     "X-Content-Type-Options",
     "Referrer-Policy",
     "X-Frame-Options",
     "Permissions-Policy",
+    "X-Robots-Tag",
   ]) {
     assert.equal(keys.has(requiredHeader), true, `Missing ${requiredHeader}`);
   }
+});
+
+test("Pass F i18n resolution, Biography JSON-LD, Certificate previewer, and single footer switcher hold", () => {
+  assert.equal(resolveInitialLocale("bn", ["en-US"]), "bn");
+  assert.equal(resolveInitialLocale("en", ["bn-BD"]), "en");
+  assert.equal(resolveInitialLocale(null, ["bn-BD", "en-US"]), "bn");
+  assert.equal(resolveInitialLocale(undefined, ["bn"]), "bn");
+  assert.equal(resolveInitialLocale(undefined, ["en-US"]), "en");
+  assert.equal(resolveInitialLocale(undefined, null), "en");
+
+  assert.ok(BN_MESSAGES.storyPage.bioHeading.includes("ঢাকা"));
+  assert.ok(EN_MESSAGES.hero.defaultTitle.includes("AI-First"));
+  assert.ok(BN_MESSAGES.hero.defaultTitle.includes("এআই-ফার্স্ট"));
+
+  const ld = buildPersonWebsiteJsonLd(
+    VERIFIED_SITE_CONFIG,
+    DEFAULT_CANONICAL_SITE_URL,
+    ["https://github.com/sahabulislamsifat"]
+  );
+  const serialized = JSON.stringify(ld);
+  const personNode = ld["@graph"][0] as Record<string, unknown>;
+  const alumni = personNode.alumniOf as Array<{ name: string; sameAs?: string }>;
+  assert.ok(Array.isArray(alumni) && alumni.length >= 2);
+  assert.equal(alumni[0]?.name, "Dhaka Central University");
+  assert.equal(alumni[0]?.sameAs, "https://dcu.ac.bd");
+  assert.equal(alumni[1]?.name, "Dhaka Udyan Govt. College");
+  assert.deepEqual(personNode.knowsLanguage, ["bn", "en"]);
+  assert.equal(serialized.includes("+880"), false);
+
+  assert.equal(hasVisibleCertificates([]), false);
+  assert.equal(hasVisibleCertificates([{ isVisible: false }]), false);
+  assert.equal(hasVisibleCertificates([{ isVisible: true }]), true);
+
+  const drivePreview = resolveCertificatePreviewMedia({
+    title: "Verified Credential",
+    driveUrl: "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWx/view",
+  });
+  assert.equal(drivePreview.kind, "drive-iframe");
+  if (drivePreview.kind === "drive-iframe") {
+    assert.ok(
+      drivePreview.embedUrl.startsWith("https://drive.google.com/file/d/")
+    );
+    assert.ok(drivePreview.embedUrl.endsWith("/preview"));
+  }
+
+  const imagePreview = resolveCertificatePreviewMedia({
+    title: "R2 Thumbnail",
+    driveUrl: "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWx/view",
+    previewImageUrl: "https://media.sahabulislamsifat.me/cert.webp",
+  });
+  assert.equal(imagePreview.kind, "image");
+
+  assert.ok(VERIFIED_SKILL_TRACKS.length >= 4);
+  for (const track of VERIFIED_SKILL_TRACKS) {
+    assert.ok(track.slug.length > 0);
+    assert.ok(
+      VERIFIED_CAPABILITIES.some((cap) => cap.trackId === track.id),
+      `Expected VERIFIED_CAPABILITIES to populate track ${track.id}`
+    );
+  }
+
+  const rootDir = process.cwd();
+  const footerSrc = readFileSync(
+    path.join(rootDir, "src/components/chrome/site-footer.tsx"),
+    "utf8"
+  );
+  const navSrc = readFileSync(
+    path.join(rootDir, "src/components/chrome/floating-pill-nav.tsx"),
+    "utf8"
+  );
+  const popoverSrc = readFileSync(
+    path.join(rootDir, "src/components/chrome/theme-accent-popover.tsx"),
+    "utf8"
+  );
+  assert.ok(footerSrc.includes("footer-locale-switcher"));
+  assert.equal(navSrc.includes("locale-switcher"), false);
+  assert.equal(navSrc.includes("setLocale"), false);
+  assert.equal(popoverSrc.includes("setLocale"), false);
+});
+
+test("public contact permits only the approved business WhatsApp and omits private PII", () => {
+  const normalized = parseSiteConfigPayload(VERIFIED_SITE_CONFIG);
+  assert.equal(normalized.contact.whatsappNumber, "+880 1571-527837");
+  assert.equal(normalized.contact.whatsappUrl, "https://wa.me/8801571527837");
+  assert.equal(
+    VERIFIED_PROFILE_LINKS.some(
+      (link) =>
+        link.id === "link-whatsapp" &&
+        link.url === "https://wa.me/8801571527837" &&
+        link.iconKey === "whatsapp"
+    ),
+    true
+  );
+
+  const serializedBaseline = JSON.stringify(VERIFIED_SITE_CONFIG);
+  const phoneCandidates = Array.from(
+    serializedBaseline.matchAll(/(?:\+?880[\s()-]?)?0?1[3-9](?:[\s()-]?\d){8}/gu),
+    ([candidate]) => {
+      const digits = candidate.replace(/\D/gu, "");
+      return digits.startsWith("880")
+        ? digits
+        : `880${digits.replace(/^0/u, "")}`;
+    }
+  );
+  assert.ok(phoneCandidates.length > 0);
+  assert.deepEqual(new Set(phoneCandidates), new Set(["8801571527837"]));
+  assert.equal(
+    siteConfigDraftSchema.safeParse({
+      ...VERIFIED_SITE_CONFIG,
+      contact: {
+        ...VERIFIED_SITE_CONFIG.contact,
+        personalPhone: "01700000000",
+      },
+    }).success,
+    false
+  );
+  assert.doesNotMatch(
+    serializedBaseline,
+    /"(?:dateOfBirth|birthDate|streetAddress|houseAddress|villageAddress|refereePhone|refereeEmail|physicalAttributes)"\s*:/iu
+  );
 });

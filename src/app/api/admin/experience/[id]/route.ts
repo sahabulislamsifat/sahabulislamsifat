@@ -6,6 +6,7 @@ import {
 } from "@/lib/admin-mutations";
 import { requireOwnerSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { normalizeOptionalBn } from "@/lib/i18n/localize";
 import { experiencePatchSchema } from "@/lib/validations";
 
 export async function PATCH(
@@ -29,14 +30,32 @@ export async function PATCH(
           ...(input.organization !== undefined
             ? { organization: input.organization }
             : {}),
+          ...(input.organizationBn !== undefined
+            ? { organizationBn: normalizeOptionalBn(input.organizationBn) }
+            : {}),
           ...(input.role !== undefined ? { role: input.role } : {}),
+          ...(input.roleBn !== undefined
+            ? { roleBn: normalizeOptionalBn(input.roleBn) }
+            : {}),
           ...(input.location !== undefined ? { location: input.location } : {}),
+          ...(input.locationBn !== undefined
+            ? { locationBn: normalizeOptionalBn(input.locationBn) }
+            : {}),
           ...(input.periodLabel !== undefined
             ? { periodLabel: input.periodLabel }
             : {}),
+          ...(input.periodLabelBn !== undefined
+            ? { periodLabelBn: normalizeOptionalBn(input.periodLabelBn) }
+            : {}),
           ...(input.summary !== undefined ? { summary: input.summary } : {}),
+          ...(input.summaryBn !== undefined
+            ? { summaryBn: normalizeOptionalBn(input.summaryBn) }
+            : {}),
           ...(input.highlights !== undefined
             ? { highlights: input.highlights }
+            : {}),
+          ...(input.highlightsBn !== undefined
+            ? { highlightsBn: input.highlightsBn }
             : {}),
           ...(input.techStack !== undefined
             ? { techStack: input.techStack }

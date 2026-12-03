@@ -6,6 +6,7 @@ import {
 } from "@/lib/admin-mutations";
 import { requireOwnerSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { normalizeOptionalBn } from "@/lib/i18n/localize";
 import { profileLinkPatchSchema } from "@/lib/validations";
 
 export async function PATCH(
@@ -27,9 +28,15 @@ export async function PATCH(
         where: { id },
         data: {
           ...(input.label !== undefined ? { label: input.label } : {}),
+          ...(input.labelBn !== undefined
+            ? { labelBn: normalizeOptionalBn(input.labelBn) }
+            : {}),
           ...(input.handle !== undefined ? { handle: input.handle } : {}),
           ...(input.description !== undefined
             ? { description: input.description }
+            : {}),
+          ...(input.descriptionBn !== undefined
+            ? { descriptionBn: normalizeOptionalBn(input.descriptionBn) }
             : {}),
           ...(input.url !== undefined ? { url: input.url } : {}),
           ...(input.category !== undefined ? { category: input.category } : {}),

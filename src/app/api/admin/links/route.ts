@@ -6,6 +6,7 @@ import {
 } from "@/lib/admin-mutations";
 import { requireOwnerSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { normalizeOptionalBn } from "@/lib/i18n/localize";
 import { profileLinkSchema } from "@/lib/validations";
 
 export async function GET() {
@@ -34,8 +35,10 @@ export async function POST(request: NextRequest) {
       const link = await tx.profileLink.create({
         data: {
           label: input.label,
+          labelBn: normalizeOptionalBn(input.labelBn),
           handle: input.handle,
           description: input.description,
+          descriptionBn: normalizeOptionalBn(input.descriptionBn),
           url: input.url,
           category: input.category,
           iconKey: input.iconKey,

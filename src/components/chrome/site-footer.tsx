@@ -2,205 +2,262 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check, Copy, Search } from "lucide-react";
-import { DhakaClock } from "@/components/chrome/dhaka-clock";
+import { ArrowRightIcon } from "@/components/chrome/chrome-icons";
 import { useCommandShortcutLabel } from "@/components/chrome/shortcut-key";
-import { Button } from "@/components/ui/button";
+import { useLocale } from "@/components/providers/locale-provider";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  Kbd,
+  MonoLabel,
+  StatusDot,
+  TraceLine,
+  TraceStack,
+  usePointerFine,
+  usePrefersReducedMotion,
+  type TraceStackLayer,
+} from "@/components/ui/portfolio-primitives";
 import type { ChromeData } from "@/lib/chrome-data";
+import { pickLocalizedText } from "@/lib/i18n/localize";
 import { cn } from "@/lib/utils";
+
+const footerLinkClassName =
+  "inline-flex min-h-11 items-center text-[15px] text-ink-soft no-underline transition-colors duration-200 hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:min-h-9";
 
 interface SiteFooterProps {
   data: ChromeData;
   onOpenCommandPalette: (mode?: "search" | "terminal") => void;
 }
 
-const SITE_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Work", href: "/work" },
-  { label: "Story", href: "/story" },
-  { label: "Résumé", href: "/resume" },
-  { label: "Links", href: "/links" },
-] as const;
-
+/**
+ * 1:1 port of the external design reference SiteFooter adapted for Sahabul Islam Sifat:
+ * - Band 1: Site discovery copy and hover-spreading 3D 6-layer TraceStack
+ * - Band 2: 3-column directory (SITE, MORE with /notes & /now, SEARCH)
+ * - Band 3: Oversized edge-to-edge "Sahabul Islam Sifat" wordmark with cursor-tracking radial gradient spotlight
+ * - Band 4: Copyright, static Dhaka location, and stack summary
+ */
 export function SiteFooter({ data, onOpenCommandPalette }: SiteFooterProps) {
   const shortcutLabel = useCommandShortcutLabel();
-  const [copiedEmail, setCopiedEmail] = React.useState(false);
-  const copyTimerRef = React.useRef<number | null>(null);
+  const { locale, messages, setLocale } = useLocale();
+  const [spread, setSpread] = React.useState(false);
+  const wordmarkRef = React.useRef<HTMLParagraphElement>(null);
+  const pointerFine = usePointerFine();
+  const reduceMotion = usePrefersReducedMotion();
+  const spotlightEnabled = pointerFine && !reduceMotion;
 
-  React.useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
-
-  async function handleCopyEmail() {
-    try {
-      await navigator.clipboard.writeText(data.contact.email);
-      setCopiedEmail(true);
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-      copyTimerRef.current = window.setTimeout(() => {
-        setCopiedEmail(false);
-      }, 2200);
-    } catch {
-      // Clipboard API may be unavailable without user gesture permission
-    }
-  }
+  const fullName = data.identity.fullName;
 
   const githubUrl =
     data.profileLinks.find((l) => l.iconKey === "github")?.url ??
     "https://github.com/sahabulislamsifat";
-  const linkedinUrl =
-    data.profileLinks.find((l) => l.iconKey === "linkedin")?.url ??
-    "https://linkedin.com/in/sahabulislamsifat";
   const agencyUrl =
     data.profileLinks.find((l) => l.label.toLowerCase().includes("desitudio"))
       ?.url ?? "https://desitudio.netlify.app";
 
-  // Layer 01 (Interface) sits at the top of the isometric stack; Layer 06 (Release) at the base.
-  const isometricLayers = [...data.stackLayers];
+  const endLayers: TraceStackLayer[] = data.stackLayers.map((layer, index) => ({
+    label: pickLocalizedText(locale, layer.title, layer.titleBn),
+    ...(index === data.stackLayers.length - 1
+      ? { note: messages.footer.endOfTrace, tone: "accent" as const }
+      : {}),
+  }));
+
+  React.useEffect(() => {
+    const element = wordmarkRef.current;
+    if (!element || !spotlightEnabled) return;
+
+    let frame = 0;
+    let clientX = 0;
+    let clientY = 0;
+
+    const writePosition = () => {
+      frame = 0;
+      const rect = element.getBoundingClientRect();
+      element.style.setProperty("--wm-x", `${clientX - rect.left}px`);
+      element.style.setProperty("--wm-y", `${clientY - rect.top}px`);
+    };
+
+    const schedulePosition = (x: number, y: number) => {
+      clientX = x;
+      clientY = y;
+      if (!frame) frame = window.requestAnimationFrame(writePosition);
+    };
+
+    const onPointerEnter = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      const rect = element.getBoundingClientRect();
+      element.style.setProperty("--wm-x", `${event.clientX - rect.left}px`);
+      element.style.setProperty("--wm-y", `${event.clientY - rect.top}px`);
+      element.setAttribute("data-lit", "");
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      if (!element.hasAttribute("data-lit")) {
+        element.setAttribute("data-lit", "");
+      }
+      schedulePosition(event.clientX, event.clientY);
+    };
+
+    const onPointerLeave = () => {
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      element.removeAttribute("data-lit");
+    };
+
+    element.addEventListener("pointerenter", onPointerEnter);
+    element.addEventListener("pointermove", onPointerMove, { passive: true });
+    element.addEventListener("pointerleave", onPointerLeave);
+
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      element.removeEventListener("pointerenter", onPointerEnter);
+      element.removeEventListener("pointermove", onPointerMove);
+      element.removeEventListener("pointerleave", onPointerLeave);
+      element.removeAttribute("data-lit");
+    };
+  }, [spotlightEnabled]);
 
   return (
-    <footer className="border-t border-border-subtle bg-canvas text-text-primary no-print">
-      <div className="mx-auto max-w-[1160px] px-5 pt-16 pb-8 sm:px-8 lg:pt-20">
-        {/* Band 1: Closing CTA + Compact 6-Layer Isometric Stack Graphic */}
-        <div className="grid items-center gap-10 border-b border-border-subtle pb-14 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-7">
-            <div className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-text-muted uppercase">
-              <span
-                aria-hidden="true"
-                className="size-2 rounded-full bg-accent"
-              />
-              <span>Open to thoughtful collaborations</span>
-            </div>
+    <footer
+      data-slot="site-footer"
+      className="no-print relative mt-section-sm min-w-0 overflow-x-clip pb-[calc(var(--dock-space-bottom)+28px)] md:pb-10"
+    >
+      <div className="shell">
+        <TraceLine
+          orientation="horizontal"
+          duration={5.5}
+          restAt={0.18}
+          className="w-full"
+        />
 
-            <h2 className="max-w-xl text-2xl font-bold tracking-[-0.035em] text-text-primary sm:text-4xl sm:leading-[1.08]">
-              Let&apos;s talk about what comes next.
+        {/* Band 1: Closing CTA & Hover-Spreading 3D Isometric 6-Layer TraceStack */}
+        <div
+          className="grid min-w-0 items-center gap-x-10 gap-y-6 pt-[clamp(40px,6vw,80px)] md:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]"
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") setSpread(true);
+          }}
+          onPointerLeave={() => setSpread(false)}
+          onFocus={() => setSpread(true)}
+          onBlur={(event) => {
+            if (
+              !event.currentTarget.contains(event.relatedTarget as Node | null)
+            ) {
+              setSpread(false);
+            }
+          }}
+        >
+          <div className="min-w-0">
+            <MonoLabel tone="muted" className="flex items-center gap-2.5">
+              <StatusDot />
+              <span>{messages.footer.activePractice}</span>
+            </MonoLabel>
+
+            <h2 className="mt-4 mb-0 max-w-[18ch] text-title text-balance">
+              {locale === "bn" && data.bilingualOverrides?.footerNoteBn?.trim()
+                ? data.bilingualOverrides.footerNoteBn.trim()
+                : messages.footer.heading}
             </h2>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <Button
-                type="button"
-                onClick={handleCopyEmail}
-                className="font-mono text-xs"
-              >
-                {copiedEmail ? (
-                  <Check className="size-3.5" />
-                ) : (
-                  <Copy className="size-3.5" />
-                )}
-                <span>
-                  {copiedEmail
-                    ? `Copied ${data.contact.email}`
-                    : `Copy ${data.contact.email}`}
-                </span>
-              </Button>
-
-              <Button asChild variant="outline">
-                <a href={githubUrl} target="_blank" rel="noopener noreferrer">
-                  <span>GitHub</span>
-                  <ArrowUpRight className="size-3.5 text-text-muted" />
-                </a>
-              </Button>
-
-              <Button asChild variant="outline">
-                <a href={linkedinUrl} target="_blank" rel="noopener noreferrer">
-                  <span>LinkedIn</span>
-                  <ArrowUpRight className="size-3.5 text-text-muted" />
-                </a>
-              </Button>
-            </div>
+            <p className="mt-3.5 mb-0 max-w-[46ch] text-[15px] leading-[1.6] text-muted-foreground">
+              {messages.footer.discoveryCopy}
+            </p>
+            <Link
+              href="/work"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "default" }),
+                "mt-4 gap-2 no-underline"
+              )}
+            >
+              <span>{messages.footer.browseSystems}</span>
+              <ArrowRightIcon aria-hidden="true" className="size-3.5" />
+            </Link>
           </div>
 
-          <div className="flex flex-col items-start lg:col-span-5 lg:items-end">
-            <div
+          <div className="relative min-w-0 max-md:-mx-4 max-md:-mb-4">
+            <TraceStack
+              layers={endLayers}
+              open={spread}
+              className="trace-stack--footer h-[280px] w-full md:h-[360px]"
+            />
+            <p
               aria-hidden="true"
-              className="group relative flex w-full max-w-[260px] flex-col items-center rounded-sm border border-border-subtle bg-subtle/70 px-6 py-7"
+              className="mono-label m-0 -mt-3 text-center text-muted-foreground md:-mt-6"
             >
-              <div className="relative h-[138px] w-[144px] [perspective:700px]">
-                <div className="relative h-full w-full [transform-style:preserve-3d]">
-                  {isometricLayers.map((layer, index) => {
-                    const topOffset = index * 16;
-                    const isTop = index === 0;
-                    return (
-                      <div
-                        key={layer.index}
-                        style={{
-                          top: `${topOffset}px`,
-                          zIndex: isometricLayers.length - index,
-                          transform: "rotateX(55deg) rotateZ(-45deg)",
-                        }}
-                        className={cn(
-                          "absolute left-1/2 flex h-[76px] w-[76px] -translate-x-1/2 items-end justify-between rounded-sm border p-1.5 transition-transform duration-300 group-hover:translate-y-[-2px]",
-                          isTop
-                            ? "border-accent/60 bg-accent-soft shadow-xs"
-                            : "border-border-strong bg-surface/95"
-                        )}
-                      >
-                        <span className="font-mono text-[9px] font-medium text-text-muted">
-                          {layer.index}
-                        </span>
-                        <span className="truncate font-mono text-[8px] text-text-secondary">
-                          {layer.title}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <p className="mt-4 font-mono text-[10px] tracking-[0.14em] text-text-muted uppercase">
-                6 LAYERS · STACK COMPLETE
-              </p>
-            </div>
+              {messages.hero.pipelineVerified}
+            </p>
           </div>
         </div>
 
-        {/* Band 2: 3-Column Footer Directory */}
-        <div className="grid gap-8 border-b border-border-subtle py-10 sm:grid-cols-3">
-          <div>
-            <h3 className="mb-3 font-mono text-[11px] font-medium tracking-[0.14em] text-text-muted uppercase">
-              Site
-            </h3>
-            <ul className="space-y-2 text-sm">
-              {SITE_LINKS.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-text-secondary transition-colors hover:text-text-primary"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
+        {/* Band 2: Multi-Column Architectural Directory */}
+        <nav
+          aria-label="Footer"
+          className="mt-[clamp(44px,6vw,80px)] grid min-w-0 grid-cols-2 gap-x-8 gap-y-8 border-t border-line pt-10 sm:grid-cols-3"
+        >
+          <div className="min-w-0">
+            <MonoLabel className="mb-3 block">{messages.footer.routesHeading}</MonoLabel>
+            <ul className="m-0 grid list-none p-0">
+              <li>
+                <Link href="/" className={footerLinkClassName}>
+                  {messages.nav.home}
+                </Link>
+              </li>
+              <li>
+                <Link href="/work" className={footerLinkClassName}>
+                  {messages.footer.workLinkLabel}
+                </Link>
+              </li>
+              <li>
+                <Link href="/story" className={footerLinkClassName}>
+                  {messages.nav.story}
+                </Link>
+              </li>
+              <li>
+                <Link href="/resume" className={footerLinkClassName}>
+                  {messages.nav.resume}
+                </Link>
+              </li>
+              <li>
+                <Link href="/links" className={footerLinkClassName}>
+                  {messages.nav.links}
+                </Link>
+              </li>
             </ul>
           </div>
 
-          <div>
-            <h3 className="mb-3 font-mono text-[11px] font-medium tracking-[0.14em] text-text-muted uppercase">
-              More
-            </h3>
-            <ul className="space-y-2 text-sm">
+          <div className="min-w-0">
+            <MonoLabel className="mb-3 block">{messages.footer.writingHeading}</MonoLabel>
+            <ul className="m-0 grid list-none p-0">
               <li>
-                <Link
-                  href="/now"
-                  className="text-text-secondary transition-colors hover:text-text-primary"
-                >
-                  Now
+                <Link href="/notes" className={footerLinkClassName}>
+                  {messages.nav.notes}
                 </Link>
+              </li>
+              <li>
+                <Link href="/now" className={footerLinkClassName}>
+                  {messages.nav.now}
+                </Link>
+              </li>
+              <li>
+                <a
+                  href="https://flywithsafety.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={footerLinkClassName}
+                >
+                  Fly With Safety <span aria-hidden="true">&nbsp;↗</span>
+                  <span className="sr-only">, opens in a new tab</span>
+                </a>
               </li>
               <li>
                 <a
                   href={agencyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-text-secondary transition-colors hover:text-text-primary"
+                  className={footerLinkClassName}
                 >
-                  <span>DeSitudio</span>
-                  <ArrowUpRight className="size-3 text-text-muted" />
+                  DeSitudio <span aria-hidden="true">&nbsp;↗</span>
+                  <span className="sr-only">, opens in a new tab</span>
                 </a>
               </li>
               <li>
@@ -208,67 +265,105 @@ export function SiteFooter({ data, onOpenCommandPalette }: SiteFooterProps) {
                   href={githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-text-secondary transition-colors hover:text-text-primary"
+                  className={footerLinkClassName}
                 >
-                  <span>Source</span>
-                  <ArrowUpRight className="size-3 text-text-muted" />
+                  GitHub <span aria-hidden="true">&nbsp;↗</span>
+                  <span className="sr-only">, opens in a new tab</span>
                 </a>
               </li>
             </ul>
           </div>
 
-          <div>
-            <h3 className="mb-3 font-mono text-[11px] font-medium tracking-[0.14em] text-text-muted uppercase">
-              Search
-            </h3>
+          <div className="min-w-0 max-sm:col-span-2">
+            <MonoLabel className="mb-3 block">{messages.footer.paletteHeading}</MonoLabel>
+            <p className="m-0 text-[13px] leading-relaxed text-muted-foreground">
+              {messages.footer.paletteCopy}
+            </p>
             <button
               type="button"
               onClick={() => onOpenCommandPalette("search")}
-              className="group flex w-full items-center justify-between gap-3 rounded-sm border border-border-subtle bg-subtle px-3 py-2.5 text-left text-xs text-text-secondary transition-colors hover:border-border-strong hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "default" }),
+                "mt-3.5 gap-2"
+              )}
             >
-              <span className="flex items-center gap-2">
-                <Search className="size-3.5 shrink-0 text-accent" />
-                <span>
-                  Search{" "}
-                  <kbd className="font-mono text-text-primary">
-                    {shortcutLabel}
-                  </kbd>{" "}
-                  or type <kbd className="font-mono text-text-primary">/</kbd>{" "}
-                  for a terminal
-                </span>
+              <span>
+                {messages.footer.paletteHeading} <Kbd className="mx-0.5">{shortcutLabel}</Kbd>
               </span>
-              <span
-                aria-hidden="true"
-                className="font-mono text-text-muted transition-transform group-hover:translate-x-0.5"
-              >
-                →
-              </span>
+              <ArrowRightIcon className="size-3.5 shrink-0" />
             </button>
           </div>
-        </div>
+        </nav>
 
-        {/* Band 3: Full-Width Architectural Wordmark */}
-        <div
+        {/* Band 3: Edge-to-Edge Wordmark with Cursor-Tracking Radial Gradient Spotlight */}
+        <p
+          ref={wordmarkRef}
           aria-hidden="true"
-          className="overflow-hidden border-b border-border-subtle py-6 select-none sm:py-8"
+          data-slot="footer-wordmark"
+          className="pointer-events-none relative m-0 mt-[clamp(56px,9vw,120px)] overflow-hidden [container-type:inline-size] select-none"
         >
-          <p className="w-full whitespace-nowrap bg-gradient-to-b from-text-primary/18 via-text-primary/8 to-transparent bg-clip-text text-center text-[clamp(2.15rem,8.1vw,7.4rem)] leading-[0.94] font-bold tracking-[-0.045em] text-transparent">
-            {data.identity.fullName}
-          </p>
-        </div>
+          <span className="footer-wordmark__back absolute inset-0 block text-[clamp(1.6rem,9.2cqi,9.5rem)] leading-[0.9] font-[640] tracking-[-0.055em] whitespace-nowrap">
+            {fullName}
+          </span>
+          <span className="footer-wordmark__front relative block bg-[linear-gradient(180deg,var(--theme-ink)_10%,var(--theme-paper)_92%)] bg-clip-text text-[clamp(1.6rem,9.2cqi,9.5rem)] leading-[0.9] font-[640] tracking-[-0.055em] whitespace-nowrap text-transparent">
+            {fullName}
+          </span>
+          <span
+            aria-hidden="true"
+            className="footer-wordmark__light pointer-events-none absolute inset-0 block text-[clamp(1.6rem,9.2cqi,9.5rem)] leading-[0.9] font-[640] tracking-[-0.055em] whitespace-nowrap"
+          >
+            {fullName}
+          </span>
+        </p>
 
-        {/* Band 4: Meta Strip */}
-        <div className="flex flex-col gap-2 pt-6 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between">
+        {/* Band 4: Meta Bar with Static Dhaka Location + Single-Instance Language Switcher */}
+        <div className="mt-8 flex min-w-0 flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-6 text-[13px] text-muted-foreground">
           <div className="flex flex-wrap items-center gap-3">
-            <span>© 2026 {data.identity.fullName}</span>
-            <span aria-hidden="true" className="text-border-strong">
-              ·
-            </span>
-            <DhakaClock />
+            <p className="m-0" suppressHydrationWarning>
+              © 2026 {fullName}
+            </p>
+            <span aria-hidden="true" className="text-line-strong">·</span>
+            <span>{messages.footer.baseLocation}</span>
           </div>
-          <p className="font-mono text-[11px] text-text-muted">
-            Built with Next.js · PostgreSQL · R2
-          </p>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="m-0 hidden font-mono text-[11.5px] sm:block">
+              Next.js 16 · PostgreSQL · Cloudflare R2 · Vercel
+            </p>
+            <div
+              role="group"
+              data-slot="footer-locale-switcher"
+              aria-label={messages.footer.languageLabel}
+              className="inline-flex items-center gap-0.5 rounded-xs border border-line bg-surface-translucent p-0.5"
+            >
+              <button
+                type="button"
+                aria-pressed={locale === "en"}
+                onClick={() => setLocale("en")}
+                className={cn(
+                  "pressable cursor-pointer rounded-xs px-2.5 py-1 font-mono text-[11px] font-medium transition-colors",
+                  locale === "en"
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                aria-pressed={locale === "bn"}
+                onClick={() => setLocale("bn")}
+                className={cn(
+                  "pressable cursor-pointer rounded-xs px-2.5 py-1 text-[11.5px] font-medium transition-colors",
+                  locale === "bn"
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                বাংলা
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </footer>

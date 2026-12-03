@@ -1,11 +1,25 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { KeyRound, ShieldAlert, ShieldCheck } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import {
+  ArrowUpRight,
+  KeyRound,
+  Lock,
+  Moon,
+  ShieldAlert,
+  ShieldCheck,
+  Sun,
+} from "lucide-react";
+import { useTheme } from "@/components/providers/theme-provider";
+import { useLocale } from "@/components/providers/locale-provider";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { StatusBadge } from "@/components/ui/portfolio-primitives";
+import { adminFetch } from "@/lib/admin-fetch";
+import { getAdminCopy } from "@/lib/i18n/admin-copy";
+import { cn } from "@/lib/utils";
 
 interface LoginPanelProps {
   step: "oauth" | "totp";
@@ -33,6 +47,9 @@ export function LoginPanel({
   signInAction,
 }: LoginPanelProps) {
   const router = useRouter();
+  const { resolvedTheme, setThemeMode } = useTheme();
+  const { locale, messages, setLocale } = useLocale();
+  const copy = (text: string) => getAdminCopy(text, locale);
   const [totpCode, setTotpCode] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
   const [totpError, setTotpError] = React.useState<string | null>(null);
@@ -47,15 +64,14 @@ export function LoginPanel({
     setSubmitting(true);
 
     try {
-      const response = await fetch("/api/auth/totp/verify", {
+      const result = await adminFetch("/api/auth/totp/verify", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: totpCode }),
+        body: { code: totpCode },
+        redirectOnUnauthorized: false,
       });
 
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) {
-        setTotpError(data.error ?? "Invalid verification code.");
+      if (!result.ok) {
+        setTotpError(result.error);
         return;
       }
 
@@ -69,69 +85,88 @@ export function LoginPanel({
   }
 
   return (
-    <div
-      className="flex min-h-screen items-center justify-center px-4 py-12"
-      style={{ backgroundImage: "var(--admin-bg-gradient)" }}
+    <main
+      id="main-content"
+      tabIndex={-1}
+      data-slot="cms-access"
+      className="cms-root grid min-h-dvh place-items-center px-4 py-10 text-foreground"
     >
-      <div
-        className="w-full max-w-md rounded-sm border p-6 shadow-card backdrop-blur-md sm:p-8"
-        style={{
-          backgroundColor: "var(--admin-card-bg)",
-          borderColor: "var(--admin-card-border)",
-        }}
-      >
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="cms-panel w-full max-w-[440px] space-y-6 p-[clamp(24px,5vw,36px)]">
+        {/* Top Mark & Owner Pill */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface font-mono text-xs font-semibold text-text-primary">
-              SI
-            </div>
+            <span className="grid size-11 shrink-0 place-items-center rounded-sm border border-primary-line bg-primary-soft text-primary-text">
+              <Lock className="size-5" aria-hidden="true" />
+            </span>
             <div className="min-w-0">
-              <h1 className="text-base font-semibold tracking-tight text-text-primary">
-                Control Plane Access
-              </h1>
-              <p className="truncate font-mono text-xs text-text-secondary">
-                sahabulislamsifat.vercel.app
+              <div className="font-mono text-[10.5px] uppercase tracking-[0.13em] text-muted-foreground">
+                {copy("SI · Control plane")}
+              </div>
+              <p className="truncate font-mono text-xs text-ink-soft">
+                sahabulislamsifat.me
               </p>
             </div>
           </div>
 
-          <Badge variant="status" className="font-mono text-[11px]">
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-full bg-accent"
-            />
-            <span>Owner Only</span>
-          </Badge>
+          <div className="flex items-center gap-2">
+            <StatusBadge tone="accent">{copy("Owner Only")}</StatusBadge>
+            <button
+              type="button"
+              onClick={() =>
+                setThemeMode(resolvedTheme === "dark" ? "light" : "dark")
+              }
+              aria-label={copy(`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} mode`)}
+              className="grid size-8 place-items-center rounded-sm border border-line bg-surface-solid/80 text-muted-foreground transition-colors hover:border-line-strong hover:text-foreground"
+            >
+              {resolvedTheme === "dark" ? (
+                <Sun className="size-3.5" />
+              ) : (
+                <Moon className="size-3.5" />
+              )}
+            </button>
+          </div>
         </div>
 
-        {errorMessage && (
+        {/* Heading */}
+        <div className="space-y-1.5">
+          <h1 className="m-0 text-[clamp(1.45rem,3.6vw,1.8rem)] font-semibold leading-tight tracking-[-0.025em] text-foreground">
+            {copy(step === "totp" ? "Two-factor verification" : "Sign in to your workspace")}
+          </h1>
+          <p className="m-0 text-sm leading-relaxed text-muted-foreground">
+            {step === "totp"
+              ? copy(`Enter the 6-digit authenticator code for ${email}.`)
+              : copy("Continue with the verified owner Google account to manage content, media assets, and live releases.")}
+          </p>
+        </div>
+
+        {errorMessage ? (
           <div
             role="alert"
-            className="mb-5 flex items-start gap-2.5 rounded-sm border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive"
+            className="flex items-start gap-2.5 rounded-sm border border-destructive/40 bg-destructive/10 p-3.5 text-xs text-destructive"
           >
             <ShieldAlert className="mt-0.5 size-4 shrink-0" />
-            <span>{errorMessage}</span>
+            <span>{copy(errorMessage)}</span>
           </div>
-        )}
+        ) : null}
 
         {step === "totp" ? (
           <form onSubmit={handleTotpSubmit} className="space-y-4">
-            <div className="rounded-sm border border-border-subtle bg-subtle p-3 text-xs text-text-secondary">
-              <div className="flex items-center gap-2 font-medium text-text-primary">
-                <KeyRound className="size-3.5 text-accent" />
-                <span>Two-Factor Verification Required</span>
+            <div className="cms-nested space-y-1 p-3.5 text-xs">
+              <div className="flex items-center gap-2 font-medium text-foreground">
+                <KeyRound className="size-3.5 text-primary-text" />
+                <span>{copy("Authenticator verification active")}</span>
               </div>
-              <p className="mt-1 font-mono text-[11px] text-text-muted">
-                Signed in as {email}
+              <p className="font-mono text-[11px] text-muted-foreground">
+                {copy("Session")}: {email}
               </p>
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="totp-code"
-                className="block text-xs font-medium text-text-secondary"
+                className="block text-xs font-medium text-ink-soft"
               >
-                Authenticator Code
+                {copy("Authenticator Code")}
               </label>
               <Input
                 id="totp-code"
@@ -148,56 +183,107 @@ export function LoginPanel({
               />
             </div>
 
-            {totpError && (
+            {totpError ? (
               <p role="alert" className="text-xs text-destructive">
-                {totpError}
+                {copy(totpError)}
               </p>
-            )}
+            ) : null}
 
-            <Button type="submit" className="w-full" disabled={submitting}>
-              {submitting ? "Verifying..." : "Verify TOTP Code"}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <Button type="submit" className="flex-1" disabled={submitting}>
+                {copy(submitting ? "Verifying..." : "Verify TOTP Code")}
+              </Button>
+              <Link
+                href="/"
+                className={cn(buttonVariants({ variant: "ghost", size: "default" }))}
+              >
+                <span>{copy("Public site")}</span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
           </form>
         ) : (
           <div className="space-y-5">
-            <div className="space-y-2 rounded-sm border border-border-subtle bg-subtle p-3.5 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-text-secondary">Google OAuth</span>
-                <span className="font-mono text-text-primary">
-                  {authConfigured ? "Configured" : "Env Pending"}
+            <div className="cms-nested space-y-2 p-3.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-ink-soft">{copy("Google OAuth")}</span>
+                <span className="font-mono text-foreground">
+                  {copy(authConfigured ? "Configured" : "Env Pending")}
                 </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-text-secondary">Prisma Postgres</span>
-                <span className="font-mono text-text-primary">
-                  {dbConfigured ? "Configured" : "Env Pending"}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-ink-soft">{copy("Prisma Postgres")}</span>
+                <span className="font-mono text-foreground">
+                  {copy(dbConfigured ? "Configured" : "Env Pending")}
                 </span>
               </div>
             </div>
 
-            <form action={signInAction}>
-              <Button
-                type="submit"
-                className="w-full"
-                disabled={!authConfigured || !dbConfigured}
-              >
-                <ShieldCheck className="size-4" />
-                <span>Continue with Google</span>
-              </Button>
-            </form>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <form action={signInAction} className="flex-1 min-w-[200px]">
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={!authConfigured || !dbConfigured}
+                >
+                  <ShieldCheck className="size-4" />
+                  <span>{copy("Continue with Google")}</span>
+                </Button>
+              </form>
 
-            {(!authConfigured || !dbConfigured) && (
-              <p className="text-xs leading-relaxed text-text-muted">
-                Configure <code className="font-mono">AUTH_SECRET</code>,{" "}
-                <code className="font-mono">AUTH_GOOGLE_ID</code>,{" "}
-                <code className="font-mono">AUTH_GOOGLE_SECRET</code>, and{" "}
-                <code className="font-mono">DATABASE_URL</code> in{" "}
-                <code className="font-mono">.env.local</code> before signing in.
+              <Link
+                href="/"
+                className={cn(buttonVariants({ variant: "ghost", size: "default" }))}
+              >
+                <span>{copy("Public site")}</span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+
+            {!authConfigured || !dbConfigured ? (
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {copy("Configure AUTH_SECRET, AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET, and DATABASE_URL before signing in.")}
               </p>
-            )}
+            ) : null}
           </div>
         )}
+
+        <div className="flex justify-end border-t border-line pt-4">
+          <div
+            role="group"
+            data-slot="footer-locale-switcher"
+            aria-label={messages.footer.languageLabel}
+            className="inline-flex items-center gap-0.5 rounded-xs border border-line bg-surface-translucent p-0.5"
+          >
+            <button
+              type="button"
+              aria-pressed={locale === "en"}
+              onClick={() => setLocale("en")}
+              className={cn(
+                "pressable cursor-pointer rounded-xs px-2.5 py-1 font-mono text-[11px] font-medium transition-colors",
+                locale === "en"
+                  ? "bg-foreground text-background"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              aria-pressed={locale === "bn"}
+              onClick={() => setLocale("bn")}
+              className={cn(
+                "pressable cursor-pointer rounded-xs px-2.5 py-1 text-[11.5px] font-medium transition-colors",
+                locale === "bn"
+                  ? "bg-foreground text-background"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              বাংলা
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
+    </main>
   );
 }

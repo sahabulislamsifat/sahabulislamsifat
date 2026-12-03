@@ -42,15 +42,25 @@ export type ProjectMinAggregateOutputType = {
   overview: string | null
   role: string | null
   category: $Enums.ProjectCategory | null
+  productType: string | null
   statusLabel: string | null
   previewVariant: string | null
   liveUrl: string | null
   repoUrl: string | null
   caseStudyMd: string | null
   featured: boolean | null
+  showInMobileShowcase: boolean | null
   isPublished: boolean | null
   sortOrder: number | null
+  coverImageUrl: string | null
   coverMediaId: string | null
+  titleBn: string | null
+  taglineBn: string | null
+  overviewBn: string | null
+  roleBn: string | null
+  caseStudyMdBn: string | null
+  productTypeBn: string | null
+  statusLabelBn: string | null
   updatedAt: Date | null
 }
 
@@ -62,15 +72,25 @@ export type ProjectMaxAggregateOutputType = {
   overview: string | null
   role: string | null
   category: $Enums.ProjectCategory | null
+  productType: string | null
   statusLabel: string | null
   previewVariant: string | null
   liveUrl: string | null
   repoUrl: string | null
   caseStudyMd: string | null
   featured: boolean | null
+  showInMobileShowcase: boolean | null
   isPublished: boolean | null
   sortOrder: number | null
+  coverImageUrl: string | null
   coverMediaId: string | null
+  titleBn: string | null
+  taglineBn: string | null
+  overviewBn: string | null
+  roleBn: string | null
+  caseStudyMdBn: string | null
+  productTypeBn: string | null
+  statusLabelBn: string | null
   updatedAt: Date | null
 }
 
@@ -82,6 +102,7 @@ export type ProjectCountAggregateOutputType = {
   overview: number
   role: number
   category: number
+  productType: number
   statusLabel: number
   previewVariant: number
   liveUrl: number
@@ -90,9 +111,19 @@ export type ProjectCountAggregateOutputType = {
   layersTouched: number
   caseStudyMd: number
   featured: number
+  showInMobileShowcase: number
   isPublished: number
   sortOrder: number
+  coverImageUrl: number
+  galleryUrls: number
   coverMediaId: number
+  titleBn: number
+  taglineBn: number
+  overviewBn: number
+  roleBn: number
+  caseStudyMdBn: number
+  productTypeBn: number
+  statusLabelBn: number
   updatedAt: number
   _all: number
 }
@@ -114,15 +145,25 @@ export type ProjectMinAggregateInputType = {
   overview?: true
   role?: true
   category?: true
+  productType?: true
   statusLabel?: true
   previewVariant?: true
   liveUrl?: true
   repoUrl?: true
   caseStudyMd?: true
   featured?: true
+  showInMobileShowcase?: true
   isPublished?: true
   sortOrder?: true
+  coverImageUrl?: true
   coverMediaId?: true
+  titleBn?: true
+  taglineBn?: true
+  overviewBn?: true
+  roleBn?: true
+  caseStudyMdBn?: true
+  productTypeBn?: true
+  statusLabelBn?: true
   updatedAt?: true
 }
 
@@ -134,15 +175,25 @@ export type ProjectMaxAggregateInputType = {
   overview?: true
   role?: true
   category?: true
+  productType?: true
   statusLabel?: true
   previewVariant?: true
   liveUrl?: true
   repoUrl?: true
   caseStudyMd?: true
   featured?: true
+  showInMobileShowcase?: true
   isPublished?: true
   sortOrder?: true
+  coverImageUrl?: true
   coverMediaId?: true
+  titleBn?: true
+  taglineBn?: true
+  overviewBn?: true
+  roleBn?: true
+  caseStudyMdBn?: true
+  productTypeBn?: true
+  statusLabelBn?: true
   updatedAt?: true
 }
 
@@ -154,6 +205,7 @@ export type ProjectCountAggregateInputType = {
   overview?: true
   role?: true
   category?: true
+  productType?: true
   statusLabel?: true
   previewVariant?: true
   liveUrl?: true
@@ -162,9 +214,19 @@ export type ProjectCountAggregateInputType = {
   layersTouched?: true
   caseStudyMd?: true
   featured?: true
+  showInMobileShowcase?: true
   isPublished?: true
   sortOrder?: true
+  coverImageUrl?: true
+  galleryUrls?: true
   coverMediaId?: true
+  titleBn?: true
+  taglineBn?: true
+  overviewBn?: true
+  roleBn?: true
+  caseStudyMdBn?: true
+  productTypeBn?: true
+  statusLabelBn?: true
   updatedAt?: true
   _all?: true
 }
@@ -263,6 +325,7 @@ export type ProjectGroupByOutputType = {
   overview: string
   role: string
   category: $Enums.ProjectCategory
+  productType: string
   statusLabel: string
   previewVariant: string
   liveUrl: string | null
@@ -271,9 +334,19 @@ export type ProjectGroupByOutputType = {
   layersTouched: string[]
   caseStudyMd: string
   featured: boolean
+  showInMobileShowcase: boolean
   isPublished: boolean
   sortOrder: number
+  coverImageUrl: string | null
+  galleryUrls: string[]
   coverMediaId: string | null
+  titleBn: string | null
+  taglineBn: string | null
+  overviewBn: string | null
+  roleBn: string | null
+  caseStudyMdBn: string | null
+  productTypeBn: string | null
+  statusLabelBn: string | null
   updatedAt: Date
   _count: ProjectCountAggregateOutputType | null
   _avg: ProjectAvgAggregateOutputType | null
@@ -308,6 +381,7 @@ export type ProjectWhereInput = {
   overview?: Prisma.StringFilter<"Project"> | string
   role?: Prisma.StringFilter<"Project"> | string
   category?: Prisma.EnumProjectCategoryFilter<"Project"> | $Enums.ProjectCategory
+  productType?: Prisma.StringFilter<"Project"> | string
   statusLabel?: Prisma.StringFilter<"Project"> | string
   previewVariant?: Prisma.StringFilter<"Project"> | string
   liveUrl?: Prisma.StringNullableFilter<"Project"> | string | null
@@ -316,9 +390,19 @@ export type ProjectWhereInput = {
   layersTouched?: Prisma.StringNullableListFilter<"Project">
   caseStudyMd?: Prisma.StringFilter<"Project"> | string
   featured?: Prisma.BoolFilter<"Project"> | boolean
+  showInMobileShowcase?: Prisma.BoolFilter<"Project"> | boolean
   isPublished?: Prisma.BoolFilter<"Project"> | boolean
   sortOrder?: Prisma.IntFilter<"Project"> | number
+  coverImageUrl?: Prisma.StringNullableFilter<"Project"> | string | null
+  galleryUrls?: Prisma.StringNullableListFilter<"Project">
   coverMediaId?: Prisma.StringNullableFilter<"Project"> | string | null
+  titleBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  taglineBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  overviewBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  roleBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  caseStudyMdBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  productTypeBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  statusLabelBn?: Prisma.StringNullableFilter<"Project"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   coverMedia?: Prisma.XOR<Prisma.MediaAssetNullableScalarRelationFilter, Prisma.MediaAssetWhereInput> | null
 }
@@ -331,6 +415,7 @@ export type ProjectOrderByWithRelationInput = {
   overview?: Prisma.SortOrder
   role?: Prisma.SortOrder
   category?: Prisma.SortOrder
+  productType?: Prisma.SortOrder
   statusLabel?: Prisma.SortOrder
   previewVariant?: Prisma.SortOrder
   liveUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -339,9 +424,19 @@ export type ProjectOrderByWithRelationInput = {
   layersTouched?: Prisma.SortOrder
   caseStudyMd?: Prisma.SortOrder
   featured?: Prisma.SortOrder
+  showInMobileShowcase?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  galleryUrls?: Prisma.SortOrder
   coverMediaId?: Prisma.SortOrderInput | Prisma.SortOrder
+  titleBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  taglineBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  overviewBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  roleBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  caseStudyMdBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  productTypeBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  statusLabelBn?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   coverMedia?: Prisma.MediaAssetOrderByWithRelationInput
 }
@@ -357,6 +452,7 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   overview?: Prisma.StringFilter<"Project"> | string
   role?: Prisma.StringFilter<"Project"> | string
   category?: Prisma.EnumProjectCategoryFilter<"Project"> | $Enums.ProjectCategory
+  productType?: Prisma.StringFilter<"Project"> | string
   statusLabel?: Prisma.StringFilter<"Project"> | string
   previewVariant?: Prisma.StringFilter<"Project"> | string
   liveUrl?: Prisma.StringNullableFilter<"Project"> | string | null
@@ -365,9 +461,19 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   layersTouched?: Prisma.StringNullableListFilter<"Project">
   caseStudyMd?: Prisma.StringFilter<"Project"> | string
   featured?: Prisma.BoolFilter<"Project"> | boolean
+  showInMobileShowcase?: Prisma.BoolFilter<"Project"> | boolean
   isPublished?: Prisma.BoolFilter<"Project"> | boolean
   sortOrder?: Prisma.IntFilter<"Project"> | number
+  coverImageUrl?: Prisma.StringNullableFilter<"Project"> | string | null
+  galleryUrls?: Prisma.StringNullableListFilter<"Project">
   coverMediaId?: Prisma.StringNullableFilter<"Project"> | string | null
+  titleBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  taglineBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  overviewBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  roleBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  caseStudyMdBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  productTypeBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  statusLabelBn?: Prisma.StringNullableFilter<"Project"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   coverMedia?: Prisma.XOR<Prisma.MediaAssetNullableScalarRelationFilter, Prisma.MediaAssetWhereInput> | null
 }, "id" | "slug">
@@ -380,6 +486,7 @@ export type ProjectOrderByWithAggregationInput = {
   overview?: Prisma.SortOrder
   role?: Prisma.SortOrder
   category?: Prisma.SortOrder
+  productType?: Prisma.SortOrder
   statusLabel?: Prisma.SortOrder
   previewVariant?: Prisma.SortOrder
   liveUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -388,9 +495,19 @@ export type ProjectOrderByWithAggregationInput = {
   layersTouched?: Prisma.SortOrder
   caseStudyMd?: Prisma.SortOrder
   featured?: Prisma.SortOrder
+  showInMobileShowcase?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  galleryUrls?: Prisma.SortOrder
   coverMediaId?: Prisma.SortOrderInput | Prisma.SortOrder
+  titleBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  taglineBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  overviewBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  roleBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  caseStudyMdBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  productTypeBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  statusLabelBn?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ProjectCountOrderByAggregateInput
   _avg?: Prisma.ProjectAvgOrderByAggregateInput
@@ -410,6 +527,7 @@ export type ProjectScalarWhereWithAggregatesInput = {
   overview?: Prisma.StringWithAggregatesFilter<"Project"> | string
   role?: Prisma.StringWithAggregatesFilter<"Project"> | string
   category?: Prisma.EnumProjectCategoryWithAggregatesFilter<"Project"> | $Enums.ProjectCategory
+  productType?: Prisma.StringWithAggregatesFilter<"Project"> | string
   statusLabel?: Prisma.StringWithAggregatesFilter<"Project"> | string
   previewVariant?: Prisma.StringWithAggregatesFilter<"Project"> | string
   liveUrl?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
@@ -418,9 +536,19 @@ export type ProjectScalarWhereWithAggregatesInput = {
   layersTouched?: Prisma.StringNullableListFilter<"Project">
   caseStudyMd?: Prisma.StringWithAggregatesFilter<"Project"> | string
   featured?: Prisma.BoolWithAggregatesFilter<"Project"> | boolean
+  showInMobileShowcase?: Prisma.BoolWithAggregatesFilter<"Project"> | boolean
   isPublished?: Prisma.BoolWithAggregatesFilter<"Project"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"Project"> | number
+  coverImageUrl?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
+  galleryUrls?: Prisma.StringNullableListFilter<"Project">
   coverMediaId?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
+  titleBn?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
+  taglineBn?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
+  overviewBn?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
+  roleBn?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
+  caseStudyMdBn?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
+  productTypeBn?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
+  statusLabelBn?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Project"> | Date | string
 }
 
@@ -432,6 +560,7 @@ export type ProjectCreateInput = {
   overview: string
   role: string
   category: $Enums.ProjectCategory
+  productType?: string
   statusLabel: string
   previewVariant: string
   liveUrl?: string | null
@@ -440,8 +569,18 @@ export type ProjectCreateInput = {
   layersTouched?: Prisma.ProjectCreatelayersTouchedInput | string[]
   caseStudyMd: string
   featured?: boolean
+  showInMobileShowcase?: boolean
   isPublished?: boolean
   sortOrder?: number
+  coverImageUrl?: string | null
+  galleryUrls?: Prisma.ProjectCreategalleryUrlsInput | string[]
+  titleBn?: string | null
+  taglineBn?: string | null
+  overviewBn?: string | null
+  roleBn?: string | null
+  caseStudyMdBn?: string | null
+  productTypeBn?: string | null
+  statusLabelBn?: string | null
   updatedAt?: Date | string
   coverMedia?: Prisma.MediaAssetCreateNestedOneWithoutProjectsInput
 }
@@ -454,6 +593,7 @@ export type ProjectUncheckedCreateInput = {
   overview: string
   role: string
   category: $Enums.ProjectCategory
+  productType?: string
   statusLabel: string
   previewVariant: string
   liveUrl?: string | null
@@ -462,9 +602,19 @@ export type ProjectUncheckedCreateInput = {
   layersTouched?: Prisma.ProjectCreatelayersTouchedInput | string[]
   caseStudyMd: string
   featured?: boolean
+  showInMobileShowcase?: boolean
   isPublished?: boolean
   sortOrder?: number
+  coverImageUrl?: string | null
+  galleryUrls?: Prisma.ProjectCreategalleryUrlsInput | string[]
   coverMediaId?: string | null
+  titleBn?: string | null
+  taglineBn?: string | null
+  overviewBn?: string | null
+  roleBn?: string | null
+  caseStudyMdBn?: string | null
+  productTypeBn?: string | null
+  statusLabelBn?: string | null
   updatedAt?: Date | string
 }
 
@@ -476,6 +626,7 @@ export type ProjectUpdateInput = {
   overview?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumProjectCategoryFieldUpdateOperationsInput | $Enums.ProjectCategory
+  productType?: Prisma.StringFieldUpdateOperationsInput | string
   statusLabel?: Prisma.StringFieldUpdateOperationsInput | string
   previewVariant?: Prisma.StringFieldUpdateOperationsInput | string
   liveUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -484,8 +635,18 @@ export type ProjectUpdateInput = {
   layersTouched?: Prisma.ProjectUpdatelayersTouchedInput | string[]
   caseStudyMd?: Prisma.StringFieldUpdateOperationsInput | string
   featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showInMobileShowcase?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  galleryUrls?: Prisma.ProjectUpdategalleryUrlsInput | string[]
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  taglineBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overviewBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  caseStudyMdBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productTypeBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   coverMedia?: Prisma.MediaAssetUpdateOneWithoutProjectsNestedInput
 }
@@ -498,6 +659,7 @@ export type ProjectUncheckedUpdateInput = {
   overview?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumProjectCategoryFieldUpdateOperationsInput | $Enums.ProjectCategory
+  productType?: Prisma.StringFieldUpdateOperationsInput | string
   statusLabel?: Prisma.StringFieldUpdateOperationsInput | string
   previewVariant?: Prisma.StringFieldUpdateOperationsInput | string
   liveUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -506,9 +668,19 @@ export type ProjectUncheckedUpdateInput = {
   layersTouched?: Prisma.ProjectUpdatelayersTouchedInput | string[]
   caseStudyMd?: Prisma.StringFieldUpdateOperationsInput | string
   featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showInMobileShowcase?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  galleryUrls?: Prisma.ProjectUpdategalleryUrlsInput | string[]
   coverMediaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  taglineBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overviewBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  caseStudyMdBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productTypeBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -520,6 +692,7 @@ export type ProjectCreateManyInput = {
   overview: string
   role: string
   category: $Enums.ProjectCategory
+  productType?: string
   statusLabel: string
   previewVariant: string
   liveUrl?: string | null
@@ -528,9 +701,19 @@ export type ProjectCreateManyInput = {
   layersTouched?: Prisma.ProjectCreatelayersTouchedInput | string[]
   caseStudyMd: string
   featured?: boolean
+  showInMobileShowcase?: boolean
   isPublished?: boolean
   sortOrder?: number
+  coverImageUrl?: string | null
+  galleryUrls?: Prisma.ProjectCreategalleryUrlsInput | string[]
   coverMediaId?: string | null
+  titleBn?: string | null
+  taglineBn?: string | null
+  overviewBn?: string | null
+  roleBn?: string | null
+  caseStudyMdBn?: string | null
+  productTypeBn?: string | null
+  statusLabelBn?: string | null
   updatedAt?: Date | string
 }
 
@@ -542,6 +725,7 @@ export type ProjectUpdateManyMutationInput = {
   overview?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumProjectCategoryFieldUpdateOperationsInput | $Enums.ProjectCategory
+  productType?: Prisma.StringFieldUpdateOperationsInput | string
   statusLabel?: Prisma.StringFieldUpdateOperationsInput | string
   previewVariant?: Prisma.StringFieldUpdateOperationsInput | string
   liveUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -550,8 +734,18 @@ export type ProjectUpdateManyMutationInput = {
   layersTouched?: Prisma.ProjectUpdatelayersTouchedInput | string[]
   caseStudyMd?: Prisma.StringFieldUpdateOperationsInput | string
   featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showInMobileShowcase?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  galleryUrls?: Prisma.ProjectUpdategalleryUrlsInput | string[]
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  taglineBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overviewBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  caseStudyMdBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productTypeBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -563,6 +757,7 @@ export type ProjectUncheckedUpdateManyInput = {
   overview?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumProjectCategoryFieldUpdateOperationsInput | $Enums.ProjectCategory
+  productType?: Prisma.StringFieldUpdateOperationsInput | string
   statusLabel?: Prisma.StringFieldUpdateOperationsInput | string
   previewVariant?: Prisma.StringFieldUpdateOperationsInput | string
   liveUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -571,9 +766,19 @@ export type ProjectUncheckedUpdateManyInput = {
   layersTouched?: Prisma.ProjectUpdatelayersTouchedInput | string[]
   caseStudyMd?: Prisma.StringFieldUpdateOperationsInput | string
   featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showInMobileShowcase?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  galleryUrls?: Prisma.ProjectUpdategalleryUrlsInput | string[]
   coverMediaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  taglineBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overviewBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  caseStudyMdBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productTypeBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -593,6 +798,7 @@ export type ProjectCountOrderByAggregateInput = {
   overview?: Prisma.SortOrder
   role?: Prisma.SortOrder
   category?: Prisma.SortOrder
+  productType?: Prisma.SortOrder
   statusLabel?: Prisma.SortOrder
   previewVariant?: Prisma.SortOrder
   liveUrl?: Prisma.SortOrder
@@ -601,9 +807,19 @@ export type ProjectCountOrderByAggregateInput = {
   layersTouched?: Prisma.SortOrder
   caseStudyMd?: Prisma.SortOrder
   featured?: Prisma.SortOrder
+  showInMobileShowcase?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrder
+  galleryUrls?: Prisma.SortOrder
   coverMediaId?: Prisma.SortOrder
+  titleBn?: Prisma.SortOrder
+  taglineBn?: Prisma.SortOrder
+  overviewBn?: Prisma.SortOrder
+  roleBn?: Prisma.SortOrder
+  caseStudyMdBn?: Prisma.SortOrder
+  productTypeBn?: Prisma.SortOrder
+  statusLabelBn?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -619,15 +835,25 @@ export type ProjectMaxOrderByAggregateInput = {
   overview?: Prisma.SortOrder
   role?: Prisma.SortOrder
   category?: Prisma.SortOrder
+  productType?: Prisma.SortOrder
   statusLabel?: Prisma.SortOrder
   previewVariant?: Prisma.SortOrder
   liveUrl?: Prisma.SortOrder
   repoUrl?: Prisma.SortOrder
   caseStudyMd?: Prisma.SortOrder
   featured?: Prisma.SortOrder
+  showInMobileShowcase?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrder
   coverMediaId?: Prisma.SortOrder
+  titleBn?: Prisma.SortOrder
+  taglineBn?: Prisma.SortOrder
+  overviewBn?: Prisma.SortOrder
+  roleBn?: Prisma.SortOrder
+  caseStudyMdBn?: Prisma.SortOrder
+  productTypeBn?: Prisma.SortOrder
+  statusLabelBn?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -639,15 +865,25 @@ export type ProjectMinOrderByAggregateInput = {
   overview?: Prisma.SortOrder
   role?: Prisma.SortOrder
   category?: Prisma.SortOrder
+  productType?: Prisma.SortOrder
   statusLabel?: Prisma.SortOrder
   previewVariant?: Prisma.SortOrder
   liveUrl?: Prisma.SortOrder
   repoUrl?: Prisma.SortOrder
   caseStudyMd?: Prisma.SortOrder
   featured?: Prisma.SortOrder
+  showInMobileShowcase?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrder
   coverMediaId?: Prisma.SortOrder
+  titleBn?: Prisma.SortOrder
+  taglineBn?: Prisma.SortOrder
+  overviewBn?: Prisma.SortOrder
+  roleBn?: Prisma.SortOrder
+  caseStudyMdBn?: Prisma.SortOrder
+  productTypeBn?: Prisma.SortOrder
+  statusLabelBn?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -673,6 +909,10 @@ export type ProjectCreatelayersTouchedInput = {
   set: string[]
 }
 
+export type ProjectCreategalleryUrlsInput = {
+  set: string[]
+}
+
 export type EnumProjectCategoryFieldUpdateOperationsInput = {
   set?: $Enums.ProjectCategory
 }
@@ -683,6 +923,11 @@ export type ProjectUpdatetechStackInput = {
 }
 
 export type ProjectUpdatelayersTouchedInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type ProjectUpdategalleryUrlsInput = {
   set?: string[]
   push?: string | string[]
 }
@@ -737,6 +982,7 @@ export type ProjectCreateWithoutCoverMediaInput = {
   overview: string
   role: string
   category: $Enums.ProjectCategory
+  productType?: string
   statusLabel: string
   previewVariant: string
   liveUrl?: string | null
@@ -745,8 +991,18 @@ export type ProjectCreateWithoutCoverMediaInput = {
   layersTouched?: Prisma.ProjectCreatelayersTouchedInput | string[]
   caseStudyMd: string
   featured?: boolean
+  showInMobileShowcase?: boolean
   isPublished?: boolean
   sortOrder?: number
+  coverImageUrl?: string | null
+  galleryUrls?: Prisma.ProjectCreategalleryUrlsInput | string[]
+  titleBn?: string | null
+  taglineBn?: string | null
+  overviewBn?: string | null
+  roleBn?: string | null
+  caseStudyMdBn?: string | null
+  productTypeBn?: string | null
+  statusLabelBn?: string | null
   updatedAt?: Date | string
 }
 
@@ -758,6 +1014,7 @@ export type ProjectUncheckedCreateWithoutCoverMediaInput = {
   overview: string
   role: string
   category: $Enums.ProjectCategory
+  productType?: string
   statusLabel: string
   previewVariant: string
   liveUrl?: string | null
@@ -766,8 +1023,18 @@ export type ProjectUncheckedCreateWithoutCoverMediaInput = {
   layersTouched?: Prisma.ProjectCreatelayersTouchedInput | string[]
   caseStudyMd: string
   featured?: boolean
+  showInMobileShowcase?: boolean
   isPublished?: boolean
   sortOrder?: number
+  coverImageUrl?: string | null
+  galleryUrls?: Prisma.ProjectCreategalleryUrlsInput | string[]
+  titleBn?: string | null
+  taglineBn?: string | null
+  overviewBn?: string | null
+  roleBn?: string | null
+  caseStudyMdBn?: string | null
+  productTypeBn?: string | null
+  statusLabelBn?: string | null
   updatedAt?: Date | string
 }
 
@@ -808,6 +1075,7 @@ export type ProjectScalarWhereInput = {
   overview?: Prisma.StringFilter<"Project"> | string
   role?: Prisma.StringFilter<"Project"> | string
   category?: Prisma.EnumProjectCategoryFilter<"Project"> | $Enums.ProjectCategory
+  productType?: Prisma.StringFilter<"Project"> | string
   statusLabel?: Prisma.StringFilter<"Project"> | string
   previewVariant?: Prisma.StringFilter<"Project"> | string
   liveUrl?: Prisma.StringNullableFilter<"Project"> | string | null
@@ -816,9 +1084,19 @@ export type ProjectScalarWhereInput = {
   layersTouched?: Prisma.StringNullableListFilter<"Project">
   caseStudyMd?: Prisma.StringFilter<"Project"> | string
   featured?: Prisma.BoolFilter<"Project"> | boolean
+  showInMobileShowcase?: Prisma.BoolFilter<"Project"> | boolean
   isPublished?: Prisma.BoolFilter<"Project"> | boolean
   sortOrder?: Prisma.IntFilter<"Project"> | number
+  coverImageUrl?: Prisma.StringNullableFilter<"Project"> | string | null
+  galleryUrls?: Prisma.StringNullableListFilter<"Project">
   coverMediaId?: Prisma.StringNullableFilter<"Project"> | string | null
+  titleBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  taglineBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  overviewBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  roleBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  caseStudyMdBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  productTypeBn?: Prisma.StringNullableFilter<"Project"> | string | null
+  statusLabelBn?: Prisma.StringNullableFilter<"Project"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
 }
 
@@ -830,6 +1108,7 @@ export type ProjectCreateManyCoverMediaInput = {
   overview: string
   role: string
   category: $Enums.ProjectCategory
+  productType?: string
   statusLabel: string
   previewVariant: string
   liveUrl?: string | null
@@ -838,8 +1117,18 @@ export type ProjectCreateManyCoverMediaInput = {
   layersTouched?: Prisma.ProjectCreatelayersTouchedInput | string[]
   caseStudyMd: string
   featured?: boolean
+  showInMobileShowcase?: boolean
   isPublished?: boolean
   sortOrder?: number
+  coverImageUrl?: string | null
+  galleryUrls?: Prisma.ProjectCreategalleryUrlsInput | string[]
+  titleBn?: string | null
+  taglineBn?: string | null
+  overviewBn?: string | null
+  roleBn?: string | null
+  caseStudyMdBn?: string | null
+  productTypeBn?: string | null
+  statusLabelBn?: string | null
   updatedAt?: Date | string
 }
 
@@ -851,6 +1140,7 @@ export type ProjectUpdateWithoutCoverMediaInput = {
   overview?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumProjectCategoryFieldUpdateOperationsInput | $Enums.ProjectCategory
+  productType?: Prisma.StringFieldUpdateOperationsInput | string
   statusLabel?: Prisma.StringFieldUpdateOperationsInput | string
   previewVariant?: Prisma.StringFieldUpdateOperationsInput | string
   liveUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -859,8 +1149,18 @@ export type ProjectUpdateWithoutCoverMediaInput = {
   layersTouched?: Prisma.ProjectUpdatelayersTouchedInput | string[]
   caseStudyMd?: Prisma.StringFieldUpdateOperationsInput | string
   featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showInMobileShowcase?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  galleryUrls?: Prisma.ProjectUpdategalleryUrlsInput | string[]
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  taglineBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overviewBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  caseStudyMdBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productTypeBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -872,6 +1172,7 @@ export type ProjectUncheckedUpdateWithoutCoverMediaInput = {
   overview?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumProjectCategoryFieldUpdateOperationsInput | $Enums.ProjectCategory
+  productType?: Prisma.StringFieldUpdateOperationsInput | string
   statusLabel?: Prisma.StringFieldUpdateOperationsInput | string
   previewVariant?: Prisma.StringFieldUpdateOperationsInput | string
   liveUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -880,8 +1181,18 @@ export type ProjectUncheckedUpdateWithoutCoverMediaInput = {
   layersTouched?: Prisma.ProjectUpdatelayersTouchedInput | string[]
   caseStudyMd?: Prisma.StringFieldUpdateOperationsInput | string
   featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showInMobileShowcase?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  galleryUrls?: Prisma.ProjectUpdategalleryUrlsInput | string[]
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  taglineBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overviewBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  caseStudyMdBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productTypeBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -893,6 +1204,7 @@ export type ProjectUncheckedUpdateManyWithoutCoverMediaInput = {
   overview?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumProjectCategoryFieldUpdateOperationsInput | $Enums.ProjectCategory
+  productType?: Prisma.StringFieldUpdateOperationsInput | string
   statusLabel?: Prisma.StringFieldUpdateOperationsInput | string
   previewVariant?: Prisma.StringFieldUpdateOperationsInput | string
   liveUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -901,8 +1213,18 @@ export type ProjectUncheckedUpdateManyWithoutCoverMediaInput = {
   layersTouched?: Prisma.ProjectUpdatelayersTouchedInput | string[]
   caseStudyMd?: Prisma.StringFieldUpdateOperationsInput | string
   featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showInMobileShowcase?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  galleryUrls?: Prisma.ProjectUpdategalleryUrlsInput | string[]
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  taglineBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overviewBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  caseStudyMdBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productTypeBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -916,6 +1238,7 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   overview?: boolean
   role?: boolean
   category?: boolean
+  productType?: boolean
   statusLabel?: boolean
   previewVariant?: boolean
   liveUrl?: boolean
@@ -924,9 +1247,19 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   layersTouched?: boolean
   caseStudyMd?: boolean
   featured?: boolean
+  showInMobileShowcase?: boolean
   isPublished?: boolean
   sortOrder?: boolean
+  coverImageUrl?: boolean
+  galleryUrls?: boolean
   coverMediaId?: boolean
+  titleBn?: boolean
+  taglineBn?: boolean
+  overviewBn?: boolean
+  roleBn?: boolean
+  caseStudyMdBn?: boolean
+  productTypeBn?: boolean
+  statusLabelBn?: boolean
   updatedAt?: boolean
   coverMedia?: boolean | Prisma.Project$coverMediaArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
@@ -939,6 +1272,7 @@ export type ProjectSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   overview?: boolean
   role?: boolean
   category?: boolean
+  productType?: boolean
   statusLabel?: boolean
   previewVariant?: boolean
   liveUrl?: boolean
@@ -947,9 +1281,19 @@ export type ProjectSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   layersTouched?: boolean
   caseStudyMd?: boolean
   featured?: boolean
+  showInMobileShowcase?: boolean
   isPublished?: boolean
   sortOrder?: boolean
+  coverImageUrl?: boolean
+  galleryUrls?: boolean
   coverMediaId?: boolean
+  titleBn?: boolean
+  taglineBn?: boolean
+  overviewBn?: boolean
+  roleBn?: boolean
+  caseStudyMdBn?: boolean
+  productTypeBn?: boolean
+  statusLabelBn?: boolean
   updatedAt?: boolean
   coverMedia?: boolean | Prisma.Project$coverMediaArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
@@ -962,6 +1306,7 @@ export type ProjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   overview?: boolean
   role?: boolean
   category?: boolean
+  productType?: boolean
   statusLabel?: boolean
   previewVariant?: boolean
   liveUrl?: boolean
@@ -970,9 +1315,19 @@ export type ProjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   layersTouched?: boolean
   caseStudyMd?: boolean
   featured?: boolean
+  showInMobileShowcase?: boolean
   isPublished?: boolean
   sortOrder?: boolean
+  coverImageUrl?: boolean
+  galleryUrls?: boolean
   coverMediaId?: boolean
+  titleBn?: boolean
+  taglineBn?: boolean
+  overviewBn?: boolean
+  roleBn?: boolean
+  caseStudyMdBn?: boolean
+  productTypeBn?: boolean
+  statusLabelBn?: boolean
   updatedAt?: boolean
   coverMedia?: boolean | Prisma.Project$coverMediaArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
@@ -985,6 +1340,7 @@ export type ProjectSelectScalar = {
   overview?: boolean
   role?: boolean
   category?: boolean
+  productType?: boolean
   statusLabel?: boolean
   previewVariant?: boolean
   liveUrl?: boolean
@@ -993,13 +1349,23 @@ export type ProjectSelectScalar = {
   layersTouched?: boolean
   caseStudyMd?: boolean
   featured?: boolean
+  showInMobileShowcase?: boolean
   isPublished?: boolean
   sortOrder?: boolean
+  coverImageUrl?: boolean
+  galleryUrls?: boolean
   coverMediaId?: boolean
+  titleBn?: boolean
+  taglineBn?: boolean
+  overviewBn?: boolean
+  roleBn?: boolean
+  caseStudyMdBn?: boolean
+  productTypeBn?: boolean
+  statusLabelBn?: boolean
   updatedAt?: boolean
 }
 
-export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "tagline" | "overview" | "role" | "category" | "statusLabel" | "previewVariant" | "liveUrl" | "repoUrl" | "techStack" | "layersTouched" | "caseStudyMd" | "featured" | "isPublished" | "sortOrder" | "coverMediaId" | "updatedAt", ExtArgs["result"]["project"]>
+export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "tagline" | "overview" | "role" | "category" | "productType" | "statusLabel" | "previewVariant" | "liveUrl" | "repoUrl" | "techStack" | "layersTouched" | "caseStudyMd" | "featured" | "showInMobileShowcase" | "isPublished" | "sortOrder" | "coverImageUrl" | "galleryUrls" | "coverMediaId" | "titleBn" | "taglineBn" | "overviewBn" | "roleBn" | "caseStudyMdBn" | "productTypeBn" | "statusLabelBn" | "updatedAt", ExtArgs["result"]["project"]>
 export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   coverMedia?: boolean | Prisma.Project$coverMediaArgs<ExtArgs>
 }
@@ -1023,6 +1389,7 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     overview: string
     role: string
     category: $Enums.ProjectCategory
+    productType: string
     statusLabel: string
     previewVariant: string
     liveUrl: string | null
@@ -1031,9 +1398,19 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     layersTouched: string[]
     caseStudyMd: string
     featured: boolean
+    showInMobileShowcase: boolean
     isPublished: boolean
     sortOrder: number
+    coverImageUrl: string | null
+    galleryUrls: string[]
     coverMediaId: string | null
+    titleBn: string | null
+    taglineBn: string | null
+    overviewBn: string | null
+    roleBn: string | null
+    caseStudyMdBn: string | null
+    productTypeBn: string | null
+    statusLabelBn: string | null
     updatedAt: Date
   }, ExtArgs["result"]["project"]>
   composites: {}
@@ -1466,6 +1843,7 @@ export interface ProjectFieldRefs {
   readonly overview: Prisma.FieldRef<"Project", 'String'>
   readonly role: Prisma.FieldRef<"Project", 'String'>
   readonly category: Prisma.FieldRef<"Project", 'ProjectCategory'>
+  readonly productType: Prisma.FieldRef<"Project", 'String'>
   readonly statusLabel: Prisma.FieldRef<"Project", 'String'>
   readonly previewVariant: Prisma.FieldRef<"Project", 'String'>
   readonly liveUrl: Prisma.FieldRef<"Project", 'String'>
@@ -1474,9 +1852,19 @@ export interface ProjectFieldRefs {
   readonly layersTouched: Prisma.FieldRef<"Project", 'String[]'>
   readonly caseStudyMd: Prisma.FieldRef<"Project", 'String'>
   readonly featured: Prisma.FieldRef<"Project", 'Boolean'>
+  readonly showInMobileShowcase: Prisma.FieldRef<"Project", 'Boolean'>
   readonly isPublished: Prisma.FieldRef<"Project", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"Project", 'Int'>
+  readonly coverImageUrl: Prisma.FieldRef<"Project", 'String'>
+  readonly galleryUrls: Prisma.FieldRef<"Project", 'String[]'>
   readonly coverMediaId: Prisma.FieldRef<"Project", 'String'>
+  readonly titleBn: Prisma.FieldRef<"Project", 'String'>
+  readonly taglineBn: Prisma.FieldRef<"Project", 'String'>
+  readonly overviewBn: Prisma.FieldRef<"Project", 'String'>
+  readonly roleBn: Prisma.FieldRef<"Project", 'String'>
+  readonly caseStudyMdBn: Prisma.FieldRef<"Project", 'String'>
+  readonly productTypeBn: Prisma.FieldRef<"Project", 'String'>
+  readonly statusLabelBn: Prisma.FieldRef<"Project", 'String'>
   readonly updatedAt: Prisma.FieldRef<"Project", 'DateTime'>
 }
     
