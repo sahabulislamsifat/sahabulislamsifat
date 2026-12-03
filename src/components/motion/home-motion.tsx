@@ -323,7 +323,7 @@ export type RevealTag =
   | "span";
 
 function useRevealAttribute(
-  attribute: "data-reveal" | "data-stagger",
+  attribute: "data-stagger",
   elementRef: React.RefObject<HTMLElement | null>,
   prepare?: (element: HTMLElement) => void
 ) {
@@ -374,12 +374,9 @@ export function Reveal({
   delay?: number;
   y?: number;
 }) {
-  const elementRef = React.useRef<HTMLElement | null>(null);
-  useRevealAttribute("data-reveal", elementRef);
   const Tag = as as "div";
   return (
     <Tag
-      ref={elementRef as React.Ref<HTMLDivElement>}
       style={
         {
           ...(delay ? { "--reveal-delay": `${delay}ms` } : null),
@@ -388,6 +385,7 @@ export function Reveal({
         } as React.CSSProperties
       }
       {...props}
+      data-reveal=""
     />
   );
 }

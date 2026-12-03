@@ -921,28 +921,27 @@ html[data-theme-resolved="dark"][data-accent="mint"] {
 }
 
 @layer components {
-  /* Reveal / Stagger: only elements a client effect marks `pending` are hidden */
+  /* Reveal / Stagger: pending elements animate once into a permanent visible state. */
   [data-reveal="pending"],
   [data-stagger="pending"] > * {
     opacity: 0;
-    translate: 0 var(--reveal-y, 14px);
-    filter: blur(6px);
   }
   [data-reveal="in"],
   [data-stagger="in"] > * {
     opacity: 1;
-    translate: 0 0;
-    filter: blur(0);
-    transition:
-      opacity var(--motion-reveal) var(--theme-ease),
-      translate var(--motion-reveal) var(--theme-ease),
-      filter calc(var(--motion-reveal) * 0.8) var(--theme-ease);
-    transition-delay: var(--reveal-delay, 0ms);
+    transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(
+      var(--reveal-delay, 0ms) + var(--reveal-stagger-delay, 0ms)
+    );
   }
   [data-stagger="in"] > * {
     transition-delay: calc(
       var(--reveal-delay, 0ms) + var(--stagger-index, 0) * var(--stagger-step, 55ms)
     );
+  }
+  [data-revealed="true"] {
+    opacity: 1 !important;
+    transition-delay: 0ms !important;
   }
 
   /* Cursor-following spotlight glow and hairline border */
@@ -3550,10 +3549,9 @@ a.sd-depth-link:focus-visible .sd-depth-chapter {
   translate: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
+  [data-reveal],
+  [data-stagger] > * {
     opacity: 1 !important;
-    translate: none !important;
-    scale: 1 !important;
     transition: none !important;
   }
   [data-interactive-surface]:not([data-spotlight])::before,
@@ -3565,10 +3563,9 @@ a.sd-depth-link:focus-visible .sd-depth-chapter {
   }
 }
 @media print {
-  [data-reveal] {
+  [data-reveal],
+  [data-stagger] > * {
     opacity: 1 !important;
-    translate: none !important;
-    scale: 1 !important;
     transition: none !important;
   }
   [data-interactive-surface]:not([data-spotlight])::before,

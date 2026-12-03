@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGroup } from "framer-motion";
 import {
   HomeIcon,
   LinksIcon,
@@ -18,11 +17,7 @@ import {
 import { useCommandShortcutLabel } from "@/components/chrome/shortcut-key";
 import { ThemeAccentPopover } from "@/components/chrome/theme-accent-popover";
 import { useLocale } from "@/components/providers/locale-provider";
-import {
-  Kbd,
-  MenuIndicator,
-  useMediaQuery,
-} from "@/components/ui/portfolio-primitives";
+import { Kbd } from "@/components/ui/portfolio-primitives";
 import type { SiteConfigPayload } from "@/lib/validations";
 import { cn } from "@/lib/utils";
 
@@ -38,8 +33,6 @@ function dockKeyForPath(pathname: string): DockKey | null {
   if (pathname.startsWith("/now")) return "now";
   return null;
 }
-
-const DESKTOP_QUERY = "(min-width: 640px)";
 
 interface FloatingPillNavProps {
   identity: SiteConfigPayload["identity"];
@@ -61,7 +54,6 @@ export function FloatingPillNav({
   const pathname = usePathname();
   const current = dockKeyForPath(pathname);
   const { messages } = useLocale();
-  const isDesktop = useMediaQuery(DESKTOP_QUERY, true);
   const shortcutLabel = useCommandShortcutLabel();
   const navRef = React.useRef<HTMLElement>(null);
   const [hovered, setHovered] = React.useState<{
@@ -112,17 +104,16 @@ export function FloatingPillNav({
   }, [pathname]);
 
   const indicator = (key: DockKey) =>
-    indicatorKey === key && !(key === "home" && isDesktop) ? (
-      <MenuIndicator
-        layoutId="dock-indicator"
+    indicatorKey === key ? (
+      <span
+        aria-hidden="true"
         className={cn(
-          "-z-1! max-sm:rounded-xs sm:rounded-xs",
+          "pointer-events-none absolute inset-0 -z-1! max-sm:rounded-xs sm:rounded-xs",
           key === "home" && "sm:hidden",
           key === current
             ? "bg-[color-mix(in_srgb,var(--theme-surface-solid)_86%,transparent)] shadow-[0_1px_2px_var(--theme-shadow-soft),inset_0_1px_var(--theme-highlight),inset_0_0_0_0.5px_var(--theme-line-strong)] dark:bg-[color-mix(in_srgb,var(--theme-ink)_10%,transparent)]"
             : "bg-[color-mix(in_srgb,var(--theme-ink)_5%,transparent)]"
         )}
-        transition={{ type: "spring", duration: 0.36, bounce: 0.12 }}
       />
     ) : null;
 
@@ -130,7 +121,8 @@ export function FloatingPillNav({
     cn(
       "pressable group/link relative flex min-h-9 min-w-0 items-center justify-center rounded-sm whitespace-nowrap text-ink-soft no-underline [overflow-wrap:normal] outline-hidden hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:text-foreground",
       "max-sm:min-h-11 max-sm:w-full max-sm:flex-col max-sm:gap-[3px] max-sm:rounded-xs max-sm:px-1",
-      "sm:min-h-9 sm:rounded-xs sm:px-2.5 sm:text-[13.5px] sm:font-medium sm:tracking-[-0.01em] lg:px-3.5",
+      "sm:min-h-9 sm:shrink-0 sm:rounded-xs sm:px-2.5 sm:text-[13.5px] sm:font-medium sm:tracking-[-0.01em] lg:px-3",
+      "sm:h-9 sm:w-auto sm:min-w-0",
       key === current && "max-sm:text-primary-text sm:text-foreground"
     );
 
@@ -150,7 +142,7 @@ export function FloatingPillNav({
       >
         {icon}
       </span>
-      <span className="relative z-[1] text-[10.5px] leading-none font-medium tracking-[0.005em] transition-transform duration-200 ease-trace sm:text-[length:inherit] sm:leading-[inherit] sm:tracking-[inherit] pointer-fine:group-hover/link:-translate-y-px">
+      <span className="relative z-[1] shrink-0 whitespace-nowrap text-[10.5px] leading-none font-medium tracking-[0.005em] transition-transform duration-200 ease-trace sm:text-[length:inherit] sm:leading-[inherit] sm:tracking-[inherit] pointer-fine:group-hover/link:-translate-y-px">
         {label}
       </span>
     </>
@@ -178,7 +170,6 @@ export function FloatingPillNav({
           }
         }}
       >
-        <LayoutGroup id="floating-dock">
           <div
             data-material="glass"
             data-slot="dock-surface"
@@ -191,10 +182,10 @@ export function FloatingPillNav({
               );
             }}
             className={cn(
-              "glass relative isolate flex items-center transition-[box-shadow,background-color,scale,translate] duration-300 ease-trace",
+              "glass relative isolate flex items-center transition-colors duration-150",
               "max-sm:h-[54px] max-sm:gap-0.5 max-sm:rounded-sm max-sm:border max-sm:border-line-strong/85 max-sm:p-1 max-sm:shadow-[0_1px_2px_var(--theme-shadow-soft),0_12px_30px_var(--theme-shadow-strong),inset_0_1px_0_var(--theme-highlight)]",
               "max-sm:group-data-[scroll-dir=down]/dock:translate-y-1 max-sm:group-data-[scroll-dir=down]/dock:scale-[.97]",
-              "sm:grid sm:h-(--dock-height) sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-2 sm:rounded-sm sm:border sm:border-line-strong/80 sm:px-3.5 sm:py-1 lg:gap-4 lg:px-5",
+              "sm:grid sm:h-(--dock-height) sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:justify-between sm:gap-3 sm:rounded-sm sm:border sm:border-line-strong/80 sm:px-3.5 sm:py-1 lg:gap-4 lg:px-5",
               "sm:shadow-[0_1px_2px_var(--theme-shadow-soft),0_12px_32px_var(--theme-shadow),inset_0_1px_0_var(--theme-highlight)]",
               "sm:group-data-[condensed]/dock:shadow-[0_1px_2px_var(--theme-shadow-soft),0_16px_40px_var(--theme-shadow-strong),inset_0_1px_0_var(--theme-highlight)]"
             )}
@@ -245,7 +236,7 @@ export function FloatingPillNav({
                 {messages.nav.home}
               </span>
               <span
-                className="relative grid shrink-0 place-items-center max-sm:hidden"
+                className="relative grid h-7 w-7 min-h-7 min-w-7 shrink-0 place-items-center overflow-hidden rounded-full max-sm:hidden"
                 aria-hidden="true"
               >
                 <Monogram
@@ -254,12 +245,12 @@ export function FloatingPillNav({
                   alt={identity.fullName}
                   showDot={false}
                   circular
-                  className="size-8 rounded-full overflow-hidden transition-transform duration-300 ease-trace group-hover/mark:-translate-y-px"
+                  className="size-7 rounded-full overflow-hidden transition-transform duration-300 ease-trace group-hover/mark:-translate-y-px"
                 />
               </span>
               <span
                 className={cn(
-                  "relative z-[1] hidden truncate text-[14px] font-semibold tracking-[-0.015em] min-[900px]:inline",
+                  "relative z-[1] hidden shrink-0 whitespace-nowrap text-[14px] font-semibold tracking-[-0.015em] sm:inline",
                   current === "home" ? "text-foreground" : "text-foreground/90"
                 )}
               >
@@ -268,8 +259,8 @@ export function FloatingPillNav({
             </Link>
 
             {/* Center: 6 Public Routes on Desktop (4 preserved on mobile bottom dock) */}
-            <ul className="m-0 flex min-w-0 flex-[4] list-none items-center gap-0.5 p-0 sm:flex-none sm:justify-self-center sm:gap-0.5 lg:gap-1">
-              <li className="min-w-0 flex-1 sm:flex-none">
+            <ul className="m-0 flex min-w-0 flex-[4] list-none items-center gap-0.5 p-0 sm:flex-none sm:shrink-0 sm:justify-self-center sm:gap-0.5 lg:gap-1">
+              <li className="min-w-0 flex-1 sm:flex-none sm:shrink-0">
                 <Link
                   href="/work"
                   aria-current={current === "work" ? "page" : undefined}
@@ -279,7 +270,7 @@ export function FloatingPillNav({
                   {navItem("work", messages.nav.work, <WorkIcon />)}
                 </Link>
               </li>
-              <li className="min-w-0 flex-1 sm:flex-none">
+              <li className="min-w-0 flex-1 sm:flex-none sm:shrink-0">
                 <Link
                   href="/story"
                   aria-current={current === "story" ? "page" : undefined}
@@ -289,7 +280,7 @@ export function FloatingPillNav({
                   {navItem("story", messages.nav.story, <StoryIcon />)}
                 </Link>
               </li>
-              <li className="min-w-0 flex-1 sm:flex-none">
+              <li className="min-w-0 flex-1 sm:flex-none sm:shrink-0">
                 <Link
                   href="/resume"
                   aria-current={current === "resume" ? "page" : undefined}
@@ -299,7 +290,7 @@ export function FloatingPillNav({
                   {navItem("resume", messages.nav.resume, <ResumeIcon />)}
                 </Link>
               </li>
-              <li className="min-w-0 flex-1 sm:flex-none">
+              <li className="min-w-0 flex-1 sm:flex-none sm:shrink-0">
                 <Link
                   href="/links"
                   aria-current={current === "links" ? "page" : undefined}
@@ -309,7 +300,7 @@ export function FloatingPillNav({
                   {navItem("links", messages.nav.links, <LinksIcon />)}
                 </Link>
               </li>
-              <li className="hidden min-w-0 sm:block">
+              <li className="hidden min-w-0 sm:block sm:shrink-0">
                 <Link
                   href="/notes"
                   aria-current={current === "notes" ? "page" : undefined}
@@ -319,7 +310,7 @@ export function FloatingPillNav({
                   {navItem("notes", messages.nav.notes, <NotesIcon />)}
                 </Link>
               </li>
-              <li className="hidden min-w-0 sm:block">
+              <li className="hidden min-w-0 sm:block sm:shrink-0">
                 <Link
                   href="/now"
                   aria-current={current === "now" ? "page" : undefined}
@@ -340,28 +331,30 @@ export function FloatingPillNav({
                 aria-keyshortcuts="Meta+K Control+K /"
                 onClick={() => onOpenCommandPalette("search")}
                 className={cn(
-                  "pressable relative flex min-h-9 min-w-0 shrink-0 items-center justify-center whitespace-nowrap border-0 bg-transparent text-ink-soft outline-hidden hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "pressable relative inline-flex min-h-9 min-w-0 shrink-0 items-center justify-center whitespace-nowrap border-0 bg-transparent text-ink-soft outline-hidden hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   "max-sm:min-h-11 max-sm:flex-1 max-sm:flex-col max-sm:gap-[3px] max-sm:rounded-xs max-sm:px-1",
-                  "sm:min-h-9 sm:gap-2.5 sm:rounded-sm sm:border sm:border-line sm:bg-[color-mix(in_srgb,var(--theme-ink)_4%,transparent)] sm:pr-2 sm:pl-3 sm:hover:border-line-strong sm:hover:bg-[color-mix(in_srgb,var(--theme-ink)_7%,transparent)]"
+                  "sm:h-8 sm:min-h-8 sm:w-auto sm:min-w-0 sm:gap-2 sm:rounded-sm sm:border sm:border-line sm:bg-[color-mix(in_srgb,var(--theme-ink)_4%,transparent)] sm:px-2.5 sm:hover:border-line-strong sm:hover:bg-[color-mix(in_srgb,var(--theme-ink)_7%,transparent)]"
                 )}
               >
-                <SearchIcon className="sm:size-4" />
+                <SearchIcon className="size-4 shrink-0" />
                 <span className="text-[10.5px] leading-none font-medium sm:hidden">
                   {messages.footer.searchTrigger}
                 </span>
                 <span className="hidden text-[13px] text-muted-foreground lg:inline">
                   {messages.nav.searchPlaceholder}
                 </span>
-                <Kbd className="max-sm:hidden rounded-xs" aria-hidden="true">
+                <Kbd
+                  className="max-sm:hidden inline-flex w-[46px] shrink-0 items-center justify-center whitespace-nowrap rounded-xs px-1.5"
+                  aria-hidden="true"
+                >
                   {shortcutLabel}
                 </Kbd>
                 <span className="sr-only"> open command palette</span>
               </button>
 
-              <ThemeAccentPopover className="max-sm:hidden" />
+              <ThemeAccentPopover className="max-sm:hidden sm:h-8 sm:w-8 sm:min-h-8 sm:min-w-8 sm:shrink-0" />
             </div>
           </div>
-        </LayoutGroup>
       </nav>
     </header>
   );

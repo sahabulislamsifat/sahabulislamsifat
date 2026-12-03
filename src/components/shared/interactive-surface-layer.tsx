@@ -4,60 +4,72 @@ import * as React from "react";
 
 const REVEAL_SELECTOR = "[data-reveal]";
 const SURFACE_SELECTOR = "[data-interactive-surface]";
-const revealedElements = new WeakSet<Element>();
 
-function reveal(element: Element, animate = false, delay = 0) {
-  if (revealedElements.has(element)) return;
-  revealedElements.add(element);
-  if (animate && element instanceof HTMLElement && "animate" in element) {
-    element.animate(
-      [
-        { opacity: 0, translate: "0px 18px", scale: 0.99 },
-        { opacity: 1, translate: "0px 0px", scale: 1 },
-      ],
-      { duration: 460, delay, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" }
-    );
+function reveal(element: Element, immediate = false) {
+  if (element.getAttribute("data-reveal") === "in") {
+    if (immediate) element.setAttribute("data-revealed", "true");
+    return;
   }
+  element.setAttribute("data-reveal", "in");
+  if (immediate) element.setAttribute("data-revealed", "true");
 }
 
 export function InteractiveSurfaceLayer() {
   React.useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const registeredReveals = new WeakSet<Element>();
     let observer: IntersectionObserver | null = null;
     if (!reducedMotion.matches && "IntersectionObserver" in window) {
       observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
             if (!entry.isIntersecting) continue;
-            const group = entry.target.closest("[data-reveal-stagger]");
-            const siblings = group
-              ? Array.from(group.querySelectorAll(REVEAL_SELECTOR))
-              : [];
-            const delay = group
-              ? Math.min(240, Math.max(0, siblings.indexOf(entry.target)) * 55)
-              : 0;
-            reveal(entry.target, true, delay);
+            reveal(entry.target);
             observer?.unobserve(entry.target);
           }
         },
-        { threshold: 0.12 }
+        { rootMargin: "0px 0px 160px 0px", threshold: 0.01 }
       );
     }
 
+    const registerReveal = (element: Element) => {
+      if (registeredReveals.has(element)) return;
+      registeredReveals.add(element);
+
+      const rect = element.getBoundingClientRect();
+      const alreadyVisible = rect.top < window.innerHeight;
+      if (element.getAttribute("data-reveal") === "in") {
+        if (alreadyVisible) reveal(element, true);
+        return;
+      }
+
+      const group = element.closest<HTMLElement>("[data-reveal-stagger]");
+      if (group && element instanceof HTMLElement) {
+        const siblings = Array.from(group.querySelectorAll(REVEAL_SELECTOR));
+        const index = Math.max(0, siblings.indexOf(element));
+        element.style.setProperty(
+          "--reveal-stagger-delay",
+          `${Math.min(240, index * 55)}ms`
+        );
+      }
+
+      if (reducedMotion.matches || !observer || alreadyVisible) {
+        reveal(element, true);
+        observer?.unobserve(element);
+        return;
+      }
+
+      element.setAttribute("data-reveal", "pending");
+      observer.observe(element);
+    };
+
     const register = (root: ParentNode) => {
-      root.querySelectorAll(REVEAL_SELECTOR).forEach((element) => {
-        if (revealedElements.has(element)) return;
-        if (observer) observer.observe(element);
-        else reveal(element, !reducedMotion.matches);
-      });
+      root.querySelectorAll(REVEAL_SELECTOR).forEach(registerReveal);
     };
 
     const registerNode = (node: Node) => {
       if (!(node instanceof Element)) return;
-      if (node.matches(REVEAL_SELECTOR)) {
-        if (observer) observer.observe(node);
-        else reveal(node, !reducedMotion.matches);
-      }
+      if (node.matches(REVEAL_SELECTOR)) registerReveal(node);
       register(node);
     };
 
@@ -102,18 +114,33 @@ export function InteractiveSurfaceLayer() {
 
     const handleMotionPreference = () => {
       if (!reducedMotion.matches) return;
-      document.querySelectorAll(REVEAL_SELECTOR).forEach((element) => reveal(element));
+      document.querySelectorAll(REVEAL_SELECTOR).forEach((element) => {
+        reveal(element, true);
+        observer?.unobserve(element);
+      });
+    };
+
+    const handleFocusIn = (event: FocusEvent) => {
+      const element =
+        event.target instanceof Element
+          ? event.target.closest(REVEAL_SELECTOR)
+          : null;
+      if (!element) return;
+      reveal(element);
+      observer?.unobserve(element);
     };
 
     document.addEventListener("pointermove", handlePointerMove, {
       passive: true,
     });
+    document.addEventListener("focusin", handleFocusIn);
     reducedMotion.addEventListener("change", handleMotionPreference);
 
     return () => {
       observer?.disconnect();
       mutations.disconnect();
       document.removeEventListener("pointermove", handlePointerMove);
+      document.removeEventListener("focusin", handleFocusIn);
       reducedMotion.removeEventListener("change", handleMotionPreference);
     };
   }, []);
