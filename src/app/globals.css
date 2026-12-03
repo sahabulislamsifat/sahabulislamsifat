@@ -3499,11 +3499,6 @@ a.sd-depth-link:focus-visible .sd-depth-chapter {
 }
 
 /* Shared, one-shot public-card reveal and cursor spotlight layer */
-html[data-interactions-ready="true"] [data-reveal]:not([data-revealed="true"]) {
-  opacity: 0;
-  translate: 0 18px;
-  scale: 0.99;
-}
 [data-sticky-stack-card] {
   box-shadow: 0 18px 40px -28px
     color-mix(in srgb, var(--theme-ink) var(--stack-dim, 0%), transparent);

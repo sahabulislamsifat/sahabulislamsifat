@@ -4,10 +4,11 @@ import * as React from "react";
 
 const REVEAL_SELECTOR = "[data-reveal]";
 const SURFACE_SELECTOR = "[data-interactive-surface]";
+const revealedElements = new WeakSet<Element>();
 
 function reveal(element: Element, animate = false, delay = 0) {
-  if (element.getAttribute("data-revealed") === "true") return;
-  element.setAttribute("data-revealed", "true");
+  if (revealedElements.has(element)) return;
+  revealedElements.add(element);
   if (animate && element instanceof HTMLElement && "animate" in element) {
     element.animate(
       [
@@ -21,7 +22,6 @@ function reveal(element: Element, animate = false, delay = 0) {
 
 export function InteractiveSurfaceLayer() {
   React.useEffect(() => {
-    const html = document.documentElement;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let observer: IntersectionObserver | null = null;
     if (!reducedMotion.matches && "IntersectionObserver" in window) {
@@ -46,7 +46,7 @@ export function InteractiveSurfaceLayer() {
 
     const register = (root: ParentNode) => {
       root.querySelectorAll(REVEAL_SELECTOR).forEach((element) => {
-        if (element.getAttribute("data-revealed") === "true") return;
+        if (revealedElements.has(element)) return;
         if (observer) observer.observe(element);
         else reveal(element, !reducedMotion.matches);
       });
@@ -62,7 +62,6 @@ export function InteractiveSurfaceLayer() {
     };
 
     register(document);
-    html.setAttribute("data-interactions-ready", "true");
 
     const mutations = new MutationObserver((records) => {
       for (const record of records) {
@@ -116,7 +115,6 @@ export function InteractiveSurfaceLayer() {
       mutations.disconnect();
       document.removeEventListener("pointermove", handlePointerMove);
       reducedMotion.removeEventListener("change", handleMotionPreference);
-      html.removeAttribute("data-interactions-ready");
     };
   }, []);
 

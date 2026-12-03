@@ -18,8 +18,8 @@ function createPrismaClient(): PrismaClient {
   const adapter = new PrismaPg({
     connectionString,
     connectionTimeoutMillis: 10_000,
-    idleTimeoutMillis: 30_000,
-    max: 10,
+    idleTimeoutMillis: 10_000,
+    max: 2,
   });
   return new PrismaClient({
     adapter,

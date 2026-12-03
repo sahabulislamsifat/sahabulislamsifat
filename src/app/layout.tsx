@@ -95,6 +95,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={DEFAULT_LOCALE}
+      data-scroll-behavior="smooth"
       data-locale={DEFAULT_LOCALE}
       data-theme={DEFAULT_THEME_MODE}
       data-theme-resolved={DEFAULT_RESOLVED_THEME}
