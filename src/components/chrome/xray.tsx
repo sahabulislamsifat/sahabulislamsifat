@@ -1,0 +1,131 @@
+"use client";
+
+import * as React from "react";
+import { Kbd } from "@/components/ui/portfolio-primitives";
+
+const SECRET = "xray";
+
+export function isXrayOn(): boolean {
+  return (
+    typeof document !== "undefined" &&
+    document.documentElement.hasAttribute("data-xray")
+  );
+}
+
+function readXraySnapshot(): string {
+  if (typeof document === "undefined") return "0|0";
+  const on = document.documentElement.hasAttribute("data-xray") ? "1" : "0";
+  const seen = document.documentElement.hasAttribute("data-xray-seen")
+    ? "1"
+    : "0";
+  return `${on}|${seen}`;
+}
+
+export function setXray(on: boolean): void {
+  if (typeof document !== "undefined") {
+    document.documentElement.toggleAttribute("data-xray", on);
+    if (on) {
+      document.documentElement.setAttribute("data-xray-seen", "");
+    }
+  }
+}
+
+export function toggleXray(): boolean {
+  const next = !isXrayOn();
+  setXray(next);
+  return next;
+}
+
+function subscribe(onChange: () => void): () => void {
+  if (typeof document === "undefined") {
+    return () => {};
+  }
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-xray", "data-xray-seen"],
+  });
+  return () => observer.disconnect();
+}
+
+function isEditable(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return (
+    target.isContentEditable ||
+    target.tagName === "INPUT" ||
+    target.tagName === "TEXTAREA" ||
+    target.tagName === "SELECT"
+  );
+}
+
+export function XrayEasterEgg() {
+  const snapshot = React.useSyncExternalStore(
+    subscribe,
+    readXraySnapshot,
+    () => "0|0"
+  );
+  const [onFlag, seenFlag] = snapshot.split("|");
+  const on = onFlag === "1";
+  const seen = seenFlag === "1";
+
+  React.useEffect(() => {
+    let typed = "";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      if (
+        event.key === "Escape" &&
+        isXrayOn() &&
+        !document.querySelector("[role=dialog]")
+      ) {
+        setXray(false);
+        return;
+      }
+      if (isEditable(event.target) || event.key.length !== 1) {
+        typed = "";
+        return;
+      }
+      typed = (typed + event.key.toLowerCase()).slice(-SECRET.length);
+      if (typed === SECRET) {
+        typed = "";
+        toggleXray();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  return (
+    <>
+      <p role="status" aria-live="polite" className="sr-only">
+        {on
+          ? "X-ray on. Every box on the page is outlined."
+          : seen
+            ? "X-ray off."
+            : ""}
+      </p>
+      {on ? (
+        <div
+          data-slot="xray-badge"
+          className="glass fixed top-[calc(var(--dock-inset-top)+4px)] left-[max(12px,env(safe-area-inset-left))] z-(--z-overlay) flex items-center gap-2.5 rounded-sm py-1.5 pr-1.5 pl-3.5 text-[12px] text-ink-soft motion-safe:animate-rise-in max-sm:top-[max(10px,env(safe-area-inset-top))]"
+        >
+          <span className="mono-label text-primary-text">X-ray</span>
+          <span className="max-sm:hidden">The boxes behind the interface.</span>
+          <button
+            type="button"
+            onClick={() => setXray(false)}
+            className="pressable inline-flex min-h-8 items-center gap-1.5 rounded-xs border-0 pointer-coarse:min-h-11 bg-[color-mix(in_srgb,var(--theme-ink)_6%,transparent)] px-2.5 text-[12px] font-medium text-foreground outline-hidden hover:bg-[color-mix(in_srgb,var(--theme-ink)_10%,transparent)] focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            Turn off <Kbd className="max-md:hidden">esc</Kbd>
+          </button>
+        </div>
+      ) : null}
+    </>
+  );
+}

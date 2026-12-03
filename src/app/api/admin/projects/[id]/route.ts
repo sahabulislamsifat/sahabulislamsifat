@@ -6,6 +6,7 @@ import {
 } from "@/lib/admin-mutations";
 import { requireOwnerSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { normalizeOptionalBn } from "@/lib/i18n/localize";
 import { projectPatchSchema } from "@/lib/validations";
 
 export async function PATCH(
@@ -28,12 +29,33 @@ export async function PATCH(
         data: {
           ...(input.slug !== undefined ? { slug: input.slug } : {}),
           ...(input.title !== undefined ? { title: input.title } : {}),
+          ...(input.titleBn !== undefined
+            ? { titleBn: normalizeOptionalBn(input.titleBn) }
+            : {}),
           ...(input.tagline !== undefined ? { tagline: input.tagline } : {}),
+          ...(input.taglineBn !== undefined
+            ? { taglineBn: normalizeOptionalBn(input.taglineBn) }
+            : {}),
           ...(input.overview !== undefined ? { overview: input.overview } : {}),
+          ...(input.overviewBn !== undefined
+            ? { overviewBn: normalizeOptionalBn(input.overviewBn) }
+            : {}),
           ...(input.role !== undefined ? { role: input.role } : {}),
+          ...(input.roleBn !== undefined
+            ? { roleBn: normalizeOptionalBn(input.roleBn) }
+            : {}),
           ...(input.category !== undefined ? { category: input.category } : {}),
+          ...(input.productType !== undefined
+            ? { productType: input.productType }
+            : {}),
+          ...(input.productTypeBn !== undefined
+            ? { productTypeBn: normalizeOptionalBn(input.productTypeBn) }
+            : {}),
           ...(input.statusLabel !== undefined
             ? { statusLabel: input.statusLabel }
+            : {}),
+          ...(input.statusLabelBn !== undefined
+            ? { statusLabelBn: normalizeOptionalBn(input.statusLabelBn) }
             : {}),
           ...(input.previewVariant !== undefined
             ? { previewVariant: input.previewVariant }
@@ -49,12 +71,24 @@ export async function PATCH(
           ...(input.caseStudyMd !== undefined
             ? { caseStudyMd: input.caseStudyMd }
             : {}),
+          ...(input.caseStudyMdBn !== undefined
+            ? { caseStudyMdBn: normalizeOptionalBn(input.caseStudyMdBn) }
+            : {}),
           ...(input.featured !== undefined ? { featured: input.featured } : {}),
+          ...(input.showInMobileShowcase !== undefined
+            ? { showInMobileShowcase: input.showInMobileShowcase }
+            : {}),
           ...(input.isPublished !== undefined
             ? { isPublished: input.isPublished }
             : {}),
           ...(input.sortOrder !== undefined
             ? { sortOrder: input.sortOrder }
+            : {}),
+          ...(input.coverImageUrl !== undefined
+            ? { coverImageUrl: input.coverImageUrl }
+            : {}),
+          ...(input.galleryUrls !== undefined
+            ? { galleryUrls: input.galleryUrls }
             : {}),
           ...(input.coverMediaId !== undefined
             ? { coverMediaId: input.coverMediaId }

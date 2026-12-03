@@ -37,25 +37,42 @@ export type CapabilitySumAggregateOutputType = {
 export type CapabilityMinAggregateOutputType = {
   id: string | null
   name: string | null
+  nameBn: string | null
   tier: $Enums.SkillTier | null
   category: string | null
   sortOrder: number | null
+  trackId: string | null
+  categoryBn: string | null
+  summary: string | null
+  summaryBn: string | null
 }
 
 export type CapabilityMaxAggregateOutputType = {
   id: string | null
   name: string | null
+  nameBn: string | null
   tier: $Enums.SkillTier | null
   category: string | null
   sortOrder: number | null
+  trackId: string | null
+  categoryBn: string | null
+  summary: string | null
+  summaryBn: string | null
 }
 
 export type CapabilityCountAggregateOutputType = {
   id: number
   name: number
+  nameBn: number
   tier: number
   category: number
   sortOrder: number
+  trackId: number
+  categoryBn: number
+  summary: number
+  summaryBn: number
+  deliverables: number
+  deliverablesBn: number
   _all: number
 }
 
@@ -71,25 +88,42 @@ export type CapabilitySumAggregateInputType = {
 export type CapabilityMinAggregateInputType = {
   id?: true
   name?: true
+  nameBn?: true
   tier?: true
   category?: true
   sortOrder?: true
+  trackId?: true
+  categoryBn?: true
+  summary?: true
+  summaryBn?: true
 }
 
 export type CapabilityMaxAggregateInputType = {
   id?: true
   name?: true
+  nameBn?: true
   tier?: true
   category?: true
   sortOrder?: true
+  trackId?: true
+  categoryBn?: true
+  summary?: true
+  summaryBn?: true
 }
 
 export type CapabilityCountAggregateInputType = {
   id?: true
   name?: true
+  nameBn?: true
   tier?: true
   category?: true
   sortOrder?: true
+  trackId?: true
+  categoryBn?: true
+  summary?: true
+  summaryBn?: true
+  deliverables?: true
+  deliverablesBn?: true
   _all?: true
 }
 
@@ -182,9 +216,16 @@ export type CapabilityGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inter
 export type CapabilityGroupByOutputType = {
   id: string
   name: string
+  nameBn: string | null
   tier: $Enums.SkillTier
   category: string
   sortOrder: number
+  trackId: string | null
+  categoryBn: string | null
+  summary: string | null
+  summaryBn: string | null
+  deliverables: string[]
+  deliverablesBn: string[]
   _count: CapabilityCountAggregateOutputType | null
   _avg: CapabilityAvgAggregateOutputType | null
   _sum: CapabilitySumAggregateOutputType | null
@@ -213,17 +254,33 @@ export type CapabilityWhereInput = {
   NOT?: Prisma.CapabilityWhereInput | Prisma.CapabilityWhereInput[]
   id?: Prisma.StringFilter<"Capability"> | string
   name?: Prisma.StringFilter<"Capability"> | string
+  nameBn?: Prisma.StringNullableFilter<"Capability"> | string | null
   tier?: Prisma.EnumSkillTierFilter<"Capability"> | $Enums.SkillTier
   category?: Prisma.StringFilter<"Capability"> | string
   sortOrder?: Prisma.IntFilter<"Capability"> | number
+  trackId?: Prisma.StringNullableFilter<"Capability"> | string | null
+  categoryBn?: Prisma.StringNullableFilter<"Capability"> | string | null
+  summary?: Prisma.StringNullableFilter<"Capability"> | string | null
+  summaryBn?: Prisma.StringNullableFilter<"Capability"> | string | null
+  deliverables?: Prisma.StringNullableListFilter<"Capability">
+  deliverablesBn?: Prisma.StringNullableListFilter<"Capability">
+  track?: Prisma.XOR<Prisma.SkillTrackNullableScalarRelationFilter, Prisma.SkillTrackWhereInput> | null
 }
 
 export type CapabilityOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  nameBn?: Prisma.SortOrderInput | Prisma.SortOrder
   tier?: Prisma.SortOrder
   category?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  trackId?: Prisma.SortOrderInput | Prisma.SortOrder
+  categoryBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  summary?: Prisma.SortOrderInput | Prisma.SortOrder
+  summaryBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliverables?: Prisma.SortOrder
+  deliverablesBn?: Prisma.SortOrder
+  track?: Prisma.SkillTrackOrderByWithRelationInput
 }
 
 export type CapabilityWhereUniqueInput = Prisma.AtLeast<{
@@ -232,17 +289,32 @@ export type CapabilityWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.CapabilityWhereInput[]
   NOT?: Prisma.CapabilityWhereInput | Prisma.CapabilityWhereInput[]
   name?: Prisma.StringFilter<"Capability"> | string
+  nameBn?: Prisma.StringNullableFilter<"Capability"> | string | null
   tier?: Prisma.EnumSkillTierFilter<"Capability"> | $Enums.SkillTier
   category?: Prisma.StringFilter<"Capability"> | string
   sortOrder?: Prisma.IntFilter<"Capability"> | number
+  trackId?: Prisma.StringNullableFilter<"Capability"> | string | null
+  categoryBn?: Prisma.StringNullableFilter<"Capability"> | string | null
+  summary?: Prisma.StringNullableFilter<"Capability"> | string | null
+  summaryBn?: Prisma.StringNullableFilter<"Capability"> | string | null
+  deliverables?: Prisma.StringNullableListFilter<"Capability">
+  deliverablesBn?: Prisma.StringNullableListFilter<"Capability">
+  track?: Prisma.XOR<Prisma.SkillTrackNullableScalarRelationFilter, Prisma.SkillTrackWhereInput> | null
 }, "id">
 
 export type CapabilityOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  nameBn?: Prisma.SortOrderInput | Prisma.SortOrder
   tier?: Prisma.SortOrder
   category?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  trackId?: Prisma.SortOrderInput | Prisma.SortOrder
+  categoryBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  summary?: Prisma.SortOrderInput | Prisma.SortOrder
+  summaryBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliverables?: Prisma.SortOrder
+  deliverablesBn?: Prisma.SortOrder
   _count?: Prisma.CapabilityCountOrderByAggregateInput
   _avg?: Prisma.CapabilityAvgOrderByAggregateInput
   _max?: Prisma.CapabilityMaxOrderByAggregateInput
@@ -256,73 +328,145 @@ export type CapabilityScalarWhereWithAggregatesInput = {
   NOT?: Prisma.CapabilityScalarWhereWithAggregatesInput | Prisma.CapabilityScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Capability"> | string
   name?: Prisma.StringWithAggregatesFilter<"Capability"> | string
+  nameBn?: Prisma.StringNullableWithAggregatesFilter<"Capability"> | string | null
   tier?: Prisma.EnumSkillTierWithAggregatesFilter<"Capability"> | $Enums.SkillTier
   category?: Prisma.StringWithAggregatesFilter<"Capability"> | string
   sortOrder?: Prisma.IntWithAggregatesFilter<"Capability"> | number
+  trackId?: Prisma.StringNullableWithAggregatesFilter<"Capability"> | string | null
+  categoryBn?: Prisma.StringNullableWithAggregatesFilter<"Capability"> | string | null
+  summary?: Prisma.StringNullableWithAggregatesFilter<"Capability"> | string | null
+  summaryBn?: Prisma.StringNullableWithAggregatesFilter<"Capability"> | string | null
+  deliverables?: Prisma.StringNullableListFilter<"Capability">
+  deliverablesBn?: Prisma.StringNullableListFilter<"Capability">
 }
 
 export type CapabilityCreateInput = {
   id?: string
   name: string
+  nameBn?: string | null
   tier: $Enums.SkillTier
   category: string
   sortOrder?: number
+  categoryBn?: string | null
+  summary?: string | null
+  summaryBn?: string | null
+  deliverables?: Prisma.CapabilityCreatedeliverablesInput | string[]
+  deliverablesBn?: Prisma.CapabilityCreatedeliverablesBnInput | string[]
+  track?: Prisma.SkillTrackCreateNestedOneWithoutCapabilitiesInput
 }
 
 export type CapabilityUncheckedCreateInput = {
   id?: string
   name: string
+  nameBn?: string | null
   tier: $Enums.SkillTier
   category: string
   sortOrder?: number
+  trackId?: string | null
+  categoryBn?: string | null
+  summary?: string | null
+  summaryBn?: string | null
+  deliverables?: Prisma.CapabilityCreatedeliverablesInput | string[]
+  deliverablesBn?: Prisma.CapabilityCreatedeliverablesBnInput | string[]
 }
 
 export type CapabilityUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tier?: Prisma.EnumSkillTierFieldUpdateOperationsInput | $Enums.SkillTier
   category?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliverables?: Prisma.CapabilityUpdatedeliverablesInput | string[]
+  deliverablesBn?: Prisma.CapabilityUpdatedeliverablesBnInput | string[]
+  track?: Prisma.SkillTrackUpdateOneWithoutCapabilitiesNestedInput
 }
 
 export type CapabilityUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tier?: Prisma.EnumSkillTierFieldUpdateOperationsInput | $Enums.SkillTier
   category?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  trackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliverables?: Prisma.CapabilityUpdatedeliverablesInput | string[]
+  deliverablesBn?: Prisma.CapabilityUpdatedeliverablesBnInput | string[]
 }
 
 export type CapabilityCreateManyInput = {
   id?: string
   name: string
+  nameBn?: string | null
   tier: $Enums.SkillTier
   category: string
   sortOrder?: number
+  trackId?: string | null
+  categoryBn?: string | null
+  summary?: string | null
+  summaryBn?: string | null
+  deliverables?: Prisma.CapabilityCreatedeliverablesInput | string[]
+  deliverablesBn?: Prisma.CapabilityCreatedeliverablesBnInput | string[]
 }
 
 export type CapabilityUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tier?: Prisma.EnumSkillTierFieldUpdateOperationsInput | $Enums.SkillTier
   category?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliverables?: Prisma.CapabilityUpdatedeliverablesInput | string[]
+  deliverablesBn?: Prisma.CapabilityUpdatedeliverablesBnInput | string[]
 }
 
 export type CapabilityUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tier?: Prisma.EnumSkillTierFieldUpdateOperationsInput | $Enums.SkillTier
   category?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  trackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliverables?: Prisma.CapabilityUpdatedeliverablesInput | string[]
+  deliverablesBn?: Prisma.CapabilityUpdatedeliverablesBnInput | string[]
+}
+
+export type CapabilityListRelationFilter = {
+  every?: Prisma.CapabilityWhereInput
+  some?: Prisma.CapabilityWhereInput
+  none?: Prisma.CapabilityWhereInput
+}
+
+export type CapabilityOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type CapabilityCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  nameBn?: Prisma.SortOrder
   tier?: Prisma.SortOrder
   category?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  trackId?: Prisma.SortOrder
+  categoryBn?: Prisma.SortOrder
+  summary?: Prisma.SortOrder
+  summaryBn?: Prisma.SortOrder
+  deliverables?: Prisma.SortOrder
+  deliverablesBn?: Prisma.SortOrder
 }
 
 export type CapabilityAvgOrderByAggregateInput = {
@@ -332,25 +476,223 @@ export type CapabilityAvgOrderByAggregateInput = {
 export type CapabilityMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  nameBn?: Prisma.SortOrder
   tier?: Prisma.SortOrder
   category?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  trackId?: Prisma.SortOrder
+  categoryBn?: Prisma.SortOrder
+  summary?: Prisma.SortOrder
+  summaryBn?: Prisma.SortOrder
 }
 
 export type CapabilityMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  nameBn?: Prisma.SortOrder
   tier?: Prisma.SortOrder
   category?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  trackId?: Prisma.SortOrder
+  categoryBn?: Prisma.SortOrder
+  summary?: Prisma.SortOrder
+  summaryBn?: Prisma.SortOrder
 }
 
 export type CapabilitySumOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
 }
 
+export type CapabilityCreateNestedManyWithoutTrackInput = {
+  create?: Prisma.XOR<Prisma.CapabilityCreateWithoutTrackInput, Prisma.CapabilityUncheckedCreateWithoutTrackInput> | Prisma.CapabilityCreateWithoutTrackInput[] | Prisma.CapabilityUncheckedCreateWithoutTrackInput[]
+  connectOrCreate?: Prisma.CapabilityCreateOrConnectWithoutTrackInput | Prisma.CapabilityCreateOrConnectWithoutTrackInput[]
+  createMany?: Prisma.CapabilityCreateManyTrackInputEnvelope
+  connect?: Prisma.CapabilityWhereUniqueInput | Prisma.CapabilityWhereUniqueInput[]
+}
+
+export type CapabilityUncheckedCreateNestedManyWithoutTrackInput = {
+  create?: Prisma.XOR<Prisma.CapabilityCreateWithoutTrackInput, Prisma.CapabilityUncheckedCreateWithoutTrackInput> | Prisma.CapabilityCreateWithoutTrackInput[] | Prisma.CapabilityUncheckedCreateWithoutTrackInput[]
+  connectOrCreate?: Prisma.CapabilityCreateOrConnectWithoutTrackInput | Prisma.CapabilityCreateOrConnectWithoutTrackInput[]
+  createMany?: Prisma.CapabilityCreateManyTrackInputEnvelope
+  connect?: Prisma.CapabilityWhereUniqueInput | Prisma.CapabilityWhereUniqueInput[]
+}
+
+export type CapabilityUpdateManyWithoutTrackNestedInput = {
+  create?: Prisma.XOR<Prisma.CapabilityCreateWithoutTrackInput, Prisma.CapabilityUncheckedCreateWithoutTrackInput> | Prisma.CapabilityCreateWithoutTrackInput[] | Prisma.CapabilityUncheckedCreateWithoutTrackInput[]
+  connectOrCreate?: Prisma.CapabilityCreateOrConnectWithoutTrackInput | Prisma.CapabilityCreateOrConnectWithoutTrackInput[]
+  upsert?: Prisma.CapabilityUpsertWithWhereUniqueWithoutTrackInput | Prisma.CapabilityUpsertWithWhereUniqueWithoutTrackInput[]
+  createMany?: Prisma.CapabilityCreateManyTrackInputEnvelope
+  set?: Prisma.CapabilityWhereUniqueInput | Prisma.CapabilityWhereUniqueInput[]
+  disconnect?: Prisma.CapabilityWhereUniqueInput | Prisma.CapabilityWhereUniqueInput[]
+  delete?: Prisma.CapabilityWhereUniqueInput | Prisma.CapabilityWhereUniqueInput[]
+  connect?: Prisma.CapabilityWhereUniqueInput | Prisma.CapabilityWhereUniqueInput[]
+  update?: Prisma.CapabilityUpdateWithWhereUniqueWithoutTrackInput | Prisma.CapabilityUpdateWithWhereUniqueWithoutTrackInput[]
+  updateMany?: Prisma.CapabilityUpdateManyWithWhereWithoutTrackInput | Prisma.CapabilityUpdateManyWithWhereWithoutTrackInput[]
+  deleteMany?: Prisma.CapabilityScalarWhereInput | Prisma.CapabilityScalarWhereInput[]
+}
+
+export type CapabilityUncheckedUpdateManyWithoutTrackNestedInput = {
+  create?: Prisma.XOR<Prisma.CapabilityCreateWithoutTrackInput, Prisma.CapabilityUncheckedCreateWithoutTrackInput> | Prisma.CapabilityCreateWithoutTrackInput[] | Prisma.CapabilityUncheckedCreateWithoutTrackInput[]
+  connectOrCreate?: Prisma.CapabilityCreateOrConnectWithoutTrackInput | Prisma.CapabilityCreateOrConnectWithoutTrackInput[]
+  upsert?: Prisma.CapabilityUpsertWithWhereUniqueWithoutTrackInput | Prisma.CapabilityUpsertWithWhereUniqueWithoutTrackInput[]
+  createMany?: Prisma.CapabilityCreateManyTrackInputEnvelope
+  set?: Prisma.CapabilityWhereUniqueInput | Prisma.CapabilityWhereUniqueInput[]
+  disconnect?: Prisma.CapabilityWhereUniqueInput | Prisma.CapabilityWhereUniqueInput[]
+  delete?: Prisma.CapabilityWhereUniqueInput | Prisma.CapabilityWhereUniqueInput[]
+  connect?: Prisma.CapabilityWhereUniqueInput | Prisma.CapabilityWhereUniqueInput[]
+  update?: Prisma.CapabilityUpdateWithWhereUniqueWithoutTrackInput | Prisma.CapabilityUpdateWithWhereUniqueWithoutTrackInput[]
+  updateMany?: Prisma.CapabilityUpdateManyWithWhereWithoutTrackInput | Prisma.CapabilityUpdateManyWithWhereWithoutTrackInput[]
+  deleteMany?: Prisma.CapabilityScalarWhereInput | Prisma.CapabilityScalarWhereInput[]
+}
+
+export type CapabilityCreatedeliverablesInput = {
+  set: string[]
+}
+
+export type CapabilityCreatedeliverablesBnInput = {
+  set: string[]
+}
+
 export type EnumSkillTierFieldUpdateOperationsInput = {
   set?: $Enums.SkillTier
+}
+
+export type CapabilityUpdatedeliverablesInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type CapabilityUpdatedeliverablesBnInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type CapabilityCreateWithoutTrackInput = {
+  id?: string
+  name: string
+  nameBn?: string | null
+  tier: $Enums.SkillTier
+  category: string
+  sortOrder?: number
+  categoryBn?: string | null
+  summary?: string | null
+  summaryBn?: string | null
+  deliverables?: Prisma.CapabilityCreatedeliverablesInput | string[]
+  deliverablesBn?: Prisma.CapabilityCreatedeliverablesBnInput | string[]
+}
+
+export type CapabilityUncheckedCreateWithoutTrackInput = {
+  id?: string
+  name: string
+  nameBn?: string | null
+  tier: $Enums.SkillTier
+  category: string
+  sortOrder?: number
+  categoryBn?: string | null
+  summary?: string | null
+  summaryBn?: string | null
+  deliverables?: Prisma.CapabilityCreatedeliverablesInput | string[]
+  deliverablesBn?: Prisma.CapabilityCreatedeliverablesBnInput | string[]
+}
+
+export type CapabilityCreateOrConnectWithoutTrackInput = {
+  where: Prisma.CapabilityWhereUniqueInput
+  create: Prisma.XOR<Prisma.CapabilityCreateWithoutTrackInput, Prisma.CapabilityUncheckedCreateWithoutTrackInput>
+}
+
+export type CapabilityCreateManyTrackInputEnvelope = {
+  data: Prisma.CapabilityCreateManyTrackInput | Prisma.CapabilityCreateManyTrackInput[]
+  skipDuplicates?: boolean
+}
+
+export type CapabilityUpsertWithWhereUniqueWithoutTrackInput = {
+  where: Prisma.CapabilityWhereUniqueInput
+  update: Prisma.XOR<Prisma.CapabilityUpdateWithoutTrackInput, Prisma.CapabilityUncheckedUpdateWithoutTrackInput>
+  create: Prisma.XOR<Prisma.CapabilityCreateWithoutTrackInput, Prisma.CapabilityUncheckedCreateWithoutTrackInput>
+}
+
+export type CapabilityUpdateWithWhereUniqueWithoutTrackInput = {
+  where: Prisma.CapabilityWhereUniqueInput
+  data: Prisma.XOR<Prisma.CapabilityUpdateWithoutTrackInput, Prisma.CapabilityUncheckedUpdateWithoutTrackInput>
+}
+
+export type CapabilityUpdateManyWithWhereWithoutTrackInput = {
+  where: Prisma.CapabilityScalarWhereInput
+  data: Prisma.XOR<Prisma.CapabilityUpdateManyMutationInput, Prisma.CapabilityUncheckedUpdateManyWithoutTrackInput>
+}
+
+export type CapabilityScalarWhereInput = {
+  AND?: Prisma.CapabilityScalarWhereInput | Prisma.CapabilityScalarWhereInput[]
+  OR?: Prisma.CapabilityScalarWhereInput[]
+  NOT?: Prisma.CapabilityScalarWhereInput | Prisma.CapabilityScalarWhereInput[]
+  id?: Prisma.StringFilter<"Capability"> | string
+  name?: Prisma.StringFilter<"Capability"> | string
+  nameBn?: Prisma.StringNullableFilter<"Capability"> | string | null
+  tier?: Prisma.EnumSkillTierFilter<"Capability"> | $Enums.SkillTier
+  category?: Prisma.StringFilter<"Capability"> | string
+  sortOrder?: Prisma.IntFilter<"Capability"> | number
+  trackId?: Prisma.StringNullableFilter<"Capability"> | string | null
+  categoryBn?: Prisma.StringNullableFilter<"Capability"> | string | null
+  summary?: Prisma.StringNullableFilter<"Capability"> | string | null
+  summaryBn?: Prisma.StringNullableFilter<"Capability"> | string | null
+  deliverables?: Prisma.StringNullableListFilter<"Capability">
+  deliverablesBn?: Prisma.StringNullableListFilter<"Capability">
+}
+
+export type CapabilityCreateManyTrackInput = {
+  id?: string
+  name: string
+  nameBn?: string | null
+  tier: $Enums.SkillTier
+  category: string
+  sortOrder?: number
+  categoryBn?: string | null
+  summary?: string | null
+  summaryBn?: string | null
+  deliverables?: Prisma.CapabilityCreatedeliverablesInput | string[]
+  deliverablesBn?: Prisma.CapabilityCreatedeliverablesBnInput | string[]
+}
+
+export type CapabilityUpdateWithoutTrackInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tier?: Prisma.EnumSkillTierFieldUpdateOperationsInput | $Enums.SkillTier
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliverables?: Prisma.CapabilityUpdatedeliverablesInput | string[]
+  deliverablesBn?: Prisma.CapabilityUpdatedeliverablesBnInput | string[]
+}
+
+export type CapabilityUncheckedUpdateWithoutTrackInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tier?: Prisma.EnumSkillTierFieldUpdateOperationsInput | $Enums.SkillTier
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliverables?: Prisma.CapabilityUpdatedeliverablesInput | string[]
+  deliverablesBn?: Prisma.CapabilityUpdatedeliverablesBnInput | string[]
+}
+
+export type CapabilityUncheckedUpdateManyWithoutTrackInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tier?: Prisma.EnumSkillTierFieldUpdateOperationsInput | $Enums.SkillTier
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliverables?: Prisma.CapabilityUpdatedeliverablesInput | string[]
+  deliverablesBn?: Prisma.CapabilityUpdatedeliverablesBnInput | string[]
 }
 
 
@@ -358,46 +700,95 @@ export type EnumSkillTierFieldUpdateOperationsInput = {
 export type CapabilitySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
+  nameBn?: boolean
   tier?: boolean
   category?: boolean
   sortOrder?: boolean
+  trackId?: boolean
+  categoryBn?: boolean
+  summary?: boolean
+  summaryBn?: boolean
+  deliverables?: boolean
+  deliverablesBn?: boolean
+  track?: boolean | Prisma.Capability$trackArgs<ExtArgs>
 }, ExtArgs["result"]["capability"]>
 
 export type CapabilitySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
+  nameBn?: boolean
   tier?: boolean
   category?: boolean
   sortOrder?: boolean
+  trackId?: boolean
+  categoryBn?: boolean
+  summary?: boolean
+  summaryBn?: boolean
+  deliverables?: boolean
+  deliverablesBn?: boolean
+  track?: boolean | Prisma.Capability$trackArgs<ExtArgs>
 }, ExtArgs["result"]["capability"]>
 
 export type CapabilitySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
+  nameBn?: boolean
   tier?: boolean
   category?: boolean
   sortOrder?: boolean
+  trackId?: boolean
+  categoryBn?: boolean
+  summary?: boolean
+  summaryBn?: boolean
+  deliverables?: boolean
+  deliverablesBn?: boolean
+  track?: boolean | Prisma.Capability$trackArgs<ExtArgs>
 }, ExtArgs["result"]["capability"]>
 
 export type CapabilitySelectScalar = {
   id?: boolean
   name?: boolean
+  nameBn?: boolean
   tier?: boolean
   category?: boolean
   sortOrder?: boolean
+  trackId?: boolean
+  categoryBn?: boolean
+  summary?: boolean
+  summaryBn?: boolean
+  deliverables?: boolean
+  deliverablesBn?: boolean
 }
 
-export type CapabilityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "tier" | "category" | "sortOrder", ExtArgs["result"]["capability"]>
+export type CapabilityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "nameBn" | "tier" | "category" | "sortOrder" | "trackId" | "categoryBn" | "summary" | "summaryBn" | "deliverables" | "deliverablesBn", ExtArgs["result"]["capability"]>
+export type CapabilityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  track?: boolean | Prisma.Capability$trackArgs<ExtArgs>
+}
+export type CapabilityIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  track?: boolean | Prisma.Capability$trackArgs<ExtArgs>
+}
+export type CapabilityIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  track?: boolean | Prisma.Capability$trackArgs<ExtArgs>
+}
 
 export type $CapabilityPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Capability"
-  objects: {}
+  objects: {
+    track: Prisma.$SkillTrackPayload<ExtArgs> | null
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
+    nameBn: string | null
     tier: $Enums.SkillTier
     category: string
     sortOrder: number
+    trackId: string | null
+    categoryBn: string | null
+    summary: string | null
+    summaryBn: string | null
+    deliverables: string[]
+    deliverablesBn: string[]
   }, ExtArgs["result"]["capability"]>
   composites: {}
 }
@@ -792,6 +1183,7 @@ readonly fields: CapabilityFieldRefs;
  */
 export interface Prisma__CapabilityClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  track<T extends Prisma.Capability$trackArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Capability$trackArgs<ExtArgs>>): Prisma.Prisma__SkillTrackClient<runtime.Types.Result.GetResult<Prisma.$SkillTrackPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -823,9 +1215,16 @@ export interface Prisma__CapabilityClient<T, Null = never, ExtArgs extends runti
 export interface CapabilityFieldRefs {
   readonly id: Prisma.FieldRef<"Capability", 'String'>
   readonly name: Prisma.FieldRef<"Capability", 'String'>
+  readonly nameBn: Prisma.FieldRef<"Capability", 'String'>
   readonly tier: Prisma.FieldRef<"Capability", 'SkillTier'>
   readonly category: Prisma.FieldRef<"Capability", 'String'>
   readonly sortOrder: Prisma.FieldRef<"Capability", 'Int'>
+  readonly trackId: Prisma.FieldRef<"Capability", 'String'>
+  readonly categoryBn: Prisma.FieldRef<"Capability", 'String'>
+  readonly summary: Prisma.FieldRef<"Capability", 'String'>
+  readonly summaryBn: Prisma.FieldRef<"Capability", 'String'>
+  readonly deliverables: Prisma.FieldRef<"Capability", 'String[]'>
+  readonly deliverablesBn: Prisma.FieldRef<"Capability", 'String[]'>
 }
     
 
@@ -842,6 +1241,10 @@ export type CapabilityFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.In
    * Omit specific fields from the Capability
    */
   omit?: Prisma.CapabilityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CapabilityInclude<ExtArgs> | null
   /**
    * Filter, which Capability to fetch.
    */
@@ -861,6 +1264,10 @@ export type CapabilityFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extens
    */
   omit?: Prisma.CapabilityOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CapabilityInclude<ExtArgs> | null
+  /**
    * Filter, which Capability to fetch.
    */
   where: Prisma.CapabilityWhereUniqueInput
@@ -878,6 +1285,10 @@ export type CapabilityFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Omit specific fields from the Capability
    */
   omit?: Prisma.CapabilityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CapabilityInclude<ExtArgs> | null
   /**
    * Filter, which Capability to fetch.
    */
@@ -927,6 +1338,10 @@ export type CapabilityFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensi
    */
   omit?: Prisma.CapabilityOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CapabilityInclude<ExtArgs> | null
+  /**
    * Filter, which Capability to fetch.
    */
   where?: Prisma.CapabilityWhereInput
@@ -974,6 +1389,10 @@ export type CapabilityFindManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Omit specific fields from the Capability
    */
   omit?: Prisma.CapabilityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CapabilityInclude<ExtArgs> | null
   /**
    * Filter, which Capabilities to fetch.
    */
@@ -1023,6 +1442,10 @@ export type CapabilityCreateArgs<ExtArgs extends runtime.Types.Extensions.Intern
    */
   omit?: Prisma.CapabilityOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CapabilityInclude<ExtArgs> | null
+  /**
    * The data needed to create a Capability.
    */
   data: Prisma.XOR<Prisma.CapabilityCreateInput, Prisma.CapabilityUncheckedCreateInput>
@@ -1056,6 +1479,10 @@ export type CapabilityCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Exte
    */
   data: Prisma.CapabilityCreateManyInput | Prisma.CapabilityCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CapabilityIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1070,6 +1497,10 @@ export type CapabilityUpdateArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Omit specific fields from the Capability
    */
   omit?: Prisma.CapabilityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CapabilityInclude<ExtArgs> | null
   /**
    * The data needed to update a Capability.
    */
@@ -1122,6 +1553,10 @@ export type CapabilityUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Exte
    * Limit how many Capabilities to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CapabilityIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1136,6 +1571,10 @@ export type CapabilityUpsertArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Omit specific fields from the Capability
    */
   omit?: Prisma.CapabilityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CapabilityInclude<ExtArgs> | null
   /**
    * The filter to search for the Capability to update in case it exists.
    */
@@ -1163,6 +1602,10 @@ export type CapabilityDeleteArgs<ExtArgs extends runtime.Types.Extensions.Intern
    */
   omit?: Prisma.CapabilityOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CapabilityInclude<ExtArgs> | null
+  /**
    * Filter which Capability to delete.
    */
   where: Prisma.CapabilityWhereUniqueInput
@@ -1183,6 +1626,25 @@ export type CapabilityDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
+ * Capability.track
+ */
+export type Capability$trackArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SkillTrack
+   */
+  select?: Prisma.SkillTrackSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SkillTrack
+   */
+  omit?: Prisma.SkillTrackOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SkillTrackInclude<ExtArgs> | null
+  where?: Prisma.SkillTrackWhereInput
+}
+
+/**
  * Capability without action
  */
 export type CapabilityDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1194,4 +1656,8 @@ export type CapabilityDefaultArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Omit specific fields from the Capability
    */
   omit?: Prisma.CapabilityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CapabilityInclude<ExtArgs> | null
 }

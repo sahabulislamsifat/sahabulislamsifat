@@ -8,5 +8,10 @@ export default async function AdminContactPage() {
   await requireAdminPageSession();
   const config = await getOrInitializeSiteConfigRow();
 
-  return <ContactEditor initialContact={config.draftPayload.contact} />;
+  return (
+    <ContactEditor
+      initialContact={config.draftPayload.contact}
+      initialGlobalPresence={config.draftPayload.globalPresence}
+    />
+  );
 }

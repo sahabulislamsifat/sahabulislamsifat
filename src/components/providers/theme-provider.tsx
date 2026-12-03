@@ -6,6 +6,7 @@ import {
   DEFAULT_ACCENT,
   DEFAULT_RESOLVED_THEME,
   DEFAULT_THEME_MODE,
+  THEME_COLORS,
   THEME_STORAGE_KEY,
   parseAccentId,
   parseThemeMode,
@@ -19,21 +20,35 @@ interface ThemeSnapshot {
   themeMode: ThemeMode;
   resolvedTheme: ResolvedTheme;
   accent: AccentId;
+  transitioning: boolean;
 }
 
 interface ThemeContextValue extends ThemeSnapshot {
-  setThemeMode: (mode: ThemeMode) => void;
-  setAccent: (accent: AccentId) => void;
+  setThemeMode: (mode: ThemeMode, origin?: Element | null) => Promise<void>;
+  setAccent: (accent: AccentId, origin?: Element | null) => Promise<void>;
 }
 
 const SERVER_SNAPSHOT: ThemeSnapshot = {
   themeMode: DEFAULT_THEME_MODE,
   resolvedTheme: DEFAULT_RESOLVED_THEME,
   accent: DEFAULT_ACCENT,
+  transitioning: false,
 };
 
 let cachedSnapshot: ThemeSnapshot = SERVER_SNAPSHOT;
 const listeners = new Set<() => void>();
+
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update: () => void) => {
+    finished: Promise<void>;
+    skipTransition: () => void;
+  };
+};
+
+let activeTransition: ReturnType<
+  NonNullable<ViewTransitionDocument["startViewTransition"]>
+> | null = null;
+let fallbackTimer: number | null = null;
 
 function getPrefersDark(): boolean {
   if (typeof window === "undefined") {
@@ -58,17 +73,32 @@ function safeWriteStorage(key: string, value: string): void {
   }
 }
 
-function applyRootDataset(resolvedTheme: ResolvedTheme, accent: AccentId): void {
+function syncThemeColor(resolvedTheme: ResolvedTheme): void {
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", THEME_COLORS[resolvedTheme]);
+}
+
+function applyRootDataset(
+  themeMode: ThemeMode,
+  resolvedTheme: ResolvedTheme,
+  accent: AccentId
+): void {
   if (typeof document === "undefined") {
     return;
   }
   const root = document.documentElement;
-  if (root.dataset.theme !== resolvedTheme) {
-    root.dataset.theme = resolvedTheme;
+  if (root.dataset.theme !== themeMode) {
+    root.dataset.theme = themeMode;
   }
+  if (root.dataset.themeResolved !== resolvedTheme) {
+    root.dataset.themeResolved = resolvedTheme;
+  }
+  root.classList.toggle("dark", resolvedTheme === "dark");
   if (root.dataset.accent !== accent) {
     root.dataset.accent = accent;
   }
+  syncThemeColor(resolvedTheme);
 }
 
 function readClientSnapshot(): ThemeSnapshot {
@@ -79,16 +109,18 @@ function readClientSnapshot(): ThemeSnapshot {
   const themeMode = parseThemeMode(safeReadStorage(THEME_STORAGE_KEY));
   const resolvedTheme = resolveThemeMode(themeMode, getPrefersDark());
   const accent = parseAccentId(safeReadStorage(ACCENT_STORAGE_KEY));
+  const transitioning = Boolean(document.documentElement.dataset.themeTransitioning);
 
   if (
     cachedSnapshot.themeMode === themeMode &&
     cachedSnapshot.resolvedTheme === resolvedTheme &&
-    cachedSnapshot.accent === accent
+    cachedSnapshot.accent === accent &&
+    cachedSnapshot.transitioning === transitioning
   ) {
     return cachedSnapshot;
   }
 
-  cachedSnapshot = { themeMode, resolvedTheme, accent };
+  cachedSnapshot = { themeMode, resolvedTheme, accent, transitioning };
   return cachedSnapshot;
 }
 
@@ -98,9 +130,96 @@ function getServerSnapshot(): ThemeSnapshot {
 
 function emitThemeChange(): void {
   const next = readClientSnapshot();
-  applyRootDataset(next.resolvedTheme, next.accent);
+  applyRootDataset(next.themeMode, next.resolvedTheme, next.accent);
   for (const listener of listeners) {
     listener();
+  }
+}
+
+function runAppearanceTransition(
+  update: () => void,
+  origin?: Element | null
+): Promise<void> {
+  if (typeof document === "undefined") {
+    update();
+    return Promise.resolve();
+  }
+
+  const root = document.documentElement;
+  const docWithVt = document as ViewTransitionDocument;
+
+  const clearFallback = () => {
+    if (fallbackTimer !== null) {
+      window.clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+    if (root.dataset.themeTransitioning === "fallback") {
+      delete root.dataset.themeTransitioning;
+    }
+    root.style.removeProperty("--theme-transition-from");
+  };
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    clearFallback();
+    update();
+    return Promise.resolve();
+  }
+
+  if (!docWithVt.startViewTransition) {
+    clearFallback();
+    root.style.setProperty(
+      "--theme-transition-from",
+      getComputedStyle(document.body).backgroundColor
+    );
+    root.dataset.themeTransitioning = "fallback";
+    emitThemeChange();
+    update();
+    return new Promise((resolve) => {
+      fallbackTimer = window.setTimeout(() => {
+        clearFallback();
+        emitThemeChange();
+        resolve();
+      }, 420);
+    });
+  }
+
+  activeTransition?.skipTransition();
+  activeTransition = null;
+  clearFallback();
+
+  const rect = origin?.isConnected ? origin.getBoundingClientRect() : undefined;
+  root.style.setProperty(
+    "--theme-toggle-x",
+    rect ? `${rect.left + rect.width / 2}px` : `${window.innerWidth / 2}px`
+  );
+  root.style.setProperty(
+    "--theme-toggle-y",
+    rect ? `${rect.top + rect.height / 2}px` : "0px"
+  );
+  root.dataset.themeTransitioning = "view";
+  emitThemeChange();
+
+  const clear = () => {
+    delete root.dataset.themeTransitioning;
+    root.style.removeProperty("--theme-toggle-x");
+    root.style.removeProperty("--theme-toggle-y");
+    emitThemeChange();
+  };
+
+  try {
+    const transition = docWithVt.startViewTransition(update);
+    activeTransition = transition;
+    const settle = () => {
+      if (activeTransition === transition) {
+        activeTransition = null;
+        clear();
+      }
+    };
+    return transition.finished.then(settle, settle);
+  } catch {
+    clear();
+    update();
+    return Promise.resolve();
   }
 }
 
@@ -148,23 +267,44 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     getServerSnapshot
   );
 
-  const setThemeMode = React.useCallback((nextMode: ThemeMode) => {
-    const validatedMode = parseThemeMode(nextMode);
-    safeWriteStorage(THEME_STORAGE_KEY, validatedMode);
-    emitThemeChange();
-  }, []);
+  const setThemeMode = React.useCallback(
+    async (nextMode: ThemeMode, origin?: Element | null) => {
+      const validatedMode = parseThemeMode(nextMode);
+      const update = () => {
+        safeWriteStorage(THEME_STORAGE_KEY, validatedMode);
+        emitThemeChange();
+      };
+      if (!origin) {
+        update();
+        return;
+      }
+      await runAppearanceTransition(update, origin);
+    },
+    []
+  );
 
-  const setAccent = React.useCallback((nextAccent: AccentId) => {
-    const validatedAccent = parseAccentId(nextAccent);
-    safeWriteStorage(ACCENT_STORAGE_KEY, validatedAccent);
-    emitThemeChange();
-  }, []);
+  const setAccent = React.useCallback(
+    async (nextAccent: AccentId, origin?: Element | null) => {
+      const validatedAccent = parseAccentId(nextAccent);
+      const update = () => {
+        safeWriteStorage(ACCENT_STORAGE_KEY, validatedAccent);
+        emitThemeChange();
+      };
+      if (!origin) {
+        update();
+        return;
+      }
+      await runAppearanceTransition(update, origin);
+    },
+    []
+  );
 
   const value = React.useMemo<ThemeContextValue>(
     () => ({
       themeMode: snapshot.themeMode,
       resolvedTheme: snapshot.resolvedTheme,
       accent: snapshot.accent,
+      transitioning: snapshot.transitioning,
       setThemeMode,
       setAccent,
     }),

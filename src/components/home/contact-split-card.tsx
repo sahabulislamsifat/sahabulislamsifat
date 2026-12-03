@@ -1,173 +1,283 @@
 "use client";
 
-import * as React from "react";
-import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
-import { DhakaClock } from "@/components/chrome/dhaka-clock";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { WhatsAppIcon } from "@/components/chrome/chrome-icons";
+import {
+  usePrefersReducedMotion,
+  useSpotlight,
+} from "@/components/motion/home-motion";
+import { useLocale } from "@/components/providers/locale-provider";
+import {
+  ArchitecturalCorners,
+  MonoLabel,
+  Section,
+  StatusDot,
+  TraceLine,
+  useCopyToClipboard,
+} from "@/components/ui/portfolio-primitives";
 import type { ChromeProfileLinkSummary } from "@/lib/chrome-data";
+import { pickLocalizedText } from "@/lib/i18n/localize";
 import type { SiteConfigPayload } from "@/lib/validations";
-import { cn } from "@/lib/utils";
 
-interface ContactSplitCardProps {
-  contact: SiteConfigPayload["contact"];
-  profileLinks: ChromeProfileLinkSummary[];
+const SPRING = {
+  type: "spring",
+  stiffness: 420,
+  damping: 26,
+  mass: 0.7,
+} as const;
+
+function CopyEmail({ email }: { email: string }) {
+  const { messages } = useLocale();
+  const { status, copy } = useCopyToClipboard(2400);
+  const reduceMotion = usePrefersReducedMotion();
+  const [burst, setBurst] = useState(0);
+  const copied = status === "copied";
+  const failed = status === "failed";
+
+  return (
+    <>
+      <motion.button
+        type="button"
+        onClick={async () => {
+          const ok = await copy(email);
+          if (ok && !reduceMotion) {
+            setBurst((value) => value + 1);
+          }
+        }}
+        whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+        transition={SPRING}
+        aria-label={`${messages.contact.copyEmail}: ${email}`}
+        className="contact-copy group/copy relative isolate inline-flex h-10 max-w-full cursor-pointer items-center gap-2.5 rounded-sm bg-primary pr-1.5 pl-4 text-left text-primary-foreground shadow-accent outline-offset-4 sm:h-11 sm:gap-3 sm:pr-2 sm:pl-5"
+      >
+        <AnimatePresence>
+          {burst > 0 && !reduceMotion ? (
+            <motion.span
+              key={burst}
+              aria-hidden="true"
+              initial={{ opacity: 0.55, scale: 1 }}
+              animate={{ opacity: 0, scale: 1.25 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none absolute inset-0 -z-10 rounded-sm border-2 border-primary-line"
+            />
+          ) : null}
+        </AnimatePresence>
+
+        <span className="min-w-0 whitespace-nowrap font-mono text-[13px] font-semibold tracking-[-0.01em] sm:text-[14px]">
+          {email}
+        </span>
+
+        <span
+          aria-hidden="true"
+          className="relative grid size-7 shrink-0 place-items-center rounded-xs bg-[color-mix(in_srgb,currentColor_18%,transparent)] sm:size-8"
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {copied ? (
+              <motion.svg
+                key="check"
+                viewBox="0 0 16 16"
+                className="size-[18px] fill-none stroke-current stroke-[2] [stroke-linecap:round] [stroke-linejoin:round]"
+                initial={
+                  reduceMotion ? false : { scale: 0.4, opacity: 0, rotate: -20 }
+                }
+                animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                exit={reduceMotion ? undefined : { scale: 0.4, opacity: 0 }}
+                transition={SPRING}
+              >
+                <motion.path
+                  d="m3.5 8.4 3 2.85 6-6.5"
+                  initial={{ pathLength: reduceMotion ? 1 : 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.35, delay: 0.05 }}
+                />
+              </motion.svg>
+            ) : (
+              <motion.svg
+                key="copy"
+                viewBox="0 0 16 16"
+                className="size-[18px] fill-none stroke-current stroke-[1.5] [stroke-linejoin:round]"
+                initial={reduceMotion ? false : { scale: 0.4, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={reduceMotion ? undefined : { scale: 0.4, opacity: 0 }}
+                transition={SPRING}
+              >
+                <rect x="5.25" y="5.25" width="8" height="8" rx="2" />
+                <path d="M10.75 5.25v-1.5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1.5" />
+              </motion.svg>
+            )}
+          </AnimatePresence>
+        </span>
+      </motion.button>
+
+      <p
+        className="mono-label m-0 min-h-5 text-muted-foreground"
+        aria-live="polite"
+      >
+        {copied ? (
+          <span className="text-success">{messages.contact.copied}</span>
+        ) : failed ? (
+          <span className="text-destructive">{messages.contact.copyFailed}</span>
+        ) : (
+          <span>{messages.contact.pressToCopy}</span>
+        )}
+      </p>
+    </>
+  );
 }
 
 export function ContactSplitCard({
   contact,
   profileLinks,
-}: ContactSplitCardProps) {
-  const [copied, setCopied] = React.useState(false);
-  const timerRef = React.useRef<number | null>(null);
+}: {
+  contact: SiteConfigPayload["contact"];
+  profileLinks: ChromeProfileLinkSummary[];
+}) {
+  const { locale, messages } = useLocale();
+  const spotlight = useSpotlight<HTMLDivElement>({ size: 640 });
+  const reachLinks = profileLinks
+    .filter(
+      (link) =>
+        !link.url.startsWith("mailto:") &&
+        link.iconKey.toLowerCase() !== "mail" &&
+        link.iconKey.toLowerCase() !== "whatsapp"
+    )
+    .slice(0, 6);
 
-  React.useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(contact.email);
-      setCopied(true);
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-      timerRef.current = window.setTimeout(() => {
-        setCopied(false);
-      }, 2200);
-    } catch {
-      // Clipboard API requires secure context / user gesture
-    }
-  }
-
-  const github =
-    profileLinks.find((l) => l.iconKey === "github")?.url ??
-    "https://github.com/sahabulislamsifat";
-  const linkedin =
-    profileLinks.find((l) => l.iconKey === "linkedin")?.url ??
-    "https://linkedin.com/in/sahabulislamsifat";
-  const facebook =
-    profileLinks.find((l) => l.iconKey === "facebook")?.url ??
-    "https://facebook.com/sahabulislamsifat";
-
-  const reachRows = [
-    {
-      label: "Open in your mail app",
-      href: `mailto:${contact.email}`,
-      external: false,
-    },
-    { label: "GitHub", href: github, external: true },
-    { label: "LinkedIn", href: linkedin, external: true },
-    { label: "Facebook", href: facebook, external: true },
-  ];
+  const rowClass =
+    "group/row flex min-h-14 w-full min-w-0 items-center justify-between gap-4 border-b border-line py-3 text-[15.5px] font-medium text-foreground no-underline transition-colors duration-200 pointer-fine:hover:text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
   return (
-    <section
-      aria-labelledby="contact-heading"
-      className="border-t border-border-subtle pt-20 pb-24 lg:pt-28 lg:pb-28"
+    <Section
+      aria-labelledby="contact-title"
+      data-slot="contact-band"
+      className="relative"
     >
-      <div className="grid grid-cols-1 overflow-hidden rounded-sm border border-border-subtle bg-surface shadow-card lg:grid-cols-12">
-        {/* Left: Copy Email CTA */}
-        <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7 lg:p-10">
-          <div className="space-y-3">
-            <p className="font-mono text-[11px] tracking-[0.14em] text-text-muted uppercase">
-              04 · CONTACT
+      <div
+        {...spotlight}
+        data-interactive-surface=""
+        data-reveal=""
+        className="relative isolate min-w-0 overflow-hidden rounded-sm border border-line bg-surface-solid px-[clamp(24px,6vw,88px)] pt-[clamp(40px,6vw,88px)] pb-[clamp(32px,5vw,72px)] shadow-surface"
+      >
+        <ArchitecturalCorners />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70%] bg-[radial-gradient(60%_80%_at_85%_0%,color-mix(in_srgb,var(--theme-accent)_12%,transparent),transparent_70%)]"
+        />
+        <TraceLine
+          orientation="horizontal"
+          duration={6}
+          restAt={0.62}
+          className="absolute inset-x-[clamp(24px,6vw,88px)] top-0 w-auto"
+        />
+
+        <div className="grid min-w-0 gap-x-[clamp(40px,5.5vw,84px)] gap-y-10 lg:grid-cols-[minmax(0,6.2fr)_minmax(0,4.8fr)]">
+          <div className="min-w-0">
+            <p className="mono-label m-0 flex items-center gap-2.5 text-muted-foreground">
+              <span className="text-primary-text">05</span>
+              <span aria-hidden="true" className="h-px w-5 bg-line-strong" />
+              <span>{messages.contact.eyebrow}</span>
             </p>
             <h2
-              id="contact-heading"
-              className="text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.08] font-bold tracking-[-0.035em] text-text-primary"
+              id="contact-title"
+              className="mt-5 mb-0 max-w-[16ch] text-[clamp(2.25rem,5vw,4.5rem)] leading-[0.98] font-[620] tracking-[-0.045em] text-balance text-foreground [overflow-wrap:anywhere]"
             >
-              What are you building?
+              {messages.contact.title}
             </h2>
-            <p className="max-w-[54ch] text-sm leading-relaxed text-text-secondary sm:text-base">
-              Whether it is a full-stack web product, an interactive 3D
-              experience, or a system needing clean architecture from UI to
-              database—I am glad to talk through it.
-            </p>
-          </div>
-
-          <div className="mt-8">
-            <button
-              type="button"
-              onClick={handleCopy}
-              className={cn(
-                "group flex w-full items-center justify-between gap-4 rounded-sm px-5 py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                "bg-accent text-accent-fg hover:bg-accent/90"
+            <p className="mt-5 mb-0 max-w-[48ch] text-lead text-ink-soft">
+              {pickLocalizedText(
+                locale,
+                contact.availabilityNote,
+                contact.availabilityNoteBn
               )}
-            >
-              <div className="min-w-0">
-                <div className="truncate font-mono text-sm font-semibold sm:text-base">
-                  {contact.email}
-                </div>
-                <div className="mt-1 font-mono text-[10px] tracking-[0.14em] uppercase opacity-80">
-                  {copied ? "COPIED TO CLIPBOARD" : "PRESS TO COPY"}
-                </div>
-              </div>
-
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-sm border border-current/20 bg-black/10">
-                {copied ? (
-                  <Check className="size-4" />
-                ) : (
-                  <Copy className="size-4" />
-                )}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* Right: Dhaka Time, Availability, Verified Profiles */}
-        <div className="flex flex-col justify-between gap-6 border-t border-border-subtle bg-subtle/60 p-6 sm:p-8 lg:col-span-5 lg:border-t-0 lg:border-l lg:p-10">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1">
-            <div>
-              <p className="font-mono text-[10px] tracking-[0.14em] text-text-muted uppercase">
-                Dhaka Time
-              </p>
-              <DhakaClock className="mt-1.5 block text-sm text-text-primary" />
-            </div>
-
-            <div>
-              <p className="font-mono text-[10px] tracking-[0.14em] text-text-muted uppercase">
-                Availability
-              </p>
-              <div className="mt-1.5 inline-flex items-center gap-2 text-sm font-medium text-text-primary">
-                <span
-                  aria-hidden="true"
-                  className="size-2 rounded-full bg-emerald-500"
-                />
-                <span>Open to thoughtful collaborations</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="border-t border-border-subtle pt-5">
-            <p className="mb-3 font-mono text-[10px] tracking-[0.14em] text-text-muted uppercase">
-              Or reach me
             </p>
-            <ul className="space-y-1.5">
-              {reachRows.map((row) => (
-                <li key={row.label}>
-                  <a
-                    href={row.href}
-                    target={row.external ? "_blank" : undefined}
-                    rel={row.external ? "noopener noreferrer" : undefined}
-                    className="flex items-center justify-between rounded-sm border border-transparent px-2.5 py-2 text-sm text-text-secondary transition-colors hover:border-border-subtle hover:bg-surface hover:text-text-primary"
-                  >
-                    <span className="flex items-center gap-2">
-                      {!row.external && (
-                        <Mail className="size-3.5 text-accent" />
-                      )}
-                      <span>{row.label}</span>
+            {contact.email ? (
+              <div className="mt-8 grid min-w-0 justify-items-start gap-2.5 md:mt-10">
+                <CopyEmail email={contact.email} />
+                <a
+                  href={contact.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-10 max-w-full items-center gap-2 rounded-xs border border-line bg-surface-raised px-3.5 py-2 text-sm font-medium text-foreground no-underline transition-colors hover:border-primary-line hover:text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <WhatsAppIcon className="size-4 shrink-0" />
+                  <span>{messages.contact.whatsappLabel}</span>
+                  <span className="truncate font-mono text-[11px] text-muted-foreground">
+                    {contact.whatsappNumber}
+                  </span>
+                </a>
+              </div>
+            ) : null}
+          </div>
+
+          <div className="flex min-w-0 flex-col justify-start gap-10 border-t border-line pt-8 lg:mt-[calc(var(--text-mono-label,12px)+2.25rem)] lg:border-t-0 lg:border-l lg:pt-0 lg:pl-[clamp(28px,3.5vw,48px)]">
+            <dl className="m-0 grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2 lg:grid-cols-1">
+              <div className="min-w-0">
+                <dt className="mono-label text-muted-foreground">
+                  {locale === "bn" ? "কাজের অবস্থান" : "Availability"}
+                </dt>
+                <dd className="m-0 mt-2 flex items-start gap-2.5 text-[15.5px] leading-snug text-ink-soft">
+                  <StatusDot className="mt-[0.45em]" />
+                  <span>
+                    {locale === "bn" ? "ঢাকা, বাংলাদেশ" : "Dhaka, Bangladesh"}
+                    <br />
+                    <span className="text-muted-foreground">
+                      {locale === "bn"
+                        ? "রিমোট কলাবোরেশন ও প্রোডাক্ট নির্মাণ"
+                        : "Remote collaborations & product builds"}
                     </span>
-                    <ArrowUpRight className="size-3.5 text-text-muted" />
-                  </a>
-                </li>
-              ))}
-            </ul>
+                  </span>
+                </dd>
+              </div>
+            </dl>
+
+            <div className="min-w-0">
+              <MonoLabel className="block">{messages.contact.linksLabel}</MonoLabel>
+              <ul className="m-0 mt-2 grid list-none border-t border-line p-0">
+                {contact.email ? (
+                  <li className="min-w-0">
+                    <a href={`mailto:${contact.email}`} className={rowClass}>
+                      <span>{messages.contact.sendEmail}</span>
+                      <span
+                        aria-hidden="true"
+                        className="text-muted-foreground"
+                      >
+                        @
+                      </span>
+                    </a>
+                  </li>
+                ) : null}
+                {reachLinks.map((link) => (
+                  <li key={`${link.url}-${link.label}`} className="min-w-0">
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={rowClass}
+                    >
+                      <span className="min-w-0 whitespace-nowrap">
+                        {pickLocalizedText(locale, link.label, link.labelBn)}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-2 text-muted-foreground">
+                        {link.handle ? (
+                          <span className="hidden font-mono text-[11px] sm:inline">
+                            {link.handle}
+                          </span>
+                        ) : null}
+                        <ArrowUpRight
+                          aria-hidden="true"
+                          className="size-4 transition-transform duration-200 ease-trace group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5"
+                        />
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

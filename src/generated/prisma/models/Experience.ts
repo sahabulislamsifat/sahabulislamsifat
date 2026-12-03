@@ -44,6 +44,11 @@ export type ExperienceMinAggregateOutputType = {
   isCurrent: boolean | null
   showOnResume: boolean | null
   sortOrder: number | null
+  organizationBn: string | null
+  roleBn: string | null
+  locationBn: string | null
+  periodLabelBn: string | null
+  summaryBn: string | null
   updatedAt: Date | null
 }
 
@@ -57,6 +62,11 @@ export type ExperienceMaxAggregateOutputType = {
   isCurrent: boolean | null
   showOnResume: boolean | null
   sortOrder: number | null
+  organizationBn: string | null
+  roleBn: string | null
+  locationBn: string | null
+  periodLabelBn: string | null
+  summaryBn: string | null
   updatedAt: Date | null
 }
 
@@ -73,6 +83,12 @@ export type ExperienceCountAggregateOutputType = {
   isCurrent: number
   showOnResume: number
   sortOrder: number
+  organizationBn: number
+  roleBn: number
+  locationBn: number
+  periodLabelBn: number
+  summaryBn: number
+  highlightsBn: number
   updatedAt: number
   _all: number
 }
@@ -96,6 +112,11 @@ export type ExperienceMinAggregateInputType = {
   isCurrent?: true
   showOnResume?: true
   sortOrder?: true
+  organizationBn?: true
+  roleBn?: true
+  locationBn?: true
+  periodLabelBn?: true
+  summaryBn?: true
   updatedAt?: true
 }
 
@@ -109,6 +130,11 @@ export type ExperienceMaxAggregateInputType = {
   isCurrent?: true
   showOnResume?: true
   sortOrder?: true
+  organizationBn?: true
+  roleBn?: true
+  locationBn?: true
+  periodLabelBn?: true
+  summaryBn?: true
   updatedAt?: true
 }
 
@@ -125,6 +151,12 @@ export type ExperienceCountAggregateInputType = {
   isCurrent?: true
   showOnResume?: true
   sortOrder?: true
+  organizationBn?: true
+  roleBn?: true
+  locationBn?: true
+  periodLabelBn?: true
+  summaryBn?: true
+  highlightsBn?: true
   updatedAt?: true
   _all?: true
 }
@@ -228,6 +260,12 @@ export type ExperienceGroupByOutputType = {
   isCurrent: boolean
   showOnResume: boolean
   sortOrder: number
+  organizationBn: string | null
+  roleBn: string | null
+  locationBn: string | null
+  periodLabelBn: string | null
+  summaryBn: string | null
+  highlightsBn: string[]
   updatedAt: Date
   _count: ExperienceCountAggregateOutputType | null
   _avg: ExperienceAvgAggregateOutputType | null
@@ -267,6 +305,12 @@ export type ExperienceWhereInput = {
   isCurrent?: Prisma.BoolFilter<"Experience"> | boolean
   showOnResume?: Prisma.BoolFilter<"Experience"> | boolean
   sortOrder?: Prisma.IntFilter<"Experience"> | number
+  organizationBn?: Prisma.StringNullableFilter<"Experience"> | string | null
+  roleBn?: Prisma.StringNullableFilter<"Experience"> | string | null
+  locationBn?: Prisma.StringNullableFilter<"Experience"> | string | null
+  periodLabelBn?: Prisma.StringNullableFilter<"Experience"> | string | null
+  summaryBn?: Prisma.StringNullableFilter<"Experience"> | string | null
+  highlightsBn?: Prisma.StringNullableListFilter<"Experience">
   updatedAt?: Prisma.DateTimeFilter<"Experience"> | Date | string
 }
 
@@ -283,6 +327,12 @@ export type ExperienceOrderByWithRelationInput = {
   isCurrent?: Prisma.SortOrder
   showOnResume?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  organizationBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  roleBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  locationBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  periodLabelBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  summaryBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  highlightsBn?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -302,6 +352,12 @@ export type ExperienceWhereUniqueInput = Prisma.AtLeast<{
   isCurrent?: Prisma.BoolFilter<"Experience"> | boolean
   showOnResume?: Prisma.BoolFilter<"Experience"> | boolean
   sortOrder?: Prisma.IntFilter<"Experience"> | number
+  organizationBn?: Prisma.StringNullableFilter<"Experience"> | string | null
+  roleBn?: Prisma.StringNullableFilter<"Experience"> | string | null
+  locationBn?: Prisma.StringNullableFilter<"Experience"> | string | null
+  periodLabelBn?: Prisma.StringNullableFilter<"Experience"> | string | null
+  summaryBn?: Prisma.StringNullableFilter<"Experience"> | string | null
+  highlightsBn?: Prisma.StringNullableListFilter<"Experience">
   updatedAt?: Prisma.DateTimeFilter<"Experience"> | Date | string
 }, "id">
 
@@ -318,6 +374,12 @@ export type ExperienceOrderByWithAggregationInput = {
   isCurrent?: Prisma.SortOrder
   showOnResume?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  organizationBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  roleBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  locationBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  periodLabelBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  summaryBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  highlightsBn?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ExperienceCountOrderByAggregateInput
   _avg?: Prisma.ExperienceAvgOrderByAggregateInput
@@ -342,6 +404,12 @@ export type ExperienceScalarWhereWithAggregatesInput = {
   isCurrent?: Prisma.BoolWithAggregatesFilter<"Experience"> | boolean
   showOnResume?: Prisma.BoolWithAggregatesFilter<"Experience"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"Experience"> | number
+  organizationBn?: Prisma.StringNullableWithAggregatesFilter<"Experience"> | string | null
+  roleBn?: Prisma.StringNullableWithAggregatesFilter<"Experience"> | string | null
+  locationBn?: Prisma.StringNullableWithAggregatesFilter<"Experience"> | string | null
+  periodLabelBn?: Prisma.StringNullableWithAggregatesFilter<"Experience"> | string | null
+  summaryBn?: Prisma.StringNullableWithAggregatesFilter<"Experience"> | string | null
+  highlightsBn?: Prisma.StringNullableListFilter<"Experience">
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Experience"> | Date | string
 }
 
@@ -358,6 +426,12 @@ export type ExperienceCreateInput = {
   isCurrent?: boolean
   showOnResume?: boolean
   sortOrder?: number
+  organizationBn?: string | null
+  roleBn?: string | null
+  locationBn?: string | null
+  periodLabelBn?: string | null
+  summaryBn?: string | null
+  highlightsBn?: Prisma.ExperienceCreatehighlightsBnInput | string[]
   updatedAt?: Date | string
 }
 
@@ -374,6 +448,12 @@ export type ExperienceUncheckedCreateInput = {
   isCurrent?: boolean
   showOnResume?: boolean
   sortOrder?: number
+  organizationBn?: string | null
+  roleBn?: string | null
+  locationBn?: string | null
+  periodLabelBn?: string | null
+  summaryBn?: string | null
+  highlightsBn?: Prisma.ExperienceCreatehighlightsBnInput | string[]
   updatedAt?: Date | string
 }
 
@@ -390,6 +470,12 @@ export type ExperienceUpdateInput = {
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showOnResume?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  organizationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  periodLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  highlightsBn?: Prisma.ExperienceUpdatehighlightsBnInput | string[]
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -406,6 +492,12 @@ export type ExperienceUncheckedUpdateInput = {
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showOnResume?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  organizationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  periodLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  highlightsBn?: Prisma.ExperienceUpdatehighlightsBnInput | string[]
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -422,6 +514,12 @@ export type ExperienceCreateManyInput = {
   isCurrent?: boolean
   showOnResume?: boolean
   sortOrder?: number
+  organizationBn?: string | null
+  roleBn?: string | null
+  locationBn?: string | null
+  periodLabelBn?: string | null
+  summaryBn?: string | null
+  highlightsBn?: Prisma.ExperienceCreatehighlightsBnInput | string[]
   updatedAt?: Date | string
 }
 
@@ -438,6 +536,12 @@ export type ExperienceUpdateManyMutationInput = {
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showOnResume?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  organizationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  periodLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  highlightsBn?: Prisma.ExperienceUpdatehighlightsBnInput | string[]
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -454,6 +558,12 @@ export type ExperienceUncheckedUpdateManyInput = {
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showOnResume?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  organizationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  periodLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  highlightsBn?: Prisma.ExperienceUpdatehighlightsBnInput | string[]
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -470,6 +580,12 @@ export type ExperienceCountOrderByAggregateInput = {
   isCurrent?: Prisma.SortOrder
   showOnResume?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  organizationBn?: Prisma.SortOrder
+  roleBn?: Prisma.SortOrder
+  locationBn?: Prisma.SortOrder
+  periodLabelBn?: Prisma.SortOrder
+  summaryBn?: Prisma.SortOrder
+  highlightsBn?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -487,6 +603,11 @@ export type ExperienceMaxOrderByAggregateInput = {
   isCurrent?: Prisma.SortOrder
   showOnResume?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  organizationBn?: Prisma.SortOrder
+  roleBn?: Prisma.SortOrder
+  locationBn?: Prisma.SortOrder
+  periodLabelBn?: Prisma.SortOrder
+  summaryBn?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -500,6 +621,11 @@ export type ExperienceMinOrderByAggregateInput = {
   isCurrent?: Prisma.SortOrder
   showOnResume?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  organizationBn?: Prisma.SortOrder
+  roleBn?: Prisma.SortOrder
+  locationBn?: Prisma.SortOrder
+  periodLabelBn?: Prisma.SortOrder
+  summaryBn?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -519,6 +645,10 @@ export type ExperienceCreatelayersTouchedInput = {
   set: string[]
 }
 
+export type ExperienceCreatehighlightsBnInput = {
+  set: string[]
+}
+
 export type ExperienceUpdatehighlightsInput = {
   set?: string[]
   push?: string | string[]
@@ -530,6 +660,11 @@ export type ExperienceUpdatetechStackInput = {
 }
 
 export type ExperienceUpdatelayersTouchedInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type ExperienceUpdatehighlightsBnInput = {
   set?: string[]
   push?: string | string[]
 }
@@ -549,6 +684,12 @@ export type ExperienceSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   isCurrent?: boolean
   showOnResume?: boolean
   sortOrder?: boolean
+  organizationBn?: boolean
+  roleBn?: boolean
+  locationBn?: boolean
+  periodLabelBn?: boolean
+  summaryBn?: boolean
+  highlightsBn?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["experience"]>
 
@@ -565,6 +706,12 @@ export type ExperienceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   isCurrent?: boolean
   showOnResume?: boolean
   sortOrder?: boolean
+  organizationBn?: boolean
+  roleBn?: boolean
+  locationBn?: boolean
+  periodLabelBn?: boolean
+  summaryBn?: boolean
+  highlightsBn?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["experience"]>
 
@@ -581,6 +728,12 @@ export type ExperienceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   isCurrent?: boolean
   showOnResume?: boolean
   sortOrder?: boolean
+  organizationBn?: boolean
+  roleBn?: boolean
+  locationBn?: boolean
+  periodLabelBn?: boolean
+  summaryBn?: boolean
+  highlightsBn?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["experience"]>
 
@@ -597,10 +750,16 @@ export type ExperienceSelectScalar = {
   isCurrent?: boolean
   showOnResume?: boolean
   sortOrder?: boolean
+  organizationBn?: boolean
+  roleBn?: boolean
+  locationBn?: boolean
+  periodLabelBn?: boolean
+  summaryBn?: boolean
+  highlightsBn?: boolean
   updatedAt?: boolean
 }
 
-export type ExperienceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organization" | "role" | "location" | "periodLabel" | "summary" | "highlights" | "techStack" | "layersTouched" | "isCurrent" | "showOnResume" | "sortOrder" | "updatedAt", ExtArgs["result"]["experience"]>
+export type ExperienceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organization" | "role" | "location" | "periodLabel" | "summary" | "highlights" | "techStack" | "layersTouched" | "isCurrent" | "showOnResume" | "sortOrder" | "organizationBn" | "roleBn" | "locationBn" | "periodLabelBn" | "summaryBn" | "highlightsBn" | "updatedAt", ExtArgs["result"]["experience"]>
 
 export type $ExperiencePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Experience"
@@ -618,6 +777,12 @@ export type $ExperiencePayload<ExtArgs extends runtime.Types.Extensions.Internal
     isCurrent: boolean
     showOnResume: boolean
     sortOrder: number
+    organizationBn: string | null
+    roleBn: string | null
+    locationBn: string | null
+    periodLabelBn: string | null
+    summaryBn: string | null
+    highlightsBn: string[]
     updatedAt: Date
   }, ExtArgs["result"]["experience"]>
   composites: {}
@@ -1054,6 +1219,12 @@ export interface ExperienceFieldRefs {
   readonly isCurrent: Prisma.FieldRef<"Experience", 'Boolean'>
   readonly showOnResume: Prisma.FieldRef<"Experience", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"Experience", 'Int'>
+  readonly organizationBn: Prisma.FieldRef<"Experience", 'String'>
+  readonly roleBn: Prisma.FieldRef<"Experience", 'String'>
+  readonly locationBn: Prisma.FieldRef<"Experience", 'String'>
+  readonly periodLabelBn: Prisma.FieldRef<"Experience", 'String'>
+  readonly summaryBn: Prisma.FieldRef<"Experience", 'String'>
+  readonly highlightsBn: Prisma.FieldRef<"Experience", 'String[]'>
   readonly updatedAt: Prisma.FieldRef<"Experience", 'DateTime'>
 }
     

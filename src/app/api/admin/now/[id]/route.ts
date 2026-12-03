@@ -6,6 +6,7 @@ import {
 } from "@/lib/admin-mutations";
 import { requireOwnerSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { normalizeOptionalBn } from "@/lib/i18n/localize";
 import { nowEntryPatchSchema } from "@/lib/validations";
 
 export async function PATCH(
@@ -28,7 +29,13 @@ export async function PATCH(
         data: {
           ...(input.bucket !== undefined ? { bucket: input.bucket } : {}),
           ...(input.title !== undefined ? { title: input.title } : {}),
+          ...(input.titleBn !== undefined
+            ? { titleBn: normalizeOptionalBn(input.titleBn) }
+            : {}),
           ...(input.detail !== undefined ? { detail: input.detail } : {}),
+          ...(input.detailBn !== undefined
+            ? { detailBn: normalizeOptionalBn(input.detailBn) }
+            : {}),
           ...(input.sortOrder !== undefined
             ? { sortOrder: input.sortOrder }
             : {}),

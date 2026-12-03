@@ -42,6 +42,11 @@ export type StoryChapterMinAggregateOutputType = {
   bodyMd: string | null
   takeawayLabel: string | null
   takeawayQuote: string | null
+  eyebrowBn: string | null
+  titleBn: string | null
+  bodyMdBn: string | null
+  takeawayLabelBn: string | null
+  takeawayQuoteBn: string | null
   updatedAt: Date | null
 }
 
@@ -53,6 +58,11 @@ export type StoryChapterMaxAggregateOutputType = {
   bodyMd: string | null
   takeawayLabel: string | null
   takeawayQuote: string | null
+  eyebrowBn: string | null
+  titleBn: string | null
+  bodyMdBn: string | null
+  takeawayLabelBn: string | null
+  takeawayQuoteBn: string | null
   updatedAt: Date | null
 }
 
@@ -64,6 +74,11 @@ export type StoryChapterCountAggregateOutputType = {
   bodyMd: number
   takeawayLabel: number
   takeawayQuote: number
+  eyebrowBn: number
+  titleBn: number
+  bodyMdBn: number
+  takeawayLabelBn: number
+  takeawayQuoteBn: number
   updatedAt: number
   _all: number
 }
@@ -85,6 +100,11 @@ export type StoryChapterMinAggregateInputType = {
   bodyMd?: true
   takeawayLabel?: true
   takeawayQuote?: true
+  eyebrowBn?: true
+  titleBn?: true
+  bodyMdBn?: true
+  takeawayLabelBn?: true
+  takeawayQuoteBn?: true
   updatedAt?: true
 }
 
@@ -96,6 +116,11 @@ export type StoryChapterMaxAggregateInputType = {
   bodyMd?: true
   takeawayLabel?: true
   takeawayQuote?: true
+  eyebrowBn?: true
+  titleBn?: true
+  bodyMdBn?: true
+  takeawayLabelBn?: true
+  takeawayQuoteBn?: true
   updatedAt?: true
 }
 
@@ -107,6 +132,11 @@ export type StoryChapterCountAggregateInputType = {
   bodyMd?: true
   takeawayLabel?: true
   takeawayQuote?: true
+  eyebrowBn?: true
+  titleBn?: true
+  bodyMdBn?: true
+  takeawayLabelBn?: true
+  takeawayQuoteBn?: true
   updatedAt?: true
   _all?: true
 }
@@ -205,6 +235,11 @@ export type StoryChapterGroupByOutputType = {
   bodyMd: string
   takeawayLabel: string
   takeawayQuote: string
+  eyebrowBn: string | null
+  titleBn: string | null
+  bodyMdBn: string | null
+  takeawayLabelBn: string | null
+  takeawayQuoteBn: string | null
   updatedAt: Date
   _count: StoryChapterCountAggregateOutputType | null
   _avg: StoryChapterAvgAggregateOutputType | null
@@ -239,6 +274,11 @@ export type StoryChapterWhereInput = {
   bodyMd?: Prisma.StringFilter<"StoryChapter"> | string
   takeawayLabel?: Prisma.StringFilter<"StoryChapter"> | string
   takeawayQuote?: Prisma.StringFilter<"StoryChapter"> | string
+  eyebrowBn?: Prisma.StringNullableFilter<"StoryChapter"> | string | null
+  titleBn?: Prisma.StringNullableFilter<"StoryChapter"> | string | null
+  bodyMdBn?: Prisma.StringNullableFilter<"StoryChapter"> | string | null
+  takeawayLabelBn?: Prisma.StringNullableFilter<"StoryChapter"> | string | null
+  takeawayQuoteBn?: Prisma.StringNullableFilter<"StoryChapter"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"StoryChapter"> | Date | string
 }
 
@@ -250,6 +290,11 @@ export type StoryChapterOrderByWithRelationInput = {
   bodyMd?: Prisma.SortOrder
   takeawayLabel?: Prisma.SortOrder
   takeawayQuote?: Prisma.SortOrder
+  eyebrowBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  titleBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  bodyMdBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  takeawayLabelBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  takeawayQuoteBn?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -264,6 +309,11 @@ export type StoryChapterWhereUniqueInput = Prisma.AtLeast<{
   bodyMd?: Prisma.StringFilter<"StoryChapter"> | string
   takeawayLabel?: Prisma.StringFilter<"StoryChapter"> | string
   takeawayQuote?: Prisma.StringFilter<"StoryChapter"> | string
+  eyebrowBn?: Prisma.StringNullableFilter<"StoryChapter"> | string | null
+  titleBn?: Prisma.StringNullableFilter<"StoryChapter"> | string | null
+  bodyMdBn?: Prisma.StringNullableFilter<"StoryChapter"> | string | null
+  takeawayLabelBn?: Prisma.StringNullableFilter<"StoryChapter"> | string | null
+  takeawayQuoteBn?: Prisma.StringNullableFilter<"StoryChapter"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"StoryChapter"> | Date | string
 }, "id" | "chapterNumber">
 
@@ -275,6 +325,11 @@ export type StoryChapterOrderByWithAggregationInput = {
   bodyMd?: Prisma.SortOrder
   takeawayLabel?: Prisma.SortOrder
   takeawayQuote?: Prisma.SortOrder
+  eyebrowBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  titleBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  bodyMdBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  takeawayLabelBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  takeawayQuoteBn?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.StoryChapterCountOrderByAggregateInput
   _avg?: Prisma.StoryChapterAvgOrderByAggregateInput
@@ -294,6 +349,11 @@ export type StoryChapterScalarWhereWithAggregatesInput = {
   bodyMd?: Prisma.StringWithAggregatesFilter<"StoryChapter"> | string
   takeawayLabel?: Prisma.StringWithAggregatesFilter<"StoryChapter"> | string
   takeawayQuote?: Prisma.StringWithAggregatesFilter<"StoryChapter"> | string
+  eyebrowBn?: Prisma.StringNullableWithAggregatesFilter<"StoryChapter"> | string | null
+  titleBn?: Prisma.StringNullableWithAggregatesFilter<"StoryChapter"> | string | null
+  bodyMdBn?: Prisma.StringNullableWithAggregatesFilter<"StoryChapter"> | string | null
+  takeawayLabelBn?: Prisma.StringNullableWithAggregatesFilter<"StoryChapter"> | string | null
+  takeawayQuoteBn?: Prisma.StringNullableWithAggregatesFilter<"StoryChapter"> | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"StoryChapter"> | Date | string
 }
 
@@ -305,6 +365,11 @@ export type StoryChapterCreateInput = {
   bodyMd: string
   takeawayLabel?: string
   takeawayQuote: string
+  eyebrowBn?: string | null
+  titleBn?: string | null
+  bodyMdBn?: string | null
+  takeawayLabelBn?: string | null
+  takeawayQuoteBn?: string | null
   updatedAt?: Date | string
 }
 
@@ -316,6 +381,11 @@ export type StoryChapterUncheckedCreateInput = {
   bodyMd: string
   takeawayLabel?: string
   takeawayQuote: string
+  eyebrowBn?: string | null
+  titleBn?: string | null
+  bodyMdBn?: string | null
+  takeawayLabelBn?: string | null
+  takeawayQuoteBn?: string | null
   updatedAt?: Date | string
 }
 
@@ -327,6 +397,11 @@ export type StoryChapterUpdateInput = {
   bodyMd?: Prisma.StringFieldUpdateOperationsInput | string
   takeawayLabel?: Prisma.StringFieldUpdateOperationsInput | string
   takeawayQuote?: Prisma.StringFieldUpdateOperationsInput | string
+  eyebrowBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bodyMdBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  takeawayLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  takeawayQuoteBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -338,6 +413,11 @@ export type StoryChapterUncheckedUpdateInput = {
   bodyMd?: Prisma.StringFieldUpdateOperationsInput | string
   takeawayLabel?: Prisma.StringFieldUpdateOperationsInput | string
   takeawayQuote?: Prisma.StringFieldUpdateOperationsInput | string
+  eyebrowBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bodyMdBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  takeawayLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  takeawayQuoteBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -349,6 +429,11 @@ export type StoryChapterCreateManyInput = {
   bodyMd: string
   takeawayLabel?: string
   takeawayQuote: string
+  eyebrowBn?: string | null
+  titleBn?: string | null
+  bodyMdBn?: string | null
+  takeawayLabelBn?: string | null
+  takeawayQuoteBn?: string | null
   updatedAt?: Date | string
 }
 
@@ -360,6 +445,11 @@ export type StoryChapterUpdateManyMutationInput = {
   bodyMd?: Prisma.StringFieldUpdateOperationsInput | string
   takeawayLabel?: Prisma.StringFieldUpdateOperationsInput | string
   takeawayQuote?: Prisma.StringFieldUpdateOperationsInput | string
+  eyebrowBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bodyMdBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  takeawayLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  takeawayQuoteBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -371,6 +461,11 @@ export type StoryChapterUncheckedUpdateManyInput = {
   bodyMd?: Prisma.StringFieldUpdateOperationsInput | string
   takeawayLabel?: Prisma.StringFieldUpdateOperationsInput | string
   takeawayQuote?: Prisma.StringFieldUpdateOperationsInput | string
+  eyebrowBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bodyMdBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  takeawayLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  takeawayQuoteBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -382,6 +477,11 @@ export type StoryChapterCountOrderByAggregateInput = {
   bodyMd?: Prisma.SortOrder
   takeawayLabel?: Prisma.SortOrder
   takeawayQuote?: Prisma.SortOrder
+  eyebrowBn?: Prisma.SortOrder
+  titleBn?: Prisma.SortOrder
+  bodyMdBn?: Prisma.SortOrder
+  takeawayLabelBn?: Prisma.SortOrder
+  takeawayQuoteBn?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -397,6 +497,11 @@ export type StoryChapterMaxOrderByAggregateInput = {
   bodyMd?: Prisma.SortOrder
   takeawayLabel?: Prisma.SortOrder
   takeawayQuote?: Prisma.SortOrder
+  eyebrowBn?: Prisma.SortOrder
+  titleBn?: Prisma.SortOrder
+  bodyMdBn?: Prisma.SortOrder
+  takeawayLabelBn?: Prisma.SortOrder
+  takeawayQuoteBn?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -408,6 +513,11 @@ export type StoryChapterMinOrderByAggregateInput = {
   bodyMd?: Prisma.SortOrder
   takeawayLabel?: Prisma.SortOrder
   takeawayQuote?: Prisma.SortOrder
+  eyebrowBn?: Prisma.SortOrder
+  titleBn?: Prisma.SortOrder
+  bodyMdBn?: Prisma.SortOrder
+  takeawayLabelBn?: Prisma.SortOrder
+  takeawayQuoteBn?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -425,6 +535,11 @@ export type StoryChapterSelect<ExtArgs extends runtime.Types.Extensions.Internal
   bodyMd?: boolean
   takeawayLabel?: boolean
   takeawayQuote?: boolean
+  eyebrowBn?: boolean
+  titleBn?: boolean
+  bodyMdBn?: boolean
+  takeawayLabelBn?: boolean
+  takeawayQuoteBn?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["storyChapter"]>
 
@@ -436,6 +551,11 @@ export type StoryChapterSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   bodyMd?: boolean
   takeawayLabel?: boolean
   takeawayQuote?: boolean
+  eyebrowBn?: boolean
+  titleBn?: boolean
+  bodyMdBn?: boolean
+  takeawayLabelBn?: boolean
+  takeawayQuoteBn?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["storyChapter"]>
 
@@ -447,6 +567,11 @@ export type StoryChapterSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   bodyMd?: boolean
   takeawayLabel?: boolean
   takeawayQuote?: boolean
+  eyebrowBn?: boolean
+  titleBn?: boolean
+  bodyMdBn?: boolean
+  takeawayLabelBn?: boolean
+  takeawayQuoteBn?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["storyChapter"]>
 
@@ -458,10 +583,15 @@ export type StoryChapterSelectScalar = {
   bodyMd?: boolean
   takeawayLabel?: boolean
   takeawayQuote?: boolean
+  eyebrowBn?: boolean
+  titleBn?: boolean
+  bodyMdBn?: boolean
+  takeawayLabelBn?: boolean
+  takeawayQuoteBn?: boolean
   updatedAt?: boolean
 }
 
-export type StoryChapterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "chapterNumber" | "eyebrow" | "title" | "bodyMd" | "takeawayLabel" | "takeawayQuote" | "updatedAt", ExtArgs["result"]["storyChapter"]>
+export type StoryChapterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "chapterNumber" | "eyebrow" | "title" | "bodyMd" | "takeawayLabel" | "takeawayQuote" | "eyebrowBn" | "titleBn" | "bodyMdBn" | "takeawayLabelBn" | "takeawayQuoteBn" | "updatedAt", ExtArgs["result"]["storyChapter"]>
 
 export type $StoryChapterPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "StoryChapter"
@@ -474,6 +604,11 @@ export type $StoryChapterPayload<ExtArgs extends runtime.Types.Extensions.Intern
     bodyMd: string
     takeawayLabel: string
     takeawayQuote: string
+    eyebrowBn: string | null
+    titleBn: string | null
+    bodyMdBn: string | null
+    takeawayLabelBn: string | null
+    takeawayQuoteBn: string | null
     updatedAt: Date
   }, ExtArgs["result"]["storyChapter"]>
   composites: {}
@@ -905,6 +1040,11 @@ export interface StoryChapterFieldRefs {
   readonly bodyMd: Prisma.FieldRef<"StoryChapter", 'String'>
   readonly takeawayLabel: Prisma.FieldRef<"StoryChapter", 'String'>
   readonly takeawayQuote: Prisma.FieldRef<"StoryChapter", 'String'>
+  readonly eyebrowBn: Prisma.FieldRef<"StoryChapter", 'String'>
+  readonly titleBn: Prisma.FieldRef<"StoryChapter", 'String'>
+  readonly bodyMdBn: Prisma.FieldRef<"StoryChapter", 'String'>
+  readonly takeawayLabelBn: Prisma.FieldRef<"StoryChapter", 'String'>
+  readonly takeawayQuoteBn: Prisma.FieldRef<"StoryChapter", 'String'>
   readonly updatedAt: Prisma.FieldRef<"StoryChapter", 'DateTime'>
 }
     

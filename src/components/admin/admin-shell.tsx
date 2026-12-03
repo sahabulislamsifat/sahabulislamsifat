@@ -3,6 +3,7 @@
 import * as React from "react";
 import { AdminCommandPalette } from "@/components/admin/admin-command-palette";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import { AdminToastRegion } from "@/components/admin/admin-toast";
 import {
   AdminWorkspaceProvider,
   useAdminWorkspace,
@@ -19,7 +20,8 @@ function AdminShellInner({
   signOutAction: () => Promise<void>;
   children: React.ReactNode;
 }) {
-  const { canSave, isDirty, triggerSave } = useAdminWorkspace();
+  const { canSave, dismissToast, isDirty, toasts, triggerSave } =
+    useAdminWorkspace();
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = React.useState(false);
   const [quickSearchOpen, setQuickSearchOpen] = React.useState(false);
@@ -30,6 +32,9 @@ function AdminShellInner({
       if ((event.metaKey || event.ctrlKey) && key === "k") {
         event.preventDefault();
         setQuickSearchOpen((prev) => !prev);
+      } else if ((event.metaKey || event.ctrlKey) && key === "\\") {
+        event.preventDefault();
+        setSidebarCollapsed((prev) => !prev);
       } else if ((event.metaKey || event.ctrlKey) && key === "s") {
         if (canSave && isDirty) {
           event.preventDefault();
@@ -43,10 +48,7 @@ function AdminShellInner({
   }, [canSave, isDirty, triggerSave]);
 
   return (
-    <div
-      className="flex min-h-screen text-text-primary"
-      style={{ backgroundImage: "var(--admin-bg-gradient)" }}
-    >
+    <div className="cms-root cms-layout flex min-h-dvh overflow-hidden text-foreground lg:h-dvh lg:min-h-dvh lg:overflow-hidden max-lg:h-auto max-lg:overflow-visible">
       <AdminSidebar
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
@@ -56,13 +58,17 @@ function AdminShellInner({
         signOutAction={signOutAction}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <TopPublishBar
           onOpenMobileSidebar={() => setMobileDrawerOpen(true)}
           onOpenQuickSearch={() => setQuickSearchOpen(true)}
         />
 
-        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pt-6 pb-16 sm:px-6 lg:px-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="admin-scroll relative z-0 mx-auto min-h-0 w-full max-w-[1160px] flex-1 overflow-y-auto px-4 pt-6 pb-20 sm:px-6 sm:pt-7 lg:px-8 max-lg:overflow-visible"
+        >
           {children}
         </main>
       </div>
@@ -71,6 +77,7 @@ function AdminShellInner({
         open={quickSearchOpen}
         onOpenChange={setQuickSearchOpen}
       />
+      <AdminToastRegion toasts={toasts} onDismiss={(id) => dismissToast(id)} />
     </div>
   );
 }

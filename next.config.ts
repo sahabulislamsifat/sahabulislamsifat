@@ -10,6 +10,10 @@ function buildImageRemotePatterns(): RemotePattern[] {
       protocol: "https",
       hostname: "**.r2.dev",
     },
+    {
+      protocol: "https",
+      hostname: "**.sahabulislamsifat.me",
+    },
   ];
 
   const r2PublicBaseUrl = process.env.R2_PUBLIC_BASE_URL?.trim();
@@ -33,10 +37,29 @@ function buildImageRemotePatterns(): RemotePattern[] {
 
 const nextConfig: NextConfig = {
   images: {
+    qualities: [75, 90],
     remotePatterns: buildImageRemotePatterns(),
   },
   async headers() {
     return [
+      {
+        source: "/admin/:path*",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow, noarchive",
+          },
+        ],
+      },
+      {
+        source: "/api/admin/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "private, no-store, max-age=0",
+          },
+        ],
+      },
       {
         source: "/:path*",
         headers: [

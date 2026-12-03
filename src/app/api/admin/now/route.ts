@@ -6,6 +6,7 @@ import {
 } from "@/lib/admin-mutations";
 import { requireOwnerSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { normalizeOptionalBn } from "@/lib/i18n/localize";
 import { nowEntrySchema } from "@/lib/validations";
 
 export async function GET() {
@@ -35,7 +36,9 @@ export async function POST(request: NextRequest) {
         data: {
           bucket: input.bucket,
           title: input.title,
+          titleBn: normalizeOptionalBn(input.titleBn),
           detail: input.detail,
+          detailBn: normalizeOptionalBn(input.detailBn),
           sortOrder: input.sortOrder,
         },
       });

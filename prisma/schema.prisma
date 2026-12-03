@@ -33,10 +33,13 @@ model SiteConfig {
   draftRevision  Int      @default(1)
   liveRevision   Int      @default(1)
   hasUnpublished Boolean  @default(false)
-  draftPayload   Json     // Identity, SEO, Hero, 6 Stack Layers, Contact, Resume meta
+  draftPayload   Json     // Identity, SEO, Hero, 6 Stack Layers, Quote Band, Contact, Resume meta
   livePayload    Json     // Read exclusively by cached public routes
   publishedAt    DateTime @default(now())
   updatedAt      DateTime @updatedAt
+  // Public GitHub telemetry is isolated from editorial draft/live payloads.
+  githubSnapshot Json?
+  githubSyncedAt DateTime?
 }
 
 model Project {
@@ -46,19 +49,30 @@ model Project {
   tagline        String
   overview       String
   role           String
-  category       ProjectCategory
-  statusLabel    String          // e.g., "Engineered Platform", "Live", "Shipped", "Architecture Case Study"
-  previewVariant String          // "booking" | "sneaker3d" | "agency" | "marketplace" | "bidding"
-  liveUrl        String?
-  repoUrl        String?
-  techStack      String[]
-  layersTouched  String[]        // ["Interface", "Motion & 3D", "API", "Access", "Data", "Release"]
-  caseStudyMd    String          @db.Text
-  featured       Boolean         @default(true)
-  isPublished    Boolean         @default(true)
-  sortOrder      Int             @default(0)
+  category             ProjectCategory
+  productType          String          @default("Web Application")
+  statusLabel          String          // e.g., "Engineered Platform", "Live", "Shipped", "Architecture Case Study"
+  previewVariant       String          // "booking" | "sneaker3d" | "agency" | "marketplace" | "bidding"
+  liveUrl              String?
+  repoUrl              String?
+  techStack            String[]
+  layersTouched        String[]        // ["Interface", "Motion & 3D", "API", "Access", "Data", "Release"]
+  caseStudyMd          String          @db.Text
+  featured             Boolean         @default(true)
+  showInMobileShowcase Boolean         @default(false)
+  isPublished          Boolean         @default(true)
+  sortOrder            Int             @default(0)
+  coverImageUrl        String?
+  galleryUrls          String[]        @default([])
   coverMediaId   String?
   coverMedia     MediaAsset?     @relation(fields: [coverMediaId], references: [id], onDelete: SetNull)
+  titleBn        String?
+  taglineBn      String?
+  overviewBn     String?
+  roleBn         String?
+  caseStudyMdBn  String?         @db.Text
+  productTypeBn  String?
+  statusLabelBn  String?
   updatedAt      DateTime        @updatedAt
 }
 
@@ -67,23 +81,75 @@ model Experience {
   organization  String
   role          String
   location      String?
-  periodLabel   String   // Verified v1.2 ranges: "Aug 2025 – Present" | "Jun 2025 – Present" | "Dec 2015 – Present"
+  periodLabel   String   // Verified career history: active ventures, IT since 2024, office operations Dec 2015–2024
   summary       String
   highlights    String[]
   techStack     String[]
   layersTouched String[]
-  isCurrent     Boolean  @default(false)
-  showOnResume  Boolean  @default(true)
-  sortOrder     Int      @default(0)
-  updatedAt     DateTime @updatedAt
+  isCurrent      Boolean  @default(false)
+  showOnResume   Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  organizationBn String?
+  roleBn         String?
+  locationBn     String?
+  periodLabelBn  String?
+  summaryBn      String?
+  highlightsBn   String[] @default([])
+  updatedAt      DateTime @updatedAt
+}
+
+model SkillTrack {
+  id            String       @id @default(cuid())
+  slug          String       @unique
+  name          String
+  nameBn        String?
+  description   String
+  descriptionBn String?
+  iconKey       String       @default("layers")
+  sortOrder     Int          @default(0)
+  isVisible     Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  capabilities  Capability[]
 }
 
 model Capability {
-  id        String    @id @default(cuid())
+  id        String      @id @default(cuid())
   name      String
+  nameBn    String?
   tier      SkillTier
-  category  String    // "Frontend" | "Motion & 3D" | "Backend & Data" | "Tools & Exploration"
-  sortOrder Int       @default(0)
+  category  String      // "Frontend" | "Motion & 3D" | "Backend & Data" | "Tools & Exploration"
+  sortOrder Int         @default(0)
+  trackId        String?
+  track          SkillTrack? @relation(fields: [trackId], references: [id], onDelete: SetNull)
+  categoryBn     String?
+  summary        String?
+  summaryBn      String?
+  deliverables   String[]    @default([])
+  deliverablesBn String[]    @default([])
+
+  @@index([trackId, sortOrder])
+}
+
+model Certificate {
+  id             String      @id @default(cuid())
+  title          String
+  titleBn        String?
+  issuer         String
+  issuerBn       String?
+  issuedLabel    String
+  category       String      @default("Academic")
+  driveUrl       String
+  driveFileId    String?
+  previewMediaId String?
+  previewMedia   MediaAsset? @relation(fields: [previewMediaId], references: [id], onDelete: SetNull)
+  summary        String?
+  summaryBn      String?
+  issuedLabelBn  String?
+  sortOrder      Int         @default(0)
+  isVisible      Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
 }
 
 model StoryChapter {
@@ -92,9 +158,14 @@ model StoryChapter {
   eyebrow       String
   title         String
   bodyMd        String   @db.Text
-  takeawayLabel String   @default("What stayed with me")
-  takeawayQuote String
-  updatedAt     DateTime @updatedAt
+  takeawayLabel   String   @default("What stayed with me")
+  takeawayQuote   String
+  eyebrowBn       String?
+  titleBn         String?
+  bodyMdBn        String?  @db.Text
+  takeawayLabelBn String?
+  takeawayQuoteBn String?
+  updatedAt       DateTime @updatedAt
 }
 
 model NowEntry {
@@ -103,14 +174,37 @@ model NowEntry {
   title     String
   detail    String
   sortOrder Int      @default(0)
+  titleBn   String?
+  detailBn  String?
   updatedAt DateTime @updatedAt
 }
 
+model FieldNote {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  summary     String
+  bodyMd      String    @db.Text
+  tags        String[]
+  isPublished Boolean   @default(false)
+  publishedAt DateTime?
+  titleBn     String?
+  summaryBn   String?
+  bodyMdBn    String?   @db.Text
+  coverImageUrl String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([isPublished, publishedAt])
+}
+
 model ProfileLink {
-  id          String  @id @default(cuid())
-  label       String
-  handle      String
-  description String
+  id            String  @id @default(cuid())
+  label         String
+  handle        String
+  description   String
+  labelBn       String?
+  descriptionBn String?
   url         String
   category    String  // "Work" | "Social"
   iconKey     String  // "github" | "linkedin" | "facebook" | "globe" | "mail"
@@ -119,17 +213,50 @@ model ProfileLink {
 }
 
 model MediaAsset {
-  id        String    @id @default(cuid())
-  key       String    @unique // Cloudflare R2 object key
-  url       String
-  filename  String
-  mimeType  String
-  sizeBytes Int
-  width     Int?
-  height    Int?
-  altText   String?
-  createdAt DateTime  @default(now())
-  projects  Project[]
+  id           String        @id @default(cuid())
+  key          String        @unique // Cloudflare R2 object key
+  url          String
+  filename     String
+  mimeType     String
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  altText      String?
+  createdAt    DateTime      @default(now())
+  projects     Project[]
+  certificates Certificate[]
+  videos       VideoShowcase[]
+}
+
+model VideoShowcase {
+  id                     String      @id @default(cuid())
+  slug                   String      @unique
+  title                  String
+  titleBn                String?
+  caption                String      @db.Text
+  captionBn              String?     @db.Text
+  category               String      @default("Product Demo")
+  categoryBn             String?
+  sourceType             String      @default("R2")
+  videoUrl               String
+  r2Key                  String?
+  mimeType               String?
+  sizeBytes              Int?
+  durationLabel          String?
+  posterMediaId          String?
+  posterMedia            MediaAsset? @relation(fields: [posterMediaId], references: [id], onDelete: SetNull)
+  posterUrl              String?
+  projectSlug            String?
+  showOnProjectCaseStudy Boolean     @default(true)
+  showOnWorkDemos        Boolean     @default(true)
+  showOnStory            Boolean     @default(false)
+  sortOrder              Int         @default(0)
+  isVisible              Boolean     @default(true)
+  createdAt              DateTime    @default(now())
+  updatedAt              DateTime    @updatedAt
+
+  @@index([isVisible, sortOrder])
+  @@index([projectSlug, showOnProjectCaseStudy])
 }
 
 model PageView {

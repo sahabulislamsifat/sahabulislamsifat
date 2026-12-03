@@ -1,11 +1,21 @@
 "use client";
 
 import * as React from "react";
-import { CommandPalette } from "@/components/chrome/command-palette";
+import dynamic from "next/dynamic";
 import { FloatingPillNav } from "@/components/chrome/floating-pill-nav";
 import { PageViewBeacon } from "@/components/chrome/page-view-beacon";
 import { SiteFooter } from "@/components/chrome/site-footer";
+import { XrayEasterEgg } from "@/components/chrome/xray";
+import { InteractiveSurfaceLayer } from "@/components/shared/interactive-surface-layer";
 import type { ChromeData } from "@/lib/chrome-data";
+
+const CommandPalette = dynamic(
+  () =>
+    import("@/components/chrome/command-palette").then(
+      (mod) => mod.CommandPalette
+    ),
+  { ssr: false }
+);
 
 interface PublicChromeContextValue {
   openCommandPalette: (mode?: "search" | "terminal") => void;
@@ -37,12 +47,14 @@ export function PublicChromeShell({
   children: React.ReactNode;
 }) {
   const [paletteOpen, setPaletteOpen] = React.useState(false);
+  const [paletteMounted, setPaletteMounted] = React.useState(false);
   const [paletteMode, setPaletteMode] = React.useState<"search" | "terminal">(
     "search"
   );
 
   const openCommandPalette = React.useCallback(
     (mode: "search" | "terminal" = "search") => {
+      setPaletteMounted(true);
       setPaletteMode(mode);
       setPaletteOpen(true);
     },
@@ -51,13 +63,15 @@ export function PublicChromeShell({
 
   React.useEffect(() => {
     function handleGlobalKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.isComposing) return;
       const key = event.key.toLowerCase();
 
-      if ((event.metaKey || event.ctrlKey) && key === "k") {
+      if ((event.metaKey || event.ctrlKey) && key === "k" && !event.altKey) {
         if (isEditableElement(event.target) && !paletteOpen) {
           return;
         }
         event.preventDefault();
+        setPaletteMounted(true);
         setPaletteMode("search");
         setPaletteOpen((prev) => !prev);
         return;
@@ -72,6 +86,7 @@ export function PublicChromeShell({
         !isEditableElement(event.target)
       ) {
         event.preventDefault();
+        setPaletteMounted(true);
         setPaletteMode("terminal");
         setPaletteOpen(true);
       }
@@ -88,28 +103,49 @@ export function PublicChromeShell({
 
   return (
     <PublicChromeContext.Provider value={contextValue}>
-      <div className="flex min-h-screen flex-col bg-canvas text-text-primary">
+      <div className="flex min-h-screen flex-col bg-canvas text-foreground">
+        <a
+          data-slot="skip-link"
+          href="#main-content"
+          className="fixed z-(--z-skip) min-h-11 -translate-y-[200%] rounded-sm bg-foreground px-4 py-2.5 text-[13px] font-semibold text-background no-underline shadow-float transition-transform duration-200 ease-trace focus-visible:translate-y-0 focus-visible:transition-none"
+        >
+          Skip to content
+        </a>
+
         <PageViewBeacon />
+        <InteractiveSurfaceLayer />
 
         <FloatingPillNav
           identity={data.identity}
           onOpenCommandPalette={openCommandPalette}
+          paletteOpen={paletteOpen}
         />
 
-        <div className="flex-1 pt-[74px] print:pt-0">{children}</div>
+        <div
+          id="main-content"
+          tabIndex={-1}
+          data-slot="app-frame"
+          className="grid min-w-0 flex-1 pt-(--dock-space-top) print:pt-0"
+        >
+          {children}
+        </div>
 
         <SiteFooter
           data={data}
           onOpenCommandPalette={openCommandPalette}
         />
 
-        <CommandPalette
-          data={data}
-          open={paletteOpen}
-          mode={paletteMode}
-          onOpenChange={setPaletteOpen}
-          onModeChange={setPaletteMode}
-        />
+        {paletteMounted ? (
+          <CommandPalette
+            data={data}
+            open={paletteOpen}
+            mode={paletteMode}
+            onOpenChange={setPaletteOpen}
+            onModeChange={setPaletteMode}
+          />
+        ) : null}
+
+        <XrayEasterEgg />
       </div>
     </PublicChromeContext.Provider>
   );

@@ -401,11 +401,15 @@ export const ModelName = {
   SiteConfig: 'SiteConfig',
   Project: 'Project',
   Experience: 'Experience',
+  SkillTrack: 'SkillTrack',
   Capability: 'Capability',
+  Certificate: 'Certificate',
   StoryChapter: 'StoryChapter',
   NowEntry: 'NowEntry',
+  FieldNote: 'FieldNote',
   ProfileLink: 'ProfileLink',
   MediaAsset: 'MediaAsset',
+  VideoShowcase: 'VideoShowcase',
   PageView: 'PageView',
   ActivityLog: 'ActivityLog'
 } as const
@@ -423,7 +427,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "ownerAuth" | "siteConfig" | "project" | "experience" | "capability" | "storyChapter" | "nowEntry" | "profileLink" | "mediaAsset" | "pageView" | "activityLog"
+    modelProps: "ownerAuth" | "siteConfig" | "project" | "experience" | "skillTrack" | "capability" | "certificate" | "storyChapter" | "nowEntry" | "fieldNote" | "profileLink" | "mediaAsset" | "videoShowcase" | "pageView" | "activityLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -723,6 +727,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SkillTrack: {
+      payload: Prisma.$SkillTrackPayload<ExtArgs>
+      fields: Prisma.SkillTrackFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SkillTrackFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillTrackPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SkillTrackFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillTrackPayload>
+        }
+        findFirst: {
+          args: Prisma.SkillTrackFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillTrackPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SkillTrackFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillTrackPayload>
+        }
+        findMany: {
+          args: Prisma.SkillTrackFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillTrackPayload>[]
+        }
+        create: {
+          args: Prisma.SkillTrackCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillTrackPayload>
+        }
+        createMany: {
+          args: Prisma.SkillTrackCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SkillTrackCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillTrackPayload>[]
+        }
+        delete: {
+          args: Prisma.SkillTrackDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillTrackPayload>
+        }
+        update: {
+          args: Prisma.SkillTrackUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillTrackPayload>
+        }
+        deleteMany: {
+          args: Prisma.SkillTrackDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SkillTrackUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SkillTrackUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillTrackPayload>[]
+        }
+        upsert: {
+          args: Prisma.SkillTrackUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillTrackPayload>
+        }
+        aggregate: {
+          args: Prisma.SkillTrackAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSkillTrack>
+        }
+        groupBy: {
+          args: Prisma.SkillTrackGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SkillTrackGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SkillTrackCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SkillTrackCountAggregateOutputType> | number
+        }
+      }
+    }
     Capability: {
       payload: Prisma.$CapabilityPayload<ExtArgs>
       fields: Prisma.CapabilityFieldRefs
@@ -794,6 +872,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.CapabilityCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.CapabilityCountAggregateOutputType> | number
+        }
+      }
+    }
+    Certificate: {
+      payload: Prisma.$CertificatePayload<ExtArgs>
+      fields: Prisma.CertificateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CertificateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CertificateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        findFirst: {
+          args: Prisma.CertificateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CertificateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        findMany: {
+          args: Prisma.CertificateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>[]
+        }
+        create: {
+          args: Prisma.CertificateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        createMany: {
+          args: Prisma.CertificateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CertificateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>[]
+        }
+        delete: {
+          args: Prisma.CertificateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        update: {
+          args: Prisma.CertificateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        deleteMany: {
+          args: Prisma.CertificateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CertificateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CertificateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>[]
+        }
+        upsert: {
+          args: Prisma.CertificateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificatePayload>
+        }
+        aggregate: {
+          args: Prisma.CertificateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCertificate>
+        }
+        groupBy: {
+          args: Prisma.CertificateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CertificateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CertificateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CertificateCountAggregateOutputType> | number
         }
       }
     }
@@ -945,6 +1097,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    FieldNote: {
+      payload: Prisma.$FieldNotePayload<ExtArgs>
+      fields: Prisma.FieldNoteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FieldNoteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FieldNotePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FieldNoteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FieldNotePayload>
+        }
+        findFirst: {
+          args: Prisma.FieldNoteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FieldNotePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FieldNoteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FieldNotePayload>
+        }
+        findMany: {
+          args: Prisma.FieldNoteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FieldNotePayload>[]
+        }
+        create: {
+          args: Prisma.FieldNoteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FieldNotePayload>
+        }
+        createMany: {
+          args: Prisma.FieldNoteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FieldNoteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FieldNotePayload>[]
+        }
+        delete: {
+          args: Prisma.FieldNoteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FieldNotePayload>
+        }
+        update: {
+          args: Prisma.FieldNoteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FieldNotePayload>
+        }
+        deleteMany: {
+          args: Prisma.FieldNoteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FieldNoteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FieldNoteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FieldNotePayload>[]
+        }
+        upsert: {
+          args: Prisma.FieldNoteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FieldNotePayload>
+        }
+        aggregate: {
+          args: Prisma.FieldNoteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFieldNote>
+        }
+        groupBy: {
+          args: Prisma.FieldNoteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FieldNoteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FieldNoteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FieldNoteCountAggregateOutputType> | number
+        }
+      }
+    }
     ProfileLink: {
       payload: Prisma.$ProfileLinkPayload<ExtArgs>
       fields: Prisma.ProfileLinkFieldRefs
@@ -1090,6 +1316,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.MediaAssetCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.MediaAssetCountAggregateOutputType> | number
+        }
+      }
+    }
+    VideoShowcase: {
+      payload: Prisma.$VideoShowcasePayload<ExtArgs>
+      fields: Prisma.VideoShowcaseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VideoShowcaseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VideoShowcasePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VideoShowcaseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VideoShowcasePayload>
+        }
+        findFirst: {
+          args: Prisma.VideoShowcaseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VideoShowcasePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VideoShowcaseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VideoShowcasePayload>
+        }
+        findMany: {
+          args: Prisma.VideoShowcaseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VideoShowcasePayload>[]
+        }
+        create: {
+          args: Prisma.VideoShowcaseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VideoShowcasePayload>
+        }
+        createMany: {
+          args: Prisma.VideoShowcaseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VideoShowcaseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VideoShowcasePayload>[]
+        }
+        delete: {
+          args: Prisma.VideoShowcaseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VideoShowcasePayload>
+        }
+        update: {
+          args: Prisma.VideoShowcaseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VideoShowcasePayload>
+        }
+        deleteMany: {
+          args: Prisma.VideoShowcaseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VideoShowcaseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VideoShowcaseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VideoShowcasePayload>[]
+        }
+        upsert: {
+          args: Prisma.VideoShowcaseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VideoShowcasePayload>
+        }
+        aggregate: {
+          args: Prisma.VideoShowcaseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVideoShowcase>
+        }
+        groupBy: {
+          args: Prisma.VideoShowcaseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VideoShowcaseGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VideoShowcaseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VideoShowcaseCountAggregateOutputType> | number
         }
       }
     }
@@ -1299,7 +1599,9 @@ export const SiteConfigScalarFieldEnum = {
   draftPayload: 'draftPayload',
   livePayload: 'livePayload',
   publishedAt: 'publishedAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  githubSnapshot: 'githubSnapshot',
+  githubSyncedAt: 'githubSyncedAt'
 } as const
 
 export type SiteConfigScalarFieldEnum = (typeof SiteConfigScalarFieldEnum)[keyof typeof SiteConfigScalarFieldEnum]
@@ -1313,6 +1615,7 @@ export const ProjectScalarFieldEnum = {
   overview: 'overview',
   role: 'role',
   category: 'category',
+  productType: 'productType',
   statusLabel: 'statusLabel',
   previewVariant: 'previewVariant',
   liveUrl: 'liveUrl',
@@ -1321,9 +1624,19 @@ export const ProjectScalarFieldEnum = {
   layersTouched: 'layersTouched',
   caseStudyMd: 'caseStudyMd',
   featured: 'featured',
+  showInMobileShowcase: 'showInMobileShowcase',
   isPublished: 'isPublished',
   sortOrder: 'sortOrder',
+  coverImageUrl: 'coverImageUrl',
+  galleryUrls: 'galleryUrls',
   coverMediaId: 'coverMediaId',
+  titleBn: 'titleBn',
+  taglineBn: 'taglineBn',
+  overviewBn: 'overviewBn',
+  roleBn: 'roleBn',
+  caseStudyMdBn: 'caseStudyMdBn',
+  productTypeBn: 'productTypeBn',
+  statusLabelBn: 'statusLabelBn',
   updatedAt: 'updatedAt'
 } as const
 
@@ -1343,21 +1656,74 @@ export const ExperienceScalarFieldEnum = {
   isCurrent: 'isCurrent',
   showOnResume: 'showOnResume',
   sortOrder: 'sortOrder',
+  organizationBn: 'organizationBn',
+  roleBn: 'roleBn',
+  locationBn: 'locationBn',
+  periodLabelBn: 'periodLabelBn',
+  summaryBn: 'summaryBn',
+  highlightsBn: 'highlightsBn',
   updatedAt: 'updatedAt'
 } as const
 
 export type ExperienceScalarFieldEnum = (typeof ExperienceScalarFieldEnum)[keyof typeof ExperienceScalarFieldEnum]
 
 
+export const SkillTrackScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  name: 'name',
+  nameBn: 'nameBn',
+  description: 'description',
+  descriptionBn: 'descriptionBn',
+  iconKey: 'iconKey',
+  sortOrder: 'sortOrder',
+  isVisible: 'isVisible',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SkillTrackScalarFieldEnum = (typeof SkillTrackScalarFieldEnum)[keyof typeof SkillTrackScalarFieldEnum]
+
+
 export const CapabilityScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  nameBn: 'nameBn',
   tier: 'tier',
   category: 'category',
-  sortOrder: 'sortOrder'
+  sortOrder: 'sortOrder',
+  trackId: 'trackId',
+  categoryBn: 'categoryBn',
+  summary: 'summary',
+  summaryBn: 'summaryBn',
+  deliverables: 'deliverables',
+  deliverablesBn: 'deliverablesBn'
 } as const
 
 export type CapabilityScalarFieldEnum = (typeof CapabilityScalarFieldEnum)[keyof typeof CapabilityScalarFieldEnum]
+
+
+export const CertificateScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  titleBn: 'titleBn',
+  issuer: 'issuer',
+  issuerBn: 'issuerBn',
+  issuedLabel: 'issuedLabel',
+  category: 'category',
+  driveUrl: 'driveUrl',
+  driveFileId: 'driveFileId',
+  previewMediaId: 'previewMediaId',
+  summary: 'summary',
+  summaryBn: 'summaryBn',
+  issuedLabelBn: 'issuedLabelBn',
+  sortOrder: 'sortOrder',
+  isVisible: 'isVisible',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CertificateScalarFieldEnum = (typeof CertificateScalarFieldEnum)[keyof typeof CertificateScalarFieldEnum]
 
 
 export const StoryChapterScalarFieldEnum = {
@@ -1368,6 +1734,11 @@ export const StoryChapterScalarFieldEnum = {
   bodyMd: 'bodyMd',
   takeawayLabel: 'takeawayLabel',
   takeawayQuote: 'takeawayQuote',
+  eyebrowBn: 'eyebrowBn',
+  titleBn: 'titleBn',
+  bodyMdBn: 'bodyMdBn',
+  takeawayLabelBn: 'takeawayLabelBn',
+  takeawayQuoteBn: 'takeawayQuoteBn',
   updatedAt: 'updatedAt'
 } as const
 
@@ -1380,10 +1751,32 @@ export const NowEntryScalarFieldEnum = {
   title: 'title',
   detail: 'detail',
   sortOrder: 'sortOrder',
+  titleBn: 'titleBn',
+  detailBn: 'detailBn',
   updatedAt: 'updatedAt'
 } as const
 
 export type NowEntryScalarFieldEnum = (typeof NowEntryScalarFieldEnum)[keyof typeof NowEntryScalarFieldEnum]
+
+
+export const FieldNoteScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  summary: 'summary',
+  bodyMd: 'bodyMd',
+  tags: 'tags',
+  isPublished: 'isPublished',
+  publishedAt: 'publishedAt',
+  titleBn: 'titleBn',
+  summaryBn: 'summaryBn',
+  bodyMdBn: 'bodyMdBn',
+  coverImageUrl: 'coverImageUrl',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FieldNoteScalarFieldEnum = (typeof FieldNoteScalarFieldEnum)[keyof typeof FieldNoteScalarFieldEnum]
 
 
 export const ProfileLinkScalarFieldEnum = {
@@ -1391,6 +1784,8 @@ export const ProfileLinkScalarFieldEnum = {
   label: 'label',
   handle: 'handle',
   description: 'description',
+  labelBn: 'labelBn',
+  descriptionBn: 'descriptionBn',
   url: 'url',
   category: 'category',
   iconKey: 'iconKey',
@@ -1415,6 +1810,36 @@ export const MediaAssetScalarFieldEnum = {
 } as const
 
 export type MediaAssetScalarFieldEnum = (typeof MediaAssetScalarFieldEnum)[keyof typeof MediaAssetScalarFieldEnum]
+
+
+export const VideoShowcaseScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  titleBn: 'titleBn',
+  caption: 'caption',
+  captionBn: 'captionBn',
+  category: 'category',
+  categoryBn: 'categoryBn',
+  sourceType: 'sourceType',
+  videoUrl: 'videoUrl',
+  r2Key: 'r2Key',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  durationLabel: 'durationLabel',
+  posterMediaId: 'posterMediaId',
+  posterUrl: 'posterUrl',
+  projectSlug: 'projectSlug',
+  showOnProjectCaseStudy: 'showOnProjectCaseStudy',
+  showOnWorkDemos: 'showOnWorkDemos',
+  showOnStory: 'showOnStory',
+  sortOrder: 'sortOrder',
+  isVisible: 'isVisible',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VideoShowcaseScalarFieldEnum = (typeof VideoShowcaseScalarFieldEnum)[keyof typeof VideoShowcaseScalarFieldEnum]
 
 
 export const PageViewScalarFieldEnum = {
@@ -1452,6 +1877,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -1744,11 +2177,15 @@ export type GlobalOmitConfig = {
   siteConfig?: Prisma.SiteConfigOmit
   project?: Prisma.ProjectOmit
   experience?: Prisma.ExperienceOmit
+  skillTrack?: Prisma.SkillTrackOmit
   capability?: Prisma.CapabilityOmit
+  certificate?: Prisma.CertificateOmit
   storyChapter?: Prisma.StoryChapterOmit
   nowEntry?: Prisma.NowEntryOmit
+  fieldNote?: Prisma.FieldNoteOmit
   profileLink?: Prisma.ProfileLinkOmit
   mediaAsset?: Prisma.MediaAssetOmit
+  videoShowcase?: Prisma.VideoShowcaseOmit
   pageView?: Prisma.PageViewOmit
   activityLog?: Prisma.ActivityLogOmit
 }

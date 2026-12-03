@@ -6,6 +6,7 @@ import {
 } from "@/lib/admin-mutations";
 import { requireOwnerSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { normalizeOptionalBn } from "@/lib/i18n/localize";
 import { experienceSchema } from "@/lib/validations";
 
 export async function GET() {
@@ -34,11 +35,17 @@ export async function POST(request: NextRequest) {
       const experience = await tx.experience.create({
         data: {
           organization: input.organization,
+          organizationBn: normalizeOptionalBn(input.organizationBn),
           role: input.role,
+          roleBn: normalizeOptionalBn(input.roleBn),
           location: input.location ?? null,
+          locationBn: normalizeOptionalBn(input.locationBn),
           periodLabel: input.periodLabel,
+          periodLabelBn: normalizeOptionalBn(input.periodLabelBn),
           summary: input.summary,
+          summaryBn: normalizeOptionalBn(input.summaryBn),
           highlights: input.highlights,
+          highlightsBn: input.highlightsBn ?? [],
           techStack: input.techStack,
           layersTouched: input.layersTouched,
           isCurrent: input.isCurrent,

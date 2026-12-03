@@ -3,12 +3,13 @@ import type { Metadata, MetadataRoute } from "next";
 import { isDatabaseConfigured } from "@/lib/db";
 import { getLiveSiteConfig, getProfileLinks } from "@/lib/portfolio-data";
 import type { SiteConfigPayload } from "@/lib/validations";
+import { resolveSurfaceImageUrl } from "@/lib/avatar";
 import {
   VERIFIED_PROFILE_LINKS,
   VERIFIED_SITE_CONFIG,
 } from "@/lib/verified-baseline";
 
-export const DEFAULT_CANONICAL_SITE_URL = "https://sahabulislamsifat.vercel.app";
+export const DEFAULT_CANONICAL_SITE_URL = "https://sahabulislamsifat.me";
 
 const KNOWN_VERIFIED_SAMES_FALLBACK = [
   "https://github.com/sahabulislamsifat",
@@ -48,8 +49,8 @@ function normalizeValidHttpOrigin(raw: string | null | undefined): string | null
 
 /**
  * Resolve canonical public origin, migrating any pre-launch `.web.app` strings
- * cleanly to `https://sahabulislamsifat.vercel.app` while honoring custom domains
- * or NEXT_PUBLIC_SITE_URL overrides.
+ * cleanly to `https://sahabulislamsifat.me` while honoring Vercel preview URLs
+ * (`https://sahabulislamsifat.vercel.app`) or custom domains via NEXT_PUBLIC_SITE_URL.
  */
 export function getCanonicalSiteUrl(siteConfigUrl?: string | null): string {
   const fromEnv = normalizeValidHttpOrigin(process.env.NEXT_PUBLIC_SITE_URL);
@@ -122,7 +123,7 @@ export function buildPublicPageMetadata(options: {
   siteConfig: SiteConfigPayload;
   siteUrl: string;
   imageUrl?: string | null;
-  useRouteOgImage?: boolean;
+  openGraphType?: "website" | "article";
 }): Metadata {
   const normalizedPath =
     options.path === "/" ? "" : `/${options.path.replace(/^\/+|\/+$/g, "")}`;
@@ -133,13 +134,11 @@ export function buildPublicPageMetadata(options: {
       ? `${options.title} — ${options.siteConfig.identity.fullName}`
       : options.siteConfig.seo.title);
 
-  const explicitImage = options.imageUrl ?? options.siteConfig.seo.ogImageUrl;
-  const resolvedOgImage =
-    explicitImage ??
-    (options.useRouteOgImage ? null : `${options.siteUrl}/opengraph-image`);
-  const resolvedTwitterImage =
-    explicitImage ??
-    (options.useRouteOgImage ? null : `${options.siteUrl}/twitter-image`);
+  const explicitImage =
+    options.imageUrl ??
+    resolveSurfaceImageUrl(options.siteConfig, "ogBannerUrl");
+  const resolvedOgImage = explicitImage ?? `${options.siteUrl}/opengraph-image`;
+  const resolvedTwitterImage = explicitImage ?? `${options.siteUrl}/twitter-image`;
 
   return {
     ...(options.absoluteTitle
@@ -152,9 +151,11 @@ export function buildPublicPageMetadata(options: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      type: "website",
+      type: options.openGraphType ?? "website",
       url: canonicalUrl,
       siteName: options.siteConfig.identity.fullName,
+      locale: "en_US",
+      alternateLocale: ["bn_BD"],
       title: displayTitle,
       description: options.description,
       ...(resolvedOgImage
@@ -179,6 +180,73 @@ export function buildPublicPageMetadata(options: {
   };
 }
 
+export function buildFieldNoteJsonLd(
+  note: {
+    slug: string;
+    title: string;
+    summary: string;
+    coverImageUrl?: string | null;
+    publishedAt: string | null;
+    updatedAt: string;
+  },
+  siteUrl: string
+) {
+  const url = `${siteUrl}/notes/${note.slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: note.title,
+    description: note.summary,
+    datePublished: note.publishedAt ?? note.updatedAt,
+    dateModified: note.updatedAt,
+    author: {
+      "@type": "Person",
+      name: VERIFIED_SITE_CONFIG.identity.fullName,
+      url: siteUrl,
+    },
+    ...(note.coverImageUrl ? { image: note.coverImageUrl } : {}),
+    publisher: {
+      "@type": "Person",
+      name: VERIFIED_SITE_CONFIG.identity.fullName,
+      url: siteUrl,
+    },
+    mainEntityOfPage: url,
+    url,
+  };
+}
+
+export function buildProjectJsonLd(
+  project: {
+    slug: string;
+    title: string;
+    tagline: string;
+    category: string;
+    productType?: string;
+    techStack?: readonly string[];
+    coverImageUrl?: string | null;
+    liveUrl?: string | null;
+  },
+  siteUrl: string
+) {
+  const url = `${siteUrl}/work/${project.slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": project.category === "AGENCY" ? "CreativeWork" : "SoftwareApplication",
+    name: project.title,
+    description: project.tagline,
+    url,
+    ...(project.coverImageUrl ? { image: project.coverImageUrl } : {}),
+    ...(project.techStack?.length ? { keywords: project.techStack.join(", ") } : {}),
+    ...(project.category === "AGENCY"
+      ? {}
+      : {
+          applicationCategory: project.productType ?? "WebApplication",
+          operatingSystem: "Web",
+        }),
+    ...(project.liveUrl ? { sameAs: project.liveUrl } : {}),
+  };
+}
+
 export function buildPersonWebsiteJsonLd(
   siteConfig: SiteConfigPayload,
   siteUrl: string,
@@ -188,6 +256,30 @@ export function buildPersonWebsiteJsonLd(
     /^https?:\/\//i.test(url)
   );
   const handle = siteConfig.identity.handle.replace(/^@/, "");
+  const alumniPriority = new Map([
+    ["Dhaka Central University", 0],
+    ["Dhaka Udyan Govt. College", 1],
+  ]);
+  const alumniOf = [...siteConfig.biography.education]
+    .sort((a, b) =>
+      (alumniPriority.get(a.institution) ?? 2) -
+      (alumniPriority.get(b.institution) ?? 2)
+    )
+    .map((edu) => ({
+    "@type": "EducationalOrganization",
+    name: edu.institution,
+    ...(edu.institutionUrl ? { sameAs: edu.institutionUrl } : {}),
+  }));
+  const knowsLanguage = Array.from(
+    new Set(
+      siteConfig.biography.roots.languages.map((lang) => {
+        const lower = lang.name.trim().toLowerCase();
+        if (lower === "bangla" || lower === "bengali") return "bn";
+        if (lower === "english") return "en";
+        return lang.name.trim();
+      })
+    )
+  ).filter(Boolean);
 
   return {
     "@context": "https://schema.org",
@@ -199,11 +291,20 @@ export function buildPersonWebsiteJsonLd(
         alternateName: handle,
         jobTitle: siteConfig.identity.title,
         url: siteUrl,
-        email: `mailto:${siteConfig.contact.email}`,
         address: {
           "@type": "PostalAddress",
           addressLocality: "Dhaka",
           addressCountry: "BD",
+        },
+        ...(alumniOf.length > 0 ? { alumniOf } : {}),
+        ...(knowsLanguage.length > 0 ? { knowsLanguage } : {}),
+        homeLocation: {
+          "@type": "Place",
+          name: siteConfig.biography.roots.hometown,
+        },
+        workLocation: {
+          "@type": "Place",
+          name: siteConfig.biography.roots.currentBase,
         },
         sameAs: uniqueSameAs,
       },
@@ -223,7 +324,8 @@ export function buildPersonWebsiteJsonLd(
 
 export function buildSitemapEntries(
   siteUrl: string,
-  projectSlugs: readonly string[]
+  projectSlugs: readonly string[],
+  noteSlugs: readonly string[] = []
 ): MetadataRoute.Sitemap {
   const now = new Date();
   const staticRoutes: Array<{
@@ -236,6 +338,7 @@ export function buildSitemapEntries(
     { path: "/story", changeFrequency: "monthly", priority: 0.8 },
     { path: "/resume", changeFrequency: "monthly", priority: 0.8 },
     { path: "/links", changeFrequency: "monthly", priority: 0.7 },
+    { path: "/notes", changeFrequency: "weekly", priority: 0.7 },
     { path: "/now", changeFrequency: "weekly", priority: 0.7 },
   ];
 
@@ -252,6 +355,15 @@ export function buildSitemapEntries(
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.85,
+    });
+  }
+
+  for (const slug of noteSlugs) {
+    entries.push({
+      url: `${siteUrl}/notes/${slug}`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.75,
     });
   }
 

@@ -1,216 +1,394 @@
+"use client";
+
+import * as React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Lock } from "lucide-react";
-import { SchematicPreview } from "@/components/home/schematic-preview";
-import { Badge } from "@/components/ui/badge";
+import { SpotlightCard } from "@/components/motion/home-motion";
+import { useLocale } from "@/components/providers/locale-provider";
+import { useStickyStackDeck } from "@/components/home/use-sticky-stack";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  ArchitecturalCorners,
+  EmptyState,
+  MonoLabel,
+  Section,
+  SectionHeading,
+  StatusBadge,
+  TagList,
+} from "@/components/ui/portfolio-primitives";
 import type { HomeProject } from "@/lib/home-data";
-import { PROJECT_CATEGORY_LABEL } from "@/lib/project-meta";
+import { pickLocalizedText } from "@/lib/i18n/localize";
+import { ARCHITECTURE_LAYERS, getProjectStatusLabel } from "@/lib/project-meta";
 import { cn } from "@/lib/utils";
 
-interface WorkShowcaseProps {
-  projects: HomeProject[];
+const ProjectShowcaseFrame = dynamic(() =>
+  import("@/components/work/project-showcase-frame").then(
+    (mod) => mod.ProjectShowcaseFrame
+  )
+);
+
+function normalizeLayerName(name: string): string {
+  const lower = name.trim().toLowerCase();
+  if (lower.includes("interface") || lower.includes("ui")) return "interface";
+  if (lower.includes("motion") || lower.includes("3d")) return "motion";
+  if (lower.includes("api") || lower.includes("payment")) return "api";
+  if (lower.includes("access") || lower.includes("auth") || lower.includes("rbac"))
+    return "access";
+  if (lower.includes("data") || lower.includes("postgres") || lower.includes("prisma"))
+    return "data";
+  if (lower.includes("release") || lower.includes("infra") || lower.includes("vercel"))
+    return "release";
+  return lower;
 }
 
-function ProjectCardLinks({ project }: { project: HomeProject }) {
+const LAYER_BN_LABELS: Record<string, string> = {
+  Interface: "ইন্টারফেস",
+  "Motion & 3D": "মোশন ও থ্রিডি",
+  API: "এপিআই",
+  Access: "অ্যাক্সেস",
+  Data: "ডেটা",
+  Release: "রিলিজ",
+};
+
+function LayerStrip({
+  layersTouched,
+  className,
+}: {
+  layersTouched: readonly string[];
+  className?: string;
+}) {
+  const { locale } = useLocale();
+  const touchedSet = new Set(layersTouched.map(normalizeLayerName));
+  const resolved = ARCHITECTURE_LAYERS.map((layer) => ({
+    label: locale === "bn" ? LAYER_BN_LABELS[layer] ?? layer : layer,
+    touched: touchedSet.has(normalizeLayerName(layer)),
+  }));
+  const touchedLabels = resolved.filter((l) => l.touched).map((l) => l.label);
+
+  if (touchedLabels.length === 0) return null;
+
   return (
-    <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-border-subtle pt-4 text-xs">
-      <Link
-        href={`/work/${project.slug}`}
-        className="inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-subtle px-2.5 py-1.5 font-medium text-text-primary transition-colors hover:border-accent hover:bg-surface-hover"
-      >
-        <span>Case study</span>
-        <ArrowRight className="size-3.5 text-accent" />
-      </Link>
-
-      {project.liveUrl && (
-        <a
-          href={project.liveUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 rounded-sm px-2 py-1.5 text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary"
-        >
-          <span>Live</span>
-          <ArrowUpRight className="size-3.5" />
-        </a>
-      )}
-
-      {project.repoUrl && (
-        <a
-          href={project.repoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 rounded-sm px-2 py-1.5 text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary"
-        >
-          <span>GitHub</span>
-          <ArrowUpRight className="size-3.5" />
-        </a>
-      )}
-
-      {!project.liveUrl && !project.repoUrl && (
-        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-text-muted">
-          <Lock className="size-3" />
-          <span>Private Architecture</span>
-        </span>
-      )}
+    <div
+      data-slot="layer-strip"
+      className={cn("flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1", className)}
+    >
+      <span aria-hidden="true" className="flex shrink-0 items-end gap-[3px]">
+        {resolved.map((layer, index) => (
+          <span
+            key={layer.label}
+            className={cn(
+              "block w-[4px] origin-bottom rounded-xs transition-[background-color,scale,filter] duration-300 ease-trace motion-safe:group-hover/card:scale-y-110 motion-safe:group-hover/card:brightness-125",
+              layer.touched
+                ? "bg-primary-line"
+                : "bg-[color-mix(in_srgb,var(--theme-ink)_12%,transparent)]"
+            )}
+            style={{ height: `${14 - index * 1.5}px` }}
+          />
+        ))}
+      </span>
+      <p className="mono-label m-0 min-w-0 text-[10px] text-muted-foreground">
+        <span className="sr-only">Layers touched in this project: </span>
+        {touchedLabels.join(" · ")}
+      </p>
     </div>
   );
 }
 
-export function WorkShowcase({ projects }: WorkShowcaseProps) {
-  const flagshipPair = projects.slice(0, 2);
-  const secondaryGrid = projects.slice(2);
+function ProjectCardActions({
+  project,
+}: {
+  project: HomeProject;
+}) {
+  const { messages } = useLocale();
 
   return (
-    <section
-      aria-labelledby="work-heading"
-      className="border-t border-border-subtle py-20 lg:py-28"
-    >
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-2">
-          <p className="font-mono text-[11px] tracking-[0.14em] text-text-muted uppercase">
-            02 · WORK
-          </p>
-          <h2
-            id="work-heading"
-            className="text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.08] font-bold tracking-[-0.035em] text-text-primary"
+    <div className="mt-auto flex min-w-0 flex-wrap items-center justify-between gap-2.5 border-t border-line pt-4">
+      <Link
+        href={`/work/${project.slug}`}
+        data-card-link=""
+        className={cn(
+          buttonVariants({ variant: "default", size: "default" }),
+          "relative z-[2] gap-1.5 no-underline after:absolute after:inset-0 after:z-[1] after:content-['']"
+        )}
+      >
+        <span>{messages.workShowcase.viewCaseStudy}</span>
+        <span className="sr-only">, {project.title}</span>
+        <ArrowRight
+          aria-hidden="true"
+          className="size-3.5 transition-transform duration-300 ease-trace motion-safe:group-hover/card:translate-x-0.5"
+        />
+      </Link>
+
+      <div className="relative z-[3] flex min-w-0 flex-wrap items-center gap-2">
+        {project.liveUrl ? (
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "default" }),
+              "gap-1.5 no-underline"
+            )}
           >
-            Work I&apos;ve shipped.
-          </h2>
-        </div>
+            <span>{messages.workShowcase.visitLive}</span>
+            <span className="sr-only">, {project.title}</span>
+            <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-75" />
+          </a>
+        ) : null}
 
-        <Link
-          href="/work"
-          className="inline-flex items-center gap-1.5 rounded-sm border border-border-subtle bg-surface px-3 py-1.5 text-xs font-medium text-text-primary transition-colors hover:border-border-strong hover:bg-surface-hover"
-        >
-          <span>All work</span>
-          <ArrowRight className="size-3.5 text-accent" />
-        </Link>
+        {project.repoUrl ? (
+          <a
+            href={project.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "default" }),
+              "gap-1.5 no-underline"
+            )}
+          >
+            <span>{messages.workShowcase.viewSource}</span>
+            <span className="sr-only">, {project.title}</span>
+            <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-75" />
+          </a>
+        ) : null}
+
+        {!project.liveUrl && !project.repoUrl ? (
+          <MonoLabel
+            tone="muted"
+            className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-line bg-surface-raised px-3 text-[10.5px]"
+          >
+            <Lock aria-hidden="true" className="size-3" />
+            <span>{messages.workShowcase.privateRepo}</span>
+          </MonoLabel>
+        ) : null}
       </div>
+    </div>
+  );
+}
 
-      {/* Alternating Flagship Showcase Cards (Fly With Safety + Anticyber) */}
-      <div className="space-y-4">
-        {flagshipPair.map((project, index) => {
-          const reverseOnDesktop = index % 2 === 1;
+export function WorkShowcase({
+  projects,
+  totalPublishedProjects = 10,
+}: {
+  projects: HomeProject[];
+  totalPublishedProjects?: number;
+}) {
+  const { locale, messages } = useLocale();
+  const stackRef = useStickyStackDeck<HTMLDivElement>(14);
+  const featured = projects.slice(0, 5);
+  const [leadProject, ...gridProjects] = featured;
+  const totalCount = Math.max(featured.length, totalPublishedProjects);
 
-          return (
-            <article
-              key={project.slug}
-              className="grid grid-cols-1 gap-6 rounded-sm border border-border-subtle bg-surface p-5 shadow-card transition-colors hover:border-border-strong sm:p-6 lg:grid-cols-12 lg:items-center"
+  return (
+    <Section aria-labelledby="selected-work-title">
+      <SectionHeading
+        id="selected-work-title"
+        index="02"
+        eyebrow={messages.workShowcase.eyebrow}
+        title={messages.workShowcase.title}
+        description={messages.workShowcase.description}
+        actions={
+          featured.length > 0 ? (
+            <Link
+              href="/work"
+              className={cn(buttonVariants({ variant: "outline", size: "default" }), "no-underline")}
             >
-              <div
-                className={cn(
-                  "lg:col-span-6",
-                  reverseOnDesktop && "lg:order-2"
-                )}
-              >
-                <SchematicPreview variant={project.previewVariant} />
-              </div>
+              <span>
+                {locale === "bn"
+                  ? `সকল ${totalCount}টি প্রজেক্ট`
+                  : `All ${totalCount} Projects`}
+              </span>
+              <ArrowRight aria-hidden="true" className="size-3.5" />
+            </Link>
+          ) : null
+        }
+      />
 
-              <div
-                className={cn(
-                  "flex flex-col justify-between lg:col-span-6",
-                  reverseOnDesktop && "lg:order-1"
-                )}
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] tracking-[0.12em] text-text-muted uppercase tabular-nums">
-                      0{index + 1} · {PROJECT_CATEGORY_LABEL[project.category]}
-                    </span>
-                    <Badge variant="outline" className="font-mono text-[10px]">
-                      {project.statusLabel}
-                    </Badge>
-                  </div>
-
-                  <h3 className="mt-3 text-2xl font-semibold tracking-tight text-text-primary">
-                    <Link
-                      href={`/work/${project.slug}`}
-                      className="inline-flex min-h-6 items-center transition-colors hover:text-accent"
-                    >
-                      {project.title}
-                    </Link>
-                  </h3>
-
-                  <p className="mt-1 font-mono text-xs text-text-muted">
-                    {project.role}
-                  </p>
-
-                  <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-text-secondary">
-                    {project.tagline}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {project.techStack.slice(0, 6).map((tech) => (
-                      <Badge
-                        key={tech}
-                        variant="secondary"
-                        className="rounded-sm font-mono text-[10px]"
-                      >
-                        {tech}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-
-                <ProjectCardLinks project={project} />
-              </div>
-            </article>
-          );
-        })}
-      </div>
-
-      {/* Balanced Grid for DeSitudio Agency, SoloBids, and Real-Estate Bidding SaaS */}
-      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-        {secondaryGrid.map((project, index) => (
-          <article
-            key={project.slug}
-            className="flex flex-col justify-between rounded-sm border border-border-subtle bg-surface p-5 shadow-card transition-colors hover:border-border-strong"
+      {leadProject ? (
+        <div className="space-y-8 lg:space-y-10">
+          <div ref={stackRef} className="relative isolate space-y-8 lg:space-y-10">
+          {/* 01 / 05 Asymmetric Lead Flagship Spotlight */}
+          <SpotlightCard
+            as="article"
+            data-slot="project-card"
+            data-sticky-stack-card=""
+            data-poster-host=""
+            data-revealed="true"
+            delegatedSpotlight
+            className="group/card relative flex flex-col gap-5 rounded-sm border border-line bg-surface-solid p-3 shadow-surface transition-[box-shadow,border-color] duration-300 hover:border-primary/45 sm:p-4 lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-6"
           >
-            <div>
-              <SchematicPreview variant={project.previewVariant} />
+            <ArchitecturalCorners />
+            <ProjectShowcaseFrame
+              slug={leadProject.slug}
+              title={leadProject.title}
+              previewVariant={leadProject.previewVariant}
+              liveUrl={leadProject.liveUrl}
+              visualUrl={leadProject.resolvedVisualUrl}
+              techStack={leadProject.techStack}
+              altText={leadProject.coverMedia?.altText}
+              depth="card"
+              priority
+              className="lg:col-span-6 lg:h-full lg:min-h-[360px]"
+            />
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[10px] tracking-[0.12em] text-text-muted uppercase tabular-nums">
-                  0{index + 3} · {PROJECT_CATEGORY_LABEL[project.category]}
-                </span>
-                <Badge variant="outline" className="font-mono text-[10px]">
-                  {project.statusLabel}
-                </Badge>
+            <div className="flex min-w-0 flex-col gap-4 px-1 py-1 sm:px-2 lg:col-span-6 lg:py-3">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                <MonoLabel tone="accent" data-numeric="">
+                  01 / 0{featured.length} ·{" "}
+                  {pickLocalizedText(
+                    locale,
+                    leadProject.productType,
+                    leadProject.productTypeBn
+                  )}
+                </MonoLabel>
+                <StatusBadge data-slot="project-status" tone={leadProject.liveUrl ? "success" : "neutral"}>
+                  {getProjectStatusLabel(Boolean(leadProject.liveUrl), locale === "bn")}
+                </StatusBadge>
               </div>
 
-              <h3 className="mt-2.5 text-lg font-semibold tracking-tight text-text-primary">
-                <Link
-                  href={`/work/${project.slug}`}
-                  className="inline-flex min-h-6 items-center transition-colors hover:text-accent"
-                >
-                  {project.title}
-                </Link>
-              </h3>
-
-              <p className="mt-1 font-mono text-[11px] text-text-muted">
-                {project.role}
-              </p>
-
-              <p className="mt-2.5 text-xs leading-relaxed text-text-secondary">
-                {project.tagline}
-              </p>
-
-              <div className="mt-3.5 flex flex-wrap gap-1">
-                {project.techStack.slice(0, 4).map((tech) => (
-                  <Badge
-                    key={tech}
-                    variant="secondary"
-                    className="rounded-sm font-mono text-[10px]"
-                  >
-                    {tech}
-                  </Badge>
-                ))}
+              <div className="grid min-w-0 gap-2">
+                <h3 className="m-0 text-[clamp(1.6rem,2.7vw,2.25rem)] leading-[1.08] font-[620] tracking-[-0.035em] text-foreground">
+                  {pickLocalizedText(
+                    locale,
+                    leadProject.title,
+                    leadProject.titleBn
+                  )}
+                </h3>
+                <p className="font-mono text-[11.5px] text-primary-text">
+                  {pickLocalizedText(
+                    locale,
+                    leadProject.role,
+                    leadProject.roleBn
+                  )}
+                </p>
+                <p className="mt-1 text-[14.5px] leading-[1.6] text-ink-soft">
+                  {pickLocalizedText(
+                    locale,
+                    leadProject.tagline || leadProject.overview,
+                    leadProject.taglineBn || leadProject.overviewBn
+                  )}
+                </p>
               </div>
+
+              <LayerStrip layersTouched={leadProject.layersTouched} />
+              <TagList items={leadProject.techStack} max={6} />
+              <ProjectCardActions project={leadProject} />
             </div>
+          </SpotlightCard>
 
-            <ProjectCardLinks project={project} />
-          </article>
-        ))}
-      </div>
-    </section>
+          {/* 02 / 05 – 05 / 05 Full-Width Editorial Cards */}
+          {gridProjects.length > 0 ? (
+            <div className="min-w-0 space-y-8 lg:space-y-10" data-reveal-stagger="">
+              {gridProjects.map((project, idx) => {
+                const displayIndex = String(idx + 2).padStart(2, "0");
+                return (
+                  <SpotlightCard
+                    key={project.slug}
+                    as="article"
+                    data-slot="project-card"
+                    data-sticky-stack-card=""
+                    data-poster-host=""
+                    data-revealed="true"
+                    delegatedSpotlight
+                    className="group/card relative grid min-w-0 grid-cols-1 gap-5 rounded-sm border border-line bg-surface-solid p-3 shadow-raised transition-[box-shadow,border-color] duration-300 hover:border-primary/45 sm:p-4 lg:grid-cols-12 lg:items-stretch lg:gap-6"
+                  >
+                    <ArchitecturalCorners />
+                    <ProjectShowcaseFrame
+                      slug={project.slug}
+                      title={project.title}
+                      previewVariant={project.previewVariant}
+                      liveUrl={project.liveUrl}
+                      visualUrl={project.resolvedVisualUrl}
+                      techStack={project.techStack}
+                      altText={project.coverMedia?.altText}
+                      depth="card"
+                      priority={idx === 0}
+                      className="lg:col-span-6 lg:h-full lg:min-h-[360px]"
+                    />
+
+                    <div className="flex min-w-0 flex-col gap-3 px-1 lg:col-span-6 lg:py-3">
+                      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                        <MonoLabel tone="accent" data-numeric="">
+                          {displayIndex} / 0{featured.length} ·{" "}
+                          {pickLocalizedText(
+                            locale,
+                            project.productType,
+                            project.productTypeBn
+                          )}
+                        </MonoLabel>
+                        <StatusBadge data-slot="project-status" tone={project.liveUrl ? "success" : "neutral"}>
+                          {getProjectStatusLabel(Boolean(project.liveUrl), locale === "bn")}
+                        </StatusBadge>
+                      </div>
+
+                      <div>
+                        <h3 className="m-0 text-[1.35rem] leading-[1.15] font-[620] tracking-[-0.03em] text-foreground">
+                          {pickLocalizedText(
+                            locale,
+                            project.title,
+                            project.titleBn
+                          )}
+                        </h3>
+                        <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                          {pickLocalizedText(
+                            locale,
+                            project.role,
+                            project.roleBn
+                          )}
+                        </p>
+                        <p className="mt-2 text-[13.5px] leading-[1.58] text-ink-soft">
+                          {pickLocalizedText(
+                            locale,
+                            project.tagline || project.overview,
+                            project.taglineBn || project.overviewBn
+                          )}
+                        </p>
+                      </div>
+
+                      <LayerStrip layersTouched={project.layersTouched} />
+                      <TagList items={project.techStack} max={5} />
+                      <ProjectCardActions project={project} />
+                    </div>
+                  </SpotlightCard>
+                );
+              })}
+            </div>
+          ) : null}
+          </div>
+
+          {/* Archive Ledger Handoff Bar */}
+          <div className="relative z-20 mt-10 bg-background">
+            <div
+              data-interactive-surface=""
+              className="flex flex-wrap items-center justify-between gap-4 rounded-sm border border-line bg-surface-solid px-4 py-4 shadow-raised transition-[box-shadow,border-color] duration-300 hover:border-primary/45 sm:px-6"
+            >
+              <div className="min-w-0 space-y-0.5">
+                <MonoLabel tone="accent">{messages.workShowcase.archiveHandoffTitle}</MonoLabel>
+                <p className="m-0 text-[14.5px] font-medium text-foreground">
+                  {messages.workShowcase.archiveHandoffSubtitle}
+                </p>
+              </div>
+              <Link
+                href="/work"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "lg" }),
+                  "gap-2 no-underline max-sm:w-full"
+                )}
+              >
+                <span>{messages.workShowcase.archiveHandoffTitle}</span>
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <EmptyState
+          level={3}
+          title="Flagship builds are being updated."
+          description="Featured projects will appear once published in the Control Plane."
+        />
+      )}
+    </Section>
   );
 }

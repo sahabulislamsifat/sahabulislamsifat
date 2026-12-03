@@ -6,6 +6,7 @@ import {
 } from "@/lib/admin-mutations";
 import { requireOwnerSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { normalizeOptionalBn } from "@/lib/i18n/localize";
 import { storyChapterPatchSchema } from "@/lib/validations";
 
 export async function PATCH(
@@ -30,13 +31,28 @@ export async function PATCH(
             ? { chapterNumber: input.chapterNumber }
             : {}),
           ...(input.eyebrow !== undefined ? { eyebrow: input.eyebrow } : {}),
+          ...(input.eyebrowBn !== undefined
+            ? { eyebrowBn: normalizeOptionalBn(input.eyebrowBn) }
+            : {}),
           ...(input.title !== undefined ? { title: input.title } : {}),
+          ...(input.titleBn !== undefined
+            ? { titleBn: normalizeOptionalBn(input.titleBn) }
+            : {}),
           ...(input.bodyMd !== undefined ? { bodyMd: input.bodyMd } : {}),
+          ...(input.bodyMdBn !== undefined
+            ? { bodyMdBn: normalizeOptionalBn(input.bodyMdBn) }
+            : {}),
           ...(input.takeawayLabel !== undefined
             ? { takeawayLabel: input.takeawayLabel }
             : {}),
+          ...(input.takeawayLabelBn !== undefined
+            ? { takeawayLabelBn: normalizeOptionalBn(input.takeawayLabelBn) }
+            : {}),
           ...(input.takeawayQuote !== undefined
             ? { takeawayQuote: input.takeawayQuote }
+            : {}),
+          ...(input.takeawayQuoteBn !== undefined
+            ? { takeawayQuoteBn: normalizeOptionalBn(input.takeawayQuoteBn) }
             : {}),
         },
       });

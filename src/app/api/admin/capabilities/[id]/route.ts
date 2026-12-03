@@ -6,6 +6,7 @@ import {
 } from "@/lib/admin-mutations";
 import { requireOwnerSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { normalizeOptionalBn } from "@/lib/i18n/localize";
 import { capabilityPatchSchema } from "@/lib/validations";
 
 export async function PATCH(
@@ -27,11 +28,30 @@ export async function PATCH(
         where: { id },
         data: {
           ...(input.name !== undefined ? { name: input.name } : {}),
+          ...(input.nameBn !== undefined
+            ? { nameBn: normalizeOptionalBn(input.nameBn) }
+            : {}),
           ...(input.tier !== undefined ? { tier: input.tier } : {}),
           ...(input.category !== undefined ? { category: input.category } : {}),
+          ...(input.categoryBn !== undefined
+            ? { categoryBn: normalizeOptionalBn(input.categoryBn) }
+            : {}),
+          ...(input.summary !== undefined
+            ? { summary: normalizeOptionalBn(input.summary) }
+            : {}),
+          ...(input.summaryBn !== undefined
+            ? { summaryBn: normalizeOptionalBn(input.summaryBn) }
+            : {}),
+          ...(input.deliverables !== undefined
+            ? { deliverables: input.deliverables }
+            : {}),
+          ...(input.deliverablesBn !== undefined
+            ? { deliverablesBn: input.deliverablesBn }
+            : {}),
           ...(input.sortOrder !== undefined
             ? { sortOrder: input.sortOrder }
             : {}),
+          ...(input.trackId !== undefined ? { trackId: input.trackId } : {}),
         },
       });
 

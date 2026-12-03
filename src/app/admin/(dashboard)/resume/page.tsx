@@ -24,6 +24,7 @@ export default async function AdminResumePage() {
   return (
     <ResumeEditor
       initialResumeMeta={config.draftPayload.resumeMeta}
+      initialBiography={config.draftPayload.biography}
       initialExperiences={experiences}
     />
   );

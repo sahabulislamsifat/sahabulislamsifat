@@ -43,6 +43,7 @@ export type SiteConfigMinAggregateOutputType = {
   hasUnpublished: boolean | null
   publishedAt: Date | null
   updatedAt: Date | null
+  githubSyncedAt: Date | null
 }
 
 export type SiteConfigMaxAggregateOutputType = {
@@ -52,6 +53,7 @@ export type SiteConfigMaxAggregateOutputType = {
   hasUnpublished: boolean | null
   publishedAt: Date | null
   updatedAt: Date | null
+  githubSyncedAt: Date | null
 }
 
 export type SiteConfigCountAggregateOutputType = {
@@ -63,6 +65,8 @@ export type SiteConfigCountAggregateOutputType = {
   livePayload: number
   publishedAt: number
   updatedAt: number
+  githubSnapshot: number
+  githubSyncedAt: number
   _all: number
 }
 
@@ -84,6 +88,7 @@ export type SiteConfigMinAggregateInputType = {
   hasUnpublished?: true
   publishedAt?: true
   updatedAt?: true
+  githubSyncedAt?: true
 }
 
 export type SiteConfigMaxAggregateInputType = {
@@ -93,6 +98,7 @@ export type SiteConfigMaxAggregateInputType = {
   hasUnpublished?: true
   publishedAt?: true
   updatedAt?: true
+  githubSyncedAt?: true
 }
 
 export type SiteConfigCountAggregateInputType = {
@@ -104,6 +110,8 @@ export type SiteConfigCountAggregateInputType = {
   livePayload?: true
   publishedAt?: true
   updatedAt?: true
+  githubSnapshot?: true
+  githubSyncedAt?: true
   _all?: true
 }
 
@@ -202,6 +210,8 @@ export type SiteConfigGroupByOutputType = {
   livePayload: runtime.JsonValue
   publishedAt: Date
   updatedAt: Date
+  githubSnapshot: runtime.JsonValue | null
+  githubSyncedAt: Date | null
   _count: SiteConfigCountAggregateOutputType | null
   _avg: SiteConfigAvgAggregateOutputType | null
   _sum: SiteConfigSumAggregateOutputType | null
@@ -236,6 +246,8 @@ export type SiteConfigWhereInput = {
   livePayload?: Prisma.JsonFilter<"SiteConfig">
   publishedAt?: Prisma.DateTimeFilter<"SiteConfig"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SiteConfig"> | Date | string
+  githubSnapshot?: Prisma.JsonNullableFilter<"SiteConfig">
+  githubSyncedAt?: Prisma.DateTimeNullableFilter<"SiteConfig"> | Date | string | null
 }
 
 export type SiteConfigOrderByWithRelationInput = {
@@ -247,6 +259,8 @@ export type SiteConfigOrderByWithRelationInput = {
   livePayload?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  githubSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  githubSyncedAt?: Prisma.SortOrderInput | Prisma.SortOrder
 }
 
 export type SiteConfigWhereUniqueInput = Prisma.AtLeast<{
@@ -261,6 +275,8 @@ export type SiteConfigWhereUniqueInput = Prisma.AtLeast<{
   livePayload?: Prisma.JsonFilter<"SiteConfig">
   publishedAt?: Prisma.DateTimeFilter<"SiteConfig"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SiteConfig"> | Date | string
+  githubSnapshot?: Prisma.JsonNullableFilter<"SiteConfig">
+  githubSyncedAt?: Prisma.DateTimeNullableFilter<"SiteConfig"> | Date | string | null
 }, "id">
 
 export type SiteConfigOrderByWithAggregationInput = {
@@ -272,6 +288,8 @@ export type SiteConfigOrderByWithAggregationInput = {
   livePayload?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  githubSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  githubSyncedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SiteConfigCountOrderByAggregateInput
   _avg?: Prisma.SiteConfigAvgOrderByAggregateInput
   _max?: Prisma.SiteConfigMaxOrderByAggregateInput
@@ -291,6 +309,8 @@ export type SiteConfigScalarWhereWithAggregatesInput = {
   livePayload?: Prisma.JsonWithAggregatesFilter<"SiteConfig">
   publishedAt?: Prisma.DateTimeWithAggregatesFilter<"SiteConfig"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"SiteConfig"> | Date | string
+  githubSnapshot?: Prisma.JsonNullableWithAggregatesFilter<"SiteConfig">
+  githubSyncedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SiteConfig"> | Date | string | null
 }
 
 export type SiteConfigCreateInput = {
@@ -302,6 +322,8 @@ export type SiteConfigCreateInput = {
   livePayload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Date | string
   updatedAt?: Date | string
+  githubSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  githubSyncedAt?: Date | string | null
 }
 
 export type SiteConfigUncheckedCreateInput = {
@@ -313,6 +335,8 @@ export type SiteConfigUncheckedCreateInput = {
   livePayload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Date | string
   updatedAt?: Date | string
+  githubSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  githubSyncedAt?: Date | string | null
 }
 
 export type SiteConfigUpdateInput = {
@@ -324,6 +348,8 @@ export type SiteConfigUpdateInput = {
   livePayload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  githubSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type SiteConfigUncheckedUpdateInput = {
@@ -335,6 +361,8 @@ export type SiteConfigUncheckedUpdateInput = {
   livePayload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  githubSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type SiteConfigCreateManyInput = {
@@ -346,6 +374,8 @@ export type SiteConfigCreateManyInput = {
   livePayload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Date | string
   updatedAt?: Date | string
+  githubSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  githubSyncedAt?: Date | string | null
 }
 
 export type SiteConfigUpdateManyMutationInput = {
@@ -357,6 +387,8 @@ export type SiteConfigUpdateManyMutationInput = {
   livePayload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  githubSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type SiteConfigUncheckedUpdateManyInput = {
@@ -368,6 +400,8 @@ export type SiteConfigUncheckedUpdateManyInput = {
   livePayload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  githubSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type SiteConfigCountOrderByAggregateInput = {
@@ -379,6 +413,8 @@ export type SiteConfigCountOrderByAggregateInput = {
   livePayload?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  githubSnapshot?: Prisma.SortOrder
+  githubSyncedAt?: Prisma.SortOrder
 }
 
 export type SiteConfigAvgOrderByAggregateInput = {
@@ -393,6 +429,7 @@ export type SiteConfigMaxOrderByAggregateInput = {
   hasUnpublished?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  githubSyncedAt?: Prisma.SortOrder
 }
 
 export type SiteConfigMinOrderByAggregateInput = {
@@ -402,6 +439,7 @@ export type SiteConfigMinOrderByAggregateInput = {
   hasUnpublished?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  githubSyncedAt?: Prisma.SortOrder
 }
 
 export type SiteConfigSumOrderByAggregateInput = {
@@ -417,6 +455,10 @@ export type IntFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 
 
 export type SiteConfigSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -428,6 +470,8 @@ export type SiteConfigSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   livePayload?: boolean
   publishedAt?: boolean
   updatedAt?: boolean
+  githubSnapshot?: boolean
+  githubSyncedAt?: boolean
 }, ExtArgs["result"]["siteConfig"]>
 
 export type SiteConfigSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -439,6 +483,8 @@ export type SiteConfigSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   livePayload?: boolean
   publishedAt?: boolean
   updatedAt?: boolean
+  githubSnapshot?: boolean
+  githubSyncedAt?: boolean
 }, ExtArgs["result"]["siteConfig"]>
 
 export type SiteConfigSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -450,6 +496,8 @@ export type SiteConfigSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   livePayload?: boolean
   publishedAt?: boolean
   updatedAt?: boolean
+  githubSnapshot?: boolean
+  githubSyncedAt?: boolean
 }, ExtArgs["result"]["siteConfig"]>
 
 export type SiteConfigSelectScalar = {
@@ -461,9 +509,11 @@ export type SiteConfigSelectScalar = {
   livePayload?: boolean
   publishedAt?: boolean
   updatedAt?: boolean
+  githubSnapshot?: boolean
+  githubSyncedAt?: boolean
 }
 
-export type SiteConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "draftRevision" | "liveRevision" | "hasUnpublished" | "draftPayload" | "livePayload" | "publishedAt" | "updatedAt", ExtArgs["result"]["siteConfig"]>
+export type SiteConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "draftRevision" | "liveRevision" | "hasUnpublished" | "draftPayload" | "livePayload" | "publishedAt" | "updatedAt" | "githubSnapshot" | "githubSyncedAt", ExtArgs["result"]["siteConfig"]>
 
 export type $SiteConfigPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SiteConfig"
@@ -477,6 +527,8 @@ export type $SiteConfigPayload<ExtArgs extends runtime.Types.Extensions.Internal
     livePayload: runtime.JsonValue
     publishedAt: Date
     updatedAt: Date
+    githubSnapshot: runtime.JsonValue | null
+    githubSyncedAt: Date | null
   }, ExtArgs["result"]["siteConfig"]>
   composites: {}
 }
@@ -908,6 +960,8 @@ export interface SiteConfigFieldRefs {
   readonly livePayload: Prisma.FieldRef<"SiteConfig", 'Json'>
   readonly publishedAt: Prisma.FieldRef<"SiteConfig", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"SiteConfig", 'DateTime'>
+  readonly githubSnapshot: Prisma.FieldRef<"SiteConfig", 'Json'>
+  readonly githubSyncedAt: Prisma.FieldRef<"SiteConfig", 'DateTime'>
 }
     
 

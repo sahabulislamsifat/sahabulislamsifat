@@ -3,7 +3,8 @@ export type InlineToken =
   | { type: "strong"; text: string }
   | { type: "em"; text: string }
   | { type: "code"; text: string }
-  | { type: "link"; label: string; href: string };
+  | { type: "link"; label: string; href: string }
+  | { type: "image"; alt: string; src: string };
 
 export type MarkdownBlock =
   | { type: "heading"; level: 2 | 3 | 4; tokens: InlineToken[] }
@@ -34,6 +35,34 @@ export function sanitizeMarkdownHref(rawHref: string): string | null {
       return parsed.toString();
     }
     return null;
+  } catch {
+    return null;
+  }
+}
+
+/** Markdown images allow HTTPS or safe root-relative paths, never other schemes. */
+export function sanitizeMarkdownImageSrc(rawSrc: string): string | null {
+  const src = rawSrc.trim();
+  if (!src || /[\u0000-\u001f\\]/.test(src)) return null;
+
+  if (src.startsWith("/")) {
+    if (src.startsWith("//")) return null;
+    const pathname = src.split(/[?#]/, 1)[0];
+    try {
+      const segments = decodeURIComponent(pathname).split("/");
+      return segments.every((segment) => segment !== "." && segment !== "..")
+        ? src
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
+  try {
+    const url = new URL(src);
+    return url.protocol === "https:" && Boolean(url.hostname) && !url.username && !url.password
+      ? src
+      : null;
   } catch {
     return null;
   }
@@ -98,6 +127,25 @@ export function parseInlineTokens(input: string): InlineToken[] {
     }
 
     // Link: [label](href)
+    if (input.startsWith("![", index)) {
+      const closeBracket = input.indexOf("]", index + 2);
+      if (closeBracket > index + 2 && input[closeBracket + 1] === "(") {
+        const closeParen = input.indexOf(")", closeBracket + 2);
+        if (closeParen > closeBracket + 2) {
+          const alt = input.slice(index + 2, closeBracket);
+          const rawSrc = input.slice(closeBracket + 2, closeParen);
+          const safeSrc = sanitizeMarkdownImageSrc(rawSrc);
+          if (safeSrc) {
+            tokens.push({ type: "image", alt, src: safeSrc });
+          } else {
+            pushText(input.slice(index, closeParen + 1));
+          }
+          index = closeParen + 1;
+          continue;
+        }
+      }
+    }
+
     if (input[index] === "[") {
       const closeBracket = input.indexOf("]", index + 1);
       if (closeBracket > index + 1 && input[closeBracket + 1] === "(") {

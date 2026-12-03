@@ -1,287 +1,530 @@
 "use client";
 
-import * as React from "react";
-import { motion } from "framer-motion";
-import { RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { SPRING_PHYSICS } from "@/lib/motion";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import {
+  prefersReducedMotion,
+  usePointerFine,
+  usePrefersReducedMotion,
+} from "@/components/motion/home-motion";
+import { useLocale } from "@/components/providers/locale-provider";
+import {
+  Section,
+  SectionHeading,
+  TagList,
+} from "@/components/ui/portfolio-primitives";
+import type { SiteConfigPayload } from "@/lib/validations";
 import { cn } from "@/lib/utils";
 
-interface ArchitecturePillar {
+const BUILD_START_MS = 260;
+const BUILD_STEP_MS = 320;
+const BUILD_SETTLE_MS = 1280;
+const BUILD_IN_VIEW = 0.6;
+
+type Phase = "standing" | "armed" | "building";
+
+interface SupportPillar {
   id: string;
   label: string;
-  shortCode: string;
-  failureMode: string;
+  without: string;
+  title: string;
+  description: string;
+  tools: string[];
 }
 
-const ARCHITECTURE_PILLARS: readonly ArchitecturePillar[] = [
+const LAYER_META: ReadonlyArray<{
+  match: (title: string) => boolean;
+  id: string;
+  label: string;
+  without: string;
+  headline: string;
+}> = [
   {
+    match: (t) => t.toLowerCase().includes("interface") || t.toLowerCase().includes("ui"),
     id: "interface",
     label: "Interface",
-    shortCode: "01",
-    failureMode:
-      "Without disciplined layout tokens and zero-FOUC hydration, users hit theme flashes, keyboard dead-ends, and layout shift.",
+    without: "Layouts jump on load and controls lock up before interactions land.",
+    headline: "Deterministic App Router & accessible UI systems",
   },
   {
+    match: (t) => t.toLowerCase().includes("motion") || t.toLowerCase().includes("3d"),
     id: "motion-3d",
     label: "Motion & 3D",
-    shortCode: "02",
-    failureMode:
-      "Without GPU-composited springs and compressed Draco/WebP assets, 3D scenes stall main-thread frames and drop below 60fps.",
+    without: "Camera orbits stutter and transitions drop frames across devices.",
+    headline: "GPU-composited physics & Draco/WebP 3D rendering",
   },
   {
+    match: (t) => t.toLowerCase().includes("api") || t.toLowerCase().includes("payment"),
     id: "api-payments",
     label: "API & Payments",
-    shortCode: "03",
-    failureMode:
-      "Without Zod schema guards and server-side gateway verification, malformed payloads or spoofed payment states slip through.",
+    without: "The screen says saved, while the server or payment webhook never commits.",
+    headline: "Schema-validated APIs & server-verified webhooks",
   },
   {
+    match: (t) =>
+      t.toLowerCase().includes("access") ||
+      t.toLowerCase().includes("auth") ||
+      t.toLowerCase().includes("rbac"),
     id: "auth-rbac",
     label: "Auth & RBAC",
-    shortCode: "04",
-    failureMode:
-      "Without allow-listed OAuth, TOTP MFA, and server-enforced RBAC checks, private routes and tenant controls are exposed.",
+    without: "One tenant or role can view records meant exclusively for another.",
+    headline: "Allowlisted OAuth, four-tier RBAC & TOTP verification",
   },
   {
+    match: (t) =>
+      t.toLowerCase().includes("data") ||
+      t.toLowerCase().includes("postgres") ||
+      t.toLowerCase().includes("prisma"),
     id: "data",
     label: "Data",
-    shortCode: "05",
-    failureMode:
-      "Without relational integrity and isolated Draft vs. Live snapshots, unfinished CMS edits leak straight to public visitors.",
+    without: "A schema change leaves draft state and production records drifting apart.",
+    headline: "Relational PostgreSQL models & atomic draft/live swaps",
   },
   {
+    match: (t) =>
+      t.toLowerCase().includes("release") ||
+      t.toLowerCase().includes("infra") ||
+      t.toLowerCase().includes("vercel"),
     id: "releases",
     label: "Releases",
-    shortCode: "06",
-    failureMode:
-      "Without tagged CDN invalidation and presigned R2 uploads, published updates go stale or saturate application memory.",
+    without: "A deployment ships stale ISR caches or takes down an active route.",
+    headline: "Vercel Edge delivery, tag revalidation & direct R2 media",
   },
-] as const;
+];
 
-export function ArchitecturePillarsDemo() {
-  const [pulledIds, setPulledIds] = React.useState<string[]>([]);
-  const [lastPulledId, setLastPulledId] = React.useState<string | null>(null);
+function buildSupports(
+  stackLayers: SiteConfigPayload["stackLayers"],
+  messages: ReturnType<typeof useLocale>["messages"]
+): SupportPillar[] {
+  return stackLayers.map((layer, idx) => {
+    const matched = LAYER_META.find((meta) => meta.match(layer.title));
+    const pillarId = matched?.id ?? `layer-${layer.index || idx + 1}`;
+    const msgPillar =
+      messages.resilience.pillars[
+        pillarId as keyof typeof messages.resilience.pillars
+      ];
+    return {
+      id: pillarId,
+      label: msgPillar?.label ?? matched?.label ?? layer.title,
+      without:
+        msgPillar?.without ??
+        matched?.without ??
+        messages.resilience.degradedHint,
+      title: msgPillar?.headline ?? matched?.headline ?? layer.title,
+      description:
+        layer.roleBn && messages.resilience.steadyStatus.includes("ঠিকঠাক")
+          ? layer.roleBn
+          : layer.role,
+      tools: [...layer.stack],
+    };
+  });
+}
 
-  const pulledSet = React.useMemo(() => new Set(pulledIds), [pulledIds]);
-  const intactCount = ARCHITECTURE_PILLARS.length - pulledIds.length;
-  const allIntact = pulledIds.length === 0;
-
-  // Compute physical beam tilt angle based on missing support positions (±1.4deg..±2.2deg)
-  const beamTiltDeg = React.useMemo(() => {
-    if (pulledIds.length === 0) return 0;
-
-    let torque = 0;
-    pulledIds.forEach((id) => {
-      const idx = ARCHITECTURE_PILLARS.findIndex((p) => p.id === id);
-      if (idx !== -1) {
-        torque += idx - 2.5;
-      }
-    });
-
-    if (Math.abs(torque) < 0.05) {
-      const lastIdx = ARCHITECTURE_PILLARS.findIndex(
-        (p) => p.id === lastPulledId
-      );
-      return lastIdx >= 3 ? 1.4 : -1.4;
-    }
-
-    return (
-      Math.sign(torque) *
-      Math.min(2.1, Math.max(1.4, Math.abs(torque) * 0.8))
-    );
-  }, [pulledIds, lastPulledId]);
-
-  function togglePillar(id: string) {
-    setPulledIds((prev) => {
-      if (prev.includes(id)) {
-        const next = prev.filter((item) => item !== id);
-        if (lastPulledId === id) {
-          setLastPulledId(next[next.length - 1] ?? null);
-        }
-        return next;
-      }
-      setLastPulledId(id);
-      return [...prev, id];
-    });
+function plateSagMulti(
+  removedIndices: readonly number[],
+  count: number
+): { tilt: number; drop: number; pivot: string } {
+  if (removedIndices.length === 0 || count < 2) {
+    return { tilt: 0, drop: 0, pivot: "50%" };
   }
+  const mid = (count - 1) / 2;
+  const avgSide =
+    removedIndices.reduce((acc, idx) => acc + (idx - mid) / mid, 0) /
+    removedIndices.length;
 
-  const activeFailurePillar =
-    ARCHITECTURE_PILLARS.find((p) => p.id === lastPulledId) ??
-    ARCHITECTURE_PILLARS.find((p) => pulledSet.has(p.id)) ??
-    null;
+  const extraFactor = removedIndices.length > 1 ? 1.25 : 1;
+  const centerProximity = 1 - Math.min(1, Math.abs(avgSide));
+  const dropBase = 3 + centerProximity * 9 + (removedIndices.length - 1) * 2.5;
+
+  return {
+    tilt: Number((avgSide * 1.6 * extraFactor).toFixed(2)),
+    drop: Number(Math.min(18, dropBase).toFixed(1)),
+    pivot: avgSide < -0.05 ? "100%" : avgSide > 0.05 ? "0%" : "50%",
+  };
+}
+
+export function ArchitecturePillarsDemo({
+  stackLayers = [],
+}: {
+  stackLayers?: SiteConfigPayload["stackLayers"];
+}) {
+  const { locale, messages } = useLocale();
+  const baseId = useId();
+  const supports = buildSupports(stackLayers, messages);
+  const count = supports.length;
+
+  const reducedMotion = usePrefersReducedMotion();
+  const pointerFine = usePointerFine();
+  const [removedIds, setRemovedIds] = useState<string[]>([]);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [phase, setPhase] = useState<Phase>("standing");
+  const [buildPlaced, setBuildPlaced] = useState(0);
+  const [buildSkipped, setBuildSkipped] = useState(false);
+  const [announce, setAnnounce] = useState(false);
+
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const checkedScene = useRef(false);
+  const controlRefs = useRef(new Map<string, HTMLButtonElement>());
+  const hasSupports = count > 0;
+
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene || checkedScene.current) return;
+    checkedScene.current = true;
+    if (prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const rafId = window.requestAnimationFrame(() => {
+      if (scene.getBoundingClientRect().top < window.innerHeight) {
+        return;
+      }
+      setPhase("armed");
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [hasSupports]);
+
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene || phase !== "armed" || reducedMotion) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry || entry.intersectionRatio < BUILD_IN_VIEW) return;
+        observer.disconnect();
+        const nextPhase = prefersReducedMotion() ? "standing" : "building";
+        setPhase((current) => (current === "armed" ? nextPhase : current));
+      },
+      { threshold: BUILD_IN_VIEW }
+    );
+    observer.observe(scene);
+    return () => observer.disconnect();
+  }, [phase, reducedMotion]);
+
+  useEffect(() => {
+    if (reducedMotion || phase !== "building") return;
+    const delay =
+      buildPlaced === 0
+        ? BUILD_START_MS
+        : buildPlaced < count
+          ? BUILD_STEP_MS
+          : BUILD_SETTLE_MS;
+    const timer = window.setTimeout(() => {
+      if (buildPlaced < count) setBuildPlaced(buildPlaced + 1);
+      else setPhase("standing");
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [phase, buildPlaced, count, reducedMotion]);
+
+  if (!hasSupports) return null;
+
+  const validRemovedIds = removedIds.filter((id) =>
+    supports.some((s) => s.id === id)
+  );
+  const removedIndices = validRemovedIds
+    .map((id) => supports.findIndex((s) => s.id === id))
+    .filter((idx) => idx >= 0);
+
+  const lastRemovedId = validRemovedIds[validRemovedIds.length - 1] ?? null;
+  const activeOutIndex = lastRemovedId
+    ? supports.findIndex((s) => s.id === lastRemovedId)
+    : -1;
+  const activeOut = activeOutIndex >= 0 ? supports[activeOutIndex] : null;
+  const broken = removedIndices.length > 0;
+
+  const takeOver = () => {
+    setBuildSkipped(phase !== "standing");
+    setPhase("standing");
+    setAnnounce(true);
+  };
+
+  const toggle = (id: string) => {
+    takeOver();
+    setRemovedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const restoreAll = () => {
+    takeOver();
+    const restoreTarget = lastRemovedId;
+    setRemovedIds([]);
+    if (restoreTarget) {
+      controlRefs.current.get(restoreTarget)?.focus();
+    }
+  };
+
+  const placed = reducedMotion || phase === "standing" ? count : buildPlaced;
+  const building = placed < count;
+  const missingRatio = building ? (count - placed) / count : 0;
+
+  const { tilt, drop, pivot } = building
+    ? {
+        tilt: Number((missingRatio * 2.4).toFixed(2)),
+        drop: Number((missingRatio * 12).toFixed(1)),
+        pivot: "0%",
+      }
+    : plateSagMulti(removedIndices, count);
 
   return (
-    <section
-      aria-labelledby="pillars-heading"
-      className="border-t border-border-subtle py-20 lg:py-28"
+    <Section
+      aria-labelledby="approach-title"
+      spacing="compact"
+      className="text-foreground"
     >
-      <div className="rounded-sm border border-border-subtle bg-surface p-6 shadow-card sm:p-8">
-        {/* Top Bar */}
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border-subtle pb-6">
-          <div className="space-y-2">
-            <p className="font-mono text-[11px] tracking-[0.14em] text-text-muted uppercase tabular-nums">
-              {allIntact
-                ? "ALL 6 IN PLACE"
-                : `${intactCount} OF 6 IN PLACE`}
-            </p>
-            <h2
-              id="pillars-heading"
-              className="text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.08] font-bold tracking-[-0.035em] text-text-primary"
+      <SectionHeading
+        id="approach-title"
+        eyebrow={messages.resilience.eyebrow}
+        title={messages.resilience.title}
+        description={messages.resilience.description}
+      />
+
+      <div
+        data-slot="supports"
+        className="hw relative isolate min-w-0 overflow-hidden rounded-sm border border-line bg-surface-solid px-[clamp(20px,4vw,56px)] pt-[clamp(28px,4vw,52px)] pb-[clamp(20px,3vw,36px)] shadow-raised"
+        style={
+          {
+            "--n": count,
+            "--tilt": `${tilt}deg`,
+            "--drop": `${drop}px`,
+            "--pivot": pivot,
+          } as CSSProperties
+        }
+        data-broken={broken ? "" : undefined}
+        data-building={building ? "" : undefined}
+        data-intro={phase === "building" && !reducedMotion ? "" : undefined}
+        data-armed={phase === "armed" && !reducedMotion ? "" : undefined}
+        data-build-skipped={buildSkipped ? "" : undefined}
+      >
+        <div
+          aria-hidden="true"
+          className="hw-glow pointer-events-none absolute inset-x-0 -top-40 -z-10 mx-auto h-[420px] w-[min(900px,100%)] rounded-sm"
+        />
+
+        <div
+          className="hw-readouts grid min-w-0"
+          aria-live={announce ? "polite" : "off"}
+          aria-atomic="true"
+        >
+          <div className="hw-readout" data-on={!broken ? "" : undefined} inert={broken}>
+            <p
+              className={cn(
+                "mono-label m-0 flex items-center gap-2 transition-colors duration-300",
+                building ? "text-primary-text" : "text-success"
+              )}
             >
-              Your users never notice any of this.
-            </h2>
-            <p className="max-w-[58ch] text-sm text-text-secondary">
-              Pull out any engineering support below to inspect the failure mode
-              prevented underneath the surface.
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "size-1.5 rounded-full transition-colors duration-300",
+                  building ? "bg-primary" : "bg-success"
+                )}
+              />
+              <span aria-hidden="true">
+                {building
+                  ? `${placed} / ${count} ${messages.resilience.inPlaceSuffix}`
+                  : `${messages.resilience.allPrefix} ${count} ${messages.resilience.inPlaceSuffix}`}
+              </span>
+              <span className="sr-only">
+                {messages.resilience.allPrefix} {count} {messages.resilience.inPlaceSuffix}
+              </span>
+            </p>
+            <p className="hw-line m-0 mt-4">{messages.resilience.steadyStatus}</p>
+            <p className="m-0 mt-4 max-w-[58ch] text-body text-ink-soft">
+              {messages.resilience.steadySubcopy}
             </p>
           </div>
 
-          <div
-            role="status"
-            aria-live="polite"
-            className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-subtle px-3 py-1.5 font-mono text-xs text-text-primary"
-          >
-            <span
-              aria-hidden="true"
-              className={cn(
-                "size-2 rounded-full",
-                allIntact ? "bg-emerald-500" : "bg-amber-500"
-              )}
-            />
-            <span>
-              {allIntact ? "Everything works" : "Something's wrong"}
-            </span>
-          </div>
+          {supports.map((support, index) => {
+            const isSelected = index === activeOutIndex;
+            return (
+              <div
+                key={support.id}
+                className="hw-readout"
+                data-on={isSelected ? "" : undefined}
+                inert={!isSelected}
+              >
+                <p className="mono-label m-0 flex items-center gap-2 text-signal">
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 rounded-full bg-signal"
+                  />
+                  <span>
+                    {messages.resilience.withoutPrefix}{" "}
+                    {locale === "bn" ? support.label : support.label.toLowerCase()}
+                    {removedIndices.length > 1
+                      ? ` · ${removedIndices.length}/${count} ${messages.resilience.removedSuffix}`
+                      : ""}
+                  </span>
+                </p>
+                <p className="hw-line m-0 mt-4">{support.without}</p>
+                <div className="mt-5 grid min-w-0 gap-1.5 border-l-2 border-primary-line/50 pl-4">
+                  <p className="m-0 text-small text-muted-foreground">
+                    {messages.resilience.builtAgainstPrefix}{" "}
+                    <span className="font-semibold text-foreground">
+                      {support.title}
+                    </span>
+                  </p>
+                  <p className="m-0 max-w-[62ch] text-small text-ink-soft">
+                    {support.description}
+                  </p>
+                  {support.tools.length > 0 ? (
+                    <TagList items={support.tools} className="mt-1.5" />
+                  ) : null}
+                </div>
+              </div>
+            );
+          })}
         </div>
 
-        {/* Interactive Beam + 6 Vertical Support Pillars */}
-        <div className="mt-8 rounded-sm border border-border-subtle bg-subtle/60 p-4 sm:p-6">
-          {/* Horizontal "Your product" Beam */}
-          <motion.div
-            animate={{ rotate: beamTiltDeg }}
-            transition={SPRING_PHYSICS}
-            className={cn(
-              "mb-6 flex h-12 w-full items-center justify-between rounded-sm border px-4 transition-colors",
-              allIntact
-                ? "border-border-strong bg-surface shadow-xs"
-                : "border-amber-500/50 bg-surface shadow-xs"
-            )}
-          >
-            <span className="font-mono text-xs font-semibold tracking-tight text-text-primary">
-              Your product
+        {/* Overhead plate & 3D cylindrical support columns */}
+        <div
+          ref={sceneRef}
+          aria-hidden="true"
+          className="hw-scene mt-[clamp(28px,4vw,44px)]"
+        >
+          <div className="hw-plate">
+            <span className="hw-plate-name">{messages.resilience.systemBoundary}</span>
+            <span className="hw-plate-status">
+              <span className="hw-plate-dot" />
+              <span className="hw-plate-ok">{messages.resilience.plateHealthy}</span>
+              <span className="hw-plate-wait">{messages.resilience.plateWarming}</span>
+              <span className="hw-plate-bad">{messages.resilience.plateDegraded}</span>
             </span>
-            <span className="font-mono text-[11px] text-text-muted tabular-nums">
-              {allIntact ? "0.0° level" : `${beamTiltDeg.toFixed(1)}° tilt`}
-            </span>
-          </motion.div>
+            <span className="hw-sweep" />
+            {(removedIndices.length > 0 ? removedIndices : [-1]).map((idx) => (
+              <svg
+                key={idx}
+                className="hw-crack"
+                viewBox="0 0 24 40"
+                preserveAspectRatio="none"
+                style={
+                  {
+                    "--crack": `${idx < 0 ? 50 : ((idx + 0.5) / count) * 100}%`,
+                  } as CSSProperties
+                }
+              >
+                <path pathLength={1} d="M11 0 L14 12 L9 22 L13 31 L12 40" />
+              </svg>
+            ))}
+          </div>
 
-          {/* 6 Vertical Pillars */}
-          <div className="grid grid-cols-2 gap-3 pb-10 sm:grid-cols-3 lg:grid-cols-6">
-            {ARCHITECTURE_PILLARS.map((pillar) => {
-              const isPulled = pulledSet.has(pillar.id);
-
+          <div className="hw-pillars">
+            {supports.map((support, index) => {
+              const isOut = validRemovedIds.includes(support.id);
               return (
-                <div key={pillar.id} className="flex flex-col items-center">
-                  {/* Connector Stem */}
-                  <div
-                    aria-hidden="true"
-                    className={cn(
-                      "mb-2 h-4 w-px transition-opacity",
-                      isPulled
-                        ? "bg-border-subtle opacity-25"
-                        : "bg-accent opacity-80"
-                    )}
-                  />
-
-                  <motion.button
-                    type="button"
-                    aria-pressed={isPulled}
-                    onClick={() => togglePillar(pillar.id)}
-                    animate={{
-                      y: isPulled ? 42 : 0,
-                      opacity: isPulled ? 0.52 : 1,
-                    }}
-                    transition={SPRING_PHYSICS}
-                    className={cn(
-                      "flex h-28 w-full cursor-pointer flex-col justify-between rounded-sm border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                      isPulled
-                        ? "border-dashed border-amber-500/60 bg-surface/60"
-                        : "border-border-strong bg-surface hover:border-accent"
-                    )}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[10px] text-text-muted tabular-nums">
-                        {pillar.shortCode}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "size-1.5 rounded-full",
-                          isPulled ? "bg-amber-500" : "bg-emerald-500"
-                        )}
-                      />
-                    </div>
-
-                    <div>
-                      <div className="text-xs font-semibold text-text-primary">
-                        {pillar.label}
-                      </div>
-                      <div className="mt-1 font-mono text-[10px] text-text-muted">
-                        {isPulled ? "Pulled out" : "Pull out"}
-                      </div>
-                    </div>
-                  </motion.button>
-                </div>
+                <span
+                  key={support.id}
+                  className="hw-pillar"
+                  data-out={isOut ? "" : undefined}
+                  data-pending={index >= placed ? "" : undefined}
+                  data-hover={
+                    pointerFine && support.id === hovered && !isOut
+                      ? ""
+                      : undefined
+                  }
+                >
+                  <span className="hw-ghost" />
+                  <span className="hw-pillar-body">
+                    <span className="hw-pillar-index">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </span>
+                  <span className="hw-impact" />
+                </span>
               );
             })}
           </div>
+          <span className="hw-floor" />
         </div>
 
-        {/* Failure Explanation + Put Back Controls */}
-        {activeFailurePillar && (
-          <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={SPRING_PHYSICS}
-            className="mt-5 flex flex-col gap-4 rounded-sm border border-amber-500/40 bg-subtle p-4 sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div className="space-y-1">
-              <p className="font-mono text-[11px] font-medium text-amber-500 uppercase">
-                Missing Layer · {activeFailurePillar.label}
-              </p>
-              <p className="max-w-[68ch] text-sm leading-relaxed text-text-secondary">
-                {activeFailurePillar.failureMode}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <Button
+        {/* Controls aligned beneath their respective columns */}
+        <div
+          role="group"
+          aria-labelledby={`${baseId}-controls`}
+          className="hw-controls mt-4 grid min-w-0 gap-2"
+        >
+          <p id={`${baseId}-controls`} className="sr-only">
+            Pull or restore a stack support layer
+          </p>
+          {supports.map((support, index) => {
+            const isOut = validRemovedIds.includes(support.id);
+            return (
+              <button
+                key={support.id}
+                ref={(node) => {
+                  if (node) controlRefs.current.set(support.id, node);
+                  else controlRefs.current.delete(support.id);
+                }}
                 type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => togglePillar(activeFailurePillar.id)}
+                aria-pressed={isOut}
+                data-pending={index >= placed ? "" : undefined}
+                onClick={() => toggle(support.id)}
+                onPointerEnter={(event) => {
+                  if (pointerFine && event.pointerType === "mouse") {
+                    setHovered(support.id);
+                  }
+                }}
+                onPointerLeave={() => setHovered(null)}
+                className="hw-control group/control"
               >
-                <span>Put {activeFailurePillar.label} back</span>
-              </Button>
+                <span className="flex min-w-0 items-center justify-between gap-2">
+                  <span className="truncate text-[14.5px] font-semibold tracking-tight">
+                    {support.label}
+                  </span>
+                  <span aria-hidden="true" className="hw-control-icon">
+                    <svg viewBox="0 0 16 16" fill="none">
+                      <path
+                        d="M8 3v10M4 9l4 4 4-4"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </span>
+                <span className="mt-0.5 block truncate text-[12px] leading-snug text-muted-foreground">
+                  {isOut
+                    ? `${messages.resilience.restoreOnePrefix} ${support.label}`
+                    : `${messages.hero.interactiveLayersSuffix.includes("লেয়ার") ? "লেয়ার" : "Layer"} 0${index + 1}`}
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-              {pulledIds.length > 1 && (
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => {
-                    setPulledIds([]);
-                    setLastPulledId(null);
-                  }}
-                >
-                  <RotateCcw className="size-3.5" />
-                  <span>Restore all</span>
-                </Button>
-              )}
-            </div>
-          </motion.div>
-        )}
+        <div className="mt-5 flex min-h-9 items-center justify-center">
+          <button
+            type="button"
+            onClick={restoreAll}
+            tabIndex={broken ? 0 : -1}
+            aria-hidden={!broken || undefined}
+            className={cn(
+              "hw-restore inline-flex h-9 items-center gap-2 rounded-sm border border-line-strong px-3.5 text-[12.5px] font-medium text-ink-soft pointer-fine:hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              !broken && "pointer-events-none"
+            )}
+            data-on={broken ? "" : undefined}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              fill="none"
+              className="size-3.5"
+            >
+              <path
+                d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.6h2.6"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {removedIndices.length > 1
+              ? `${messages.resilience.restoreAll} (${removedIndices.length})`
+              : activeOut
+                ? `${messages.resilience.restoreOnePrefix} ${locale === "bn" ? activeOut.label : activeOut.label.toLowerCase()}`
+                : messages.resilience.restoreAll}
+          </button>
+        </div>
       </div>
-    </section>
+    </Section>
   );
 }

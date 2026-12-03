@@ -265,6 +265,8 @@ export type MediaAssetWhereInput = {
   altText?: Prisma.StringNullableFilter<"MediaAsset"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MediaAsset"> | Date | string
   projects?: Prisma.ProjectListRelationFilter
+  certificates?: Prisma.CertificateListRelationFilter
+  videos?: Prisma.VideoShowcaseListRelationFilter
 }
 
 export type MediaAssetOrderByWithRelationInput = {
@@ -279,6 +281,8 @@ export type MediaAssetOrderByWithRelationInput = {
   altText?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   projects?: Prisma.ProjectOrderByRelationAggregateInput
+  certificates?: Prisma.CertificateOrderByRelationAggregateInput
+  videos?: Prisma.VideoShowcaseOrderByRelationAggregateInput
 }
 
 export type MediaAssetWhereUniqueInput = Prisma.AtLeast<{
@@ -296,6 +300,8 @@ export type MediaAssetWhereUniqueInput = Prisma.AtLeast<{
   altText?: Prisma.StringNullableFilter<"MediaAsset"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MediaAsset"> | Date | string
   projects?: Prisma.ProjectListRelationFilter
+  certificates?: Prisma.CertificateListRelationFilter
+  videos?: Prisma.VideoShowcaseListRelationFilter
 }, "id" | "key">
 
 export type MediaAssetOrderByWithAggregationInput = {
@@ -344,6 +350,8 @@ export type MediaAssetCreateInput = {
   altText?: string | null
   createdAt?: Date | string
   projects?: Prisma.ProjectCreateNestedManyWithoutCoverMediaInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutPreviewMediaInput
+  videos?: Prisma.VideoShowcaseCreateNestedManyWithoutPosterMediaInput
 }
 
 export type MediaAssetUncheckedCreateInput = {
@@ -358,6 +366,8 @@ export type MediaAssetUncheckedCreateInput = {
   altText?: string | null
   createdAt?: Date | string
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCoverMediaInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutPreviewMediaInput
+  videos?: Prisma.VideoShowcaseUncheckedCreateNestedManyWithoutPosterMediaInput
 }
 
 export type MediaAssetUpdateInput = {
@@ -372,6 +382,8 @@ export type MediaAssetUpdateInput = {
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   projects?: Prisma.ProjectUpdateManyWithoutCoverMediaNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutPreviewMediaNestedInput
+  videos?: Prisma.VideoShowcaseUpdateManyWithoutPosterMediaNestedInput
 }
 
 export type MediaAssetUncheckedUpdateInput = {
@@ -386,6 +398,8 @@ export type MediaAssetUncheckedUpdateInput = {
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutCoverMediaNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutPreviewMediaNestedInput
+  videos?: Prisma.VideoShowcaseUncheckedUpdateManyWithoutPosterMediaNestedInput
 }
 
 export type MediaAssetCreateManyInput = {
@@ -499,12 +513,44 @@ export type MediaAssetUpdateOneWithoutProjectsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MediaAssetUpdateToOneWithWhereWithoutProjectsInput, Prisma.MediaAssetUpdateWithoutProjectsInput>, Prisma.MediaAssetUncheckedUpdateWithoutProjectsInput>
 }
 
+export type MediaAssetCreateNestedOneWithoutCertificatesInput = {
+  create?: Prisma.XOR<Prisma.MediaAssetCreateWithoutCertificatesInput, Prisma.MediaAssetUncheckedCreateWithoutCertificatesInput>
+  connectOrCreate?: Prisma.MediaAssetCreateOrConnectWithoutCertificatesInput
+  connect?: Prisma.MediaAssetWhereUniqueInput
+}
+
+export type MediaAssetUpdateOneWithoutCertificatesNestedInput = {
+  create?: Prisma.XOR<Prisma.MediaAssetCreateWithoutCertificatesInput, Prisma.MediaAssetUncheckedCreateWithoutCertificatesInput>
+  connectOrCreate?: Prisma.MediaAssetCreateOrConnectWithoutCertificatesInput
+  upsert?: Prisma.MediaAssetUpsertWithoutCertificatesInput
+  disconnect?: Prisma.MediaAssetWhereInput | boolean
+  delete?: Prisma.MediaAssetWhereInput | boolean
+  connect?: Prisma.MediaAssetWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MediaAssetUpdateToOneWithWhereWithoutCertificatesInput, Prisma.MediaAssetUpdateWithoutCertificatesInput>, Prisma.MediaAssetUncheckedUpdateWithoutCertificatesInput>
+}
+
 export type NullableIntFieldUpdateOperationsInput = {
   set?: number | null
   increment?: number
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type MediaAssetCreateNestedOneWithoutVideosInput = {
+  create?: Prisma.XOR<Prisma.MediaAssetCreateWithoutVideosInput, Prisma.MediaAssetUncheckedCreateWithoutVideosInput>
+  connectOrCreate?: Prisma.MediaAssetCreateOrConnectWithoutVideosInput
+  connect?: Prisma.MediaAssetWhereUniqueInput
+}
+
+export type MediaAssetUpdateOneWithoutVideosNestedInput = {
+  create?: Prisma.XOR<Prisma.MediaAssetCreateWithoutVideosInput, Prisma.MediaAssetUncheckedCreateWithoutVideosInput>
+  connectOrCreate?: Prisma.MediaAssetCreateOrConnectWithoutVideosInput
+  upsert?: Prisma.MediaAssetUpsertWithoutVideosInput
+  disconnect?: Prisma.MediaAssetWhereInput | boolean
+  delete?: Prisma.MediaAssetWhereInput | boolean
+  connect?: Prisma.MediaAssetWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MediaAssetUpdateToOneWithWhereWithoutVideosInput, Prisma.MediaAssetUpdateWithoutVideosInput>, Prisma.MediaAssetUncheckedUpdateWithoutVideosInput>
 }
 
 export type MediaAssetCreateWithoutProjectsInput = {
@@ -518,6 +564,8 @@ export type MediaAssetCreateWithoutProjectsInput = {
   height?: number | null
   altText?: string | null
   createdAt?: Date | string
+  certificates?: Prisma.CertificateCreateNestedManyWithoutPreviewMediaInput
+  videos?: Prisma.VideoShowcaseCreateNestedManyWithoutPosterMediaInput
 }
 
 export type MediaAssetUncheckedCreateWithoutProjectsInput = {
@@ -531,6 +579,8 @@ export type MediaAssetUncheckedCreateWithoutProjectsInput = {
   height?: number | null
   altText?: string | null
   createdAt?: Date | string
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutPreviewMediaInput
+  videos?: Prisma.VideoShowcaseUncheckedCreateNestedManyWithoutPosterMediaInput
 }
 
 export type MediaAssetCreateOrConnectWithoutProjectsInput = {
@@ -560,6 +610,8 @@ export type MediaAssetUpdateWithoutProjectsInput = {
   height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  certificates?: Prisma.CertificateUpdateManyWithoutPreviewMediaNestedInput
+  videos?: Prisma.VideoShowcaseUpdateManyWithoutPosterMediaNestedInput
 }
 
 export type MediaAssetUncheckedUpdateWithoutProjectsInput = {
@@ -573,6 +625,160 @@ export type MediaAssetUncheckedUpdateWithoutProjectsInput = {
   height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutPreviewMediaNestedInput
+  videos?: Prisma.VideoShowcaseUncheckedUpdateManyWithoutPosterMediaNestedInput
+}
+
+export type MediaAssetCreateWithoutCertificatesInput = {
+  id?: string
+  key: string
+  url: string
+  filename: string
+  mimeType: string
+  sizeBytes: number
+  width?: number | null
+  height?: number | null
+  altText?: string | null
+  createdAt?: Date | string
+  projects?: Prisma.ProjectCreateNestedManyWithoutCoverMediaInput
+  videos?: Prisma.VideoShowcaseCreateNestedManyWithoutPosterMediaInput
+}
+
+export type MediaAssetUncheckedCreateWithoutCertificatesInput = {
+  id?: string
+  key: string
+  url: string
+  filename: string
+  mimeType: string
+  sizeBytes: number
+  width?: number | null
+  height?: number | null
+  altText?: string | null
+  createdAt?: Date | string
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCoverMediaInput
+  videos?: Prisma.VideoShowcaseUncheckedCreateNestedManyWithoutPosterMediaInput
+}
+
+export type MediaAssetCreateOrConnectWithoutCertificatesInput = {
+  where: Prisma.MediaAssetWhereUniqueInput
+  create: Prisma.XOR<Prisma.MediaAssetCreateWithoutCertificatesInput, Prisma.MediaAssetUncheckedCreateWithoutCertificatesInput>
+}
+
+export type MediaAssetUpsertWithoutCertificatesInput = {
+  update: Prisma.XOR<Prisma.MediaAssetUpdateWithoutCertificatesInput, Prisma.MediaAssetUncheckedUpdateWithoutCertificatesInput>
+  create: Prisma.XOR<Prisma.MediaAssetCreateWithoutCertificatesInput, Prisma.MediaAssetUncheckedCreateWithoutCertificatesInput>
+  where?: Prisma.MediaAssetWhereInput
+}
+
+export type MediaAssetUpdateToOneWithWhereWithoutCertificatesInput = {
+  where?: Prisma.MediaAssetWhereInput
+  data: Prisma.XOR<Prisma.MediaAssetUpdateWithoutCertificatesInput, Prisma.MediaAssetUncheckedUpdateWithoutCertificatesInput>
+}
+
+export type MediaAssetUpdateWithoutCertificatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  filename?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projects?: Prisma.ProjectUpdateManyWithoutCoverMediaNestedInput
+  videos?: Prisma.VideoShowcaseUpdateManyWithoutPosterMediaNestedInput
+}
+
+export type MediaAssetUncheckedUpdateWithoutCertificatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  filename?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutCoverMediaNestedInput
+  videos?: Prisma.VideoShowcaseUncheckedUpdateManyWithoutPosterMediaNestedInput
+}
+
+export type MediaAssetCreateWithoutVideosInput = {
+  id?: string
+  key: string
+  url: string
+  filename: string
+  mimeType: string
+  sizeBytes: number
+  width?: number | null
+  height?: number | null
+  altText?: string | null
+  createdAt?: Date | string
+  projects?: Prisma.ProjectCreateNestedManyWithoutCoverMediaInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutPreviewMediaInput
+}
+
+export type MediaAssetUncheckedCreateWithoutVideosInput = {
+  id?: string
+  key: string
+  url: string
+  filename: string
+  mimeType: string
+  sizeBytes: number
+  width?: number | null
+  height?: number | null
+  altText?: string | null
+  createdAt?: Date | string
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCoverMediaInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutPreviewMediaInput
+}
+
+export type MediaAssetCreateOrConnectWithoutVideosInput = {
+  where: Prisma.MediaAssetWhereUniqueInput
+  create: Prisma.XOR<Prisma.MediaAssetCreateWithoutVideosInput, Prisma.MediaAssetUncheckedCreateWithoutVideosInput>
+}
+
+export type MediaAssetUpsertWithoutVideosInput = {
+  update: Prisma.XOR<Prisma.MediaAssetUpdateWithoutVideosInput, Prisma.MediaAssetUncheckedUpdateWithoutVideosInput>
+  create: Prisma.XOR<Prisma.MediaAssetCreateWithoutVideosInput, Prisma.MediaAssetUncheckedCreateWithoutVideosInput>
+  where?: Prisma.MediaAssetWhereInput
+}
+
+export type MediaAssetUpdateToOneWithWhereWithoutVideosInput = {
+  where?: Prisma.MediaAssetWhereInput
+  data: Prisma.XOR<Prisma.MediaAssetUpdateWithoutVideosInput, Prisma.MediaAssetUncheckedUpdateWithoutVideosInput>
+}
+
+export type MediaAssetUpdateWithoutVideosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  filename?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projects?: Prisma.ProjectUpdateManyWithoutCoverMediaNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutPreviewMediaNestedInput
+}
+
+export type MediaAssetUncheckedUpdateWithoutVideosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  filename?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutCoverMediaNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutPreviewMediaNestedInput
 }
 
 
@@ -582,10 +788,14 @@ export type MediaAssetUncheckedUpdateWithoutProjectsInput = {
 
 export type MediaAssetCountOutputType = {
   projects: number
+  certificates: number
+  videos: number
 }
 
 export type MediaAssetCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   projects?: boolean | MediaAssetCountOutputTypeCountProjectsArgs
+  certificates?: boolean | MediaAssetCountOutputTypeCountCertificatesArgs
+  videos?: boolean | MediaAssetCountOutputTypeCountVideosArgs
 }
 
 /**
@@ -605,6 +815,20 @@ export type MediaAssetCountOutputTypeCountProjectsArgs<ExtArgs extends runtime.T
   where?: Prisma.ProjectWhereInput
 }
 
+/**
+ * MediaAssetCountOutputType without action
+ */
+export type MediaAssetCountOutputTypeCountCertificatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CertificateWhereInput
+}
+
+/**
+ * MediaAssetCountOutputType without action
+ */
+export type MediaAssetCountOutputTypeCountVideosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.VideoShowcaseWhereInput
+}
+
 
 export type MediaAssetSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -618,6 +842,8 @@ export type MediaAssetSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   altText?: boolean
   createdAt?: boolean
   projects?: boolean | Prisma.MediaAsset$projectsArgs<ExtArgs>
+  certificates?: boolean | Prisma.MediaAsset$certificatesArgs<ExtArgs>
+  videos?: boolean | Prisma.MediaAsset$videosArgs<ExtArgs>
   _count?: boolean | Prisma.MediaAssetCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["mediaAsset"]>
 
@@ -663,6 +889,8 @@ export type MediaAssetSelectScalar = {
 export type MediaAssetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "key" | "url" | "filename" | "mimeType" | "sizeBytes" | "width" | "height" | "altText" | "createdAt", ExtArgs["result"]["mediaAsset"]>
 export type MediaAssetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   projects?: boolean | Prisma.MediaAsset$projectsArgs<ExtArgs>
+  certificates?: boolean | Prisma.MediaAsset$certificatesArgs<ExtArgs>
+  videos?: boolean | Prisma.MediaAsset$videosArgs<ExtArgs>
   _count?: boolean | Prisma.MediaAssetCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MediaAssetIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -672,6 +900,8 @@ export type $MediaAssetPayload<ExtArgs extends runtime.Types.Extensions.Internal
   name: "MediaAsset"
   objects: {
     projects: Prisma.$ProjectPayload<ExtArgs>[]
+    certificates: Prisma.$CertificatePayload<ExtArgs>[]
+    videos: Prisma.$VideoShowcasePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1079,6 +1309,8 @@ readonly fields: MediaAssetFieldRefs;
 export interface Prisma__MediaAssetClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   projects<T extends Prisma.MediaAsset$projectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MediaAsset$projectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  certificates<T extends Prisma.MediaAsset$certificatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MediaAsset$certificatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  videos<T extends Prisma.MediaAsset$videosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MediaAsset$videosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VideoShowcasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1532,6 +1764,54 @@ export type MediaAsset$projectsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.ProjectScalarFieldEnum | Prisma.ProjectScalarFieldEnum[]
+}
+
+/**
+ * MediaAsset.certificates
+ */
+export type MediaAsset$certificatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Certificate
+   */
+  select?: Prisma.CertificateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Certificate
+   */
+  omit?: Prisma.CertificateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificateInclude<ExtArgs> | null
+  where?: Prisma.CertificateWhereInput
+  orderBy?: Prisma.CertificateOrderByWithRelationInput | Prisma.CertificateOrderByWithRelationInput[]
+  cursor?: Prisma.CertificateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CertificateScalarFieldEnum | Prisma.CertificateScalarFieldEnum[]
+}
+
+/**
+ * MediaAsset.videos
+ */
+export type MediaAsset$videosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the VideoShowcase
+   */
+  select?: Prisma.VideoShowcaseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the VideoShowcase
+   */
+  omit?: Prisma.VideoShowcaseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.VideoShowcaseInclude<ExtArgs> | null
+  where?: Prisma.VideoShowcaseWhereInput
+  orderBy?: Prisma.VideoShowcaseOrderByWithRelationInput | Prisma.VideoShowcaseOrderByWithRelationInput[]
+  cursor?: Prisma.VideoShowcaseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.VideoShowcaseScalarFieldEnum | Prisma.VideoShowcaseScalarFieldEnum[]
 }
 
 /**

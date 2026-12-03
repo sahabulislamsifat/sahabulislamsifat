@@ -6,6 +6,7 @@ import {
 } from "@/lib/admin-mutations";
 import { requireOwnerSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { normalizeOptionalBn } from "@/lib/i18n/localize";
 import { capabilitySchema } from "@/lib/validations";
 
 export async function GET() {
@@ -34,9 +35,16 @@ export async function POST(request: NextRequest) {
       const capability = await tx.capability.create({
         data: {
           name: input.name,
+          nameBn: normalizeOptionalBn(input.nameBn),
           tier: input.tier,
           category: input.category,
+          categoryBn: normalizeOptionalBn(input.categoryBn),
+          summary: normalizeOptionalBn(input.summary),
+          summaryBn: normalizeOptionalBn(input.summaryBn),
+          deliverables: input.deliverables ?? [],
+          deliverablesBn: input.deliverablesBn ?? [],
           sortOrder: input.sortOrder,
+          trackId: input.trackId ?? null,
         },
       });
 

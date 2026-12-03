@@ -2,242 +2,398 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
+import {
+  RollingNumber,
+  SpotlightCard,
+  usePrefersReducedMotion,
+} from "@/components/motion/home-motion";
+import { useLocale } from "@/components/providers/locale-provider";
+import { useStickyStackDeck } from "@/components/home/use-sticky-stack";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  MonoLabel,
+  StatusBadge,
+  TagList,
+} from "@/components/ui/portfolio-primitives";
 import {
   ProjectActionRow,
   ProjectVisualFrame,
 } from "@/components/work/project-media-and-links";
-import { Badge } from "@/components/ui/badge";
+import type { GitHubRepoStats } from "@/lib/github";
+import { pickLocalizedText } from "@/lib/i18n/localize";
 import {
   ARCHITECTURE_LAYERS,
-  PROJECT_CATEGORY_LABEL,
+  getProjectStatusLabel,
   type ProjectCategory,
 } from "@/lib/project-meta";
 import type { PublicProject } from "@/lib/public-pages-data";
 import { cn } from "@/lib/utils";
 
-type CategoryFilter = "ALL" | ProjectCategory;
+type CategoryFilter = "ALL" | "FLAGSHIP" | ProjectCategory | "ARCHIVE";
 
-interface WorkIndexClientProps {
-  projects: PublicProject[];
+const CATEGORY_VALUES: ReadonlyArray<CategoryFilter> = [
+  "ALL",
+  "FLAGSHIP",
+  "FULL_STACK",
+  "INTERACTIVE_3D",
+  "AGENCY",
+  "ARCHIVE",
+];
+
+const LAYER_LABELS_BN: Record<(typeof ARCHITECTURE_LAYERS)[number], string> = {
+  Interface: "ইন্টারফেস",
+  "Motion & 3D": "মোশন ও 3D",
+  API: "এপিআই",
+  Access: "অ্যাক্সেস",
+  Data: "ডেটা",
+  Release: "রিলিজ",
+};
+
+function getLayerDisplayLabel(layer: string, isBn: boolean): string {
+  if (!isBn) return layer;
+  return (
+    LAYER_LABELS_BN[layer as (typeof ARCHITECTURE_LAYERS)[number]] ?? layer
+  );
 }
 
-export function WorkIndexClient({ projects }: WorkIndexClientProps) {
+export function WorkIndexClient({
+  projects,
+  repoStatsBySlug = {},
+}: {
+  projects: PublicProject[];
+  repoStatsBySlug?: Record<string, GitHubRepoStats>;
+}) {
+  const { locale, messages } = useLocale();
+  const stackRef = useStickyStackDeck<HTMLDivElement>(12);
+  const reduceMotion = usePrefersReducedMotion();
+  const isBn = locale === "bn";
   const [selectedCategory, setSelectedCategory] =
     React.useState<CategoryFilter>("ALL");
   const [selectedLayer, setSelectedLayer] = React.useState<string | null>(null);
-
-  const categoryTabs: Array<{
-    value: CategoryFilter;
-    label: string;
-    count: number;
-  }> = [
-    { value: "ALL", label: "All work", count: projects.length },
-    ...(Object.keys(PROJECT_CATEGORY_LABEL) as ProjectCategory[])
-      .map((cat) => ({
-        value: cat,
-        label: PROJECT_CATEGORY_LABEL[cat],
-        count: projects.filter((p) => p.category === cat).length,
-      }))
-      .filter((tab) => tab.count > 0),
-  ];
-
-  const activeLayers = ARCHITECTURE_LAYERS.filter((layer) =>
-    projects.some((project) =>
-      project.layersTouched.some(
-        (touched) => touched.toLowerCase() === layer.toLowerCase()
-      )
-    )
+  const [selectedProductType, setSelectedProductType] = React.useState<string | null>(
+    null
   );
+
+  const productTypes = React.useMemo(() => {
+    const map = new Map<string, string | null>();
+    for (const p of projects) {
+      const en = p.productType?.trim();
+      if (en && !map.has(en)) {
+        map.set(en, p.productTypeBn ?? null);
+      }
+    }
+    return Array.from(map.entries()).map(([en, bn]) => ({ en, bn }));
+  }, [projects]);
+
+  const categoryLabel = (value: CategoryFilter): string => {
+    switch (value) {
+      case "ALL":
+        return messages.workPage.filterAll;
+      case "FLAGSHIP":
+        return messages.workPage.filterFlagship;
+      case "FULL_STACK":
+        return messages.workPage.filterFullStack;
+      case "INTERACTIVE_3D":
+        return messages.workPage.filter3d;
+      case "AGENCY":
+        return messages.workPage.filterAgency;
+      case "ARCHIVE":
+        return messages.workPage.filterArchive;
+    }
+  };
 
   const filteredProjects = React.useMemo(() => {
     return projects.filter((project) => {
       const matchesCategory =
-        selectedCategory === "ALL" || project.category === selectedCategory;
+        selectedCategory === "ALL"
+          ? true
+          : selectedCategory === "FLAGSHIP"
+            ? project.featured
+            : selectedCategory === "ARCHIVE"
+              ? !project.featured
+              : project.category === selectedCategory;
       const matchesLayer =
         selectedLayer === null ||
         project.layersTouched.some(
-          (touched) => touched.toLowerCase() === selectedLayer.toLowerCase()
+          (layer) => layer.toLowerCase() === selectedLayer.toLowerCase()
         );
-      return matchesCategory && matchesLayer;
+      const matchesProductType =
+        selectedProductType === null ||
+        project.productType.toLowerCase() === selectedProductType.toLowerCase();
+      return matchesCategory && matchesLayer && matchesProductType;
     });
-  }, [projects, selectedCategory, selectedLayer]);
+  }, [projects, selectedCategory, selectedLayer, selectedProductType]);
 
   return (
     <div className="space-y-8">
-      {/* Filter Controls Bar */}
-      <div className="space-y-4 rounded-sm border border-border-subtle bg-surface p-4 shadow-card sm:p-5">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          {/* Active Category Filter Tabs */}
+      {/* Frosted Segmented Controls & Layer Strip */}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div
-            role="group"
-            aria-label="Filter projects by category"
-            className="flex flex-wrap items-center gap-1.5"
+            role="tablist"
+            aria-label={
+              isBn
+                ? "ক্যাটাগরি অনুযায়ী প্রজেক্ট ফিল্টার"
+                : "Filter projects by category"
+            }
+            className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-sm border border-line bg-surface-translucent p-1 shadow-raised backdrop-blur-xl"
           >
-            {categoryTabs.map((tab) => {
-              const isActive = selectedCategory === tab.value;
+            {CATEGORY_VALUES.map((value) => {
+              const active = selectedCategory === value;
               return (
                 <button
-                  key={tab.value}
+                  key={value}
                   type="button"
-                  onClick={() => setSelectedCategory(tab.value)}
-                  aria-pressed={isActive}
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedCategory(value)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                    isActive
-                      ? "border-accent bg-accent-soft text-text-primary"
-                      : "border-border-subtle bg-subtle text-text-secondary hover:border-border-strong hover:text-text-primary"
+                    "relative inline-flex h-8 cursor-pointer items-center rounded-xs px-3 font-mono text-[10.5px] uppercase tracking-[0.1em] transition-colors",
+                    active
+                      ? "text-background"
+                      : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  <span>{tab.label}</span>
-                  <span className="font-mono text-[10px] text-text-muted tabular-nums">
-                    {tab.count}
-                  </span>
+                  {active ? (
+                    <motion.span
+                      layoutId="work-category-pill"
+                      aria-hidden="true"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 rounded-xs bg-foreground shadow-sm"
+                    />
+                  ) : null}
+                  <span className="relative z-10">{categoryLabel(value)}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="font-mono text-[11px] text-text-muted tabular-nums">
-            Showing {filteredProjects.length} of {projects.length} builds
+          <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+            <RollingNumber value={filteredProjects.length} pad={2} />
+            <span>
+              / {String(projects.length).padStart(2, "0")}{" "}
+              {filteredProjects.length === 1
+                ? messages.workPage.buildsSingular
+                : messages.workPage.buildsPlural}
+            </span>
           </div>
         </div>
 
-        {/* Architectural Layer Filter Chips */}
-        <div className="flex flex-wrap items-center gap-1.5 border-t border-border-subtle pt-3.5">
-          <span className="mr-1 font-mono text-[10px] tracking-[0.12em] text-text-muted uppercase">
-            Layer:
-          </span>
-          <button
-            type="button"
-            onClick={() => setSelectedLayer(null)}
-            aria-pressed={selectedLayer === null}
-            className={cn(
-              "rounded-sm border px-2.5 py-1 font-mono text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-              selectedLayer === null
-                ? "border-border-strong bg-surface-hover text-text-primary"
-                : "border-border-subtle bg-subtle text-text-muted hover:text-text-primary"
-            )}
-          >
-            All layers
-          </button>
+        {/* Architecture Layer & Product Type Chips */}
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <MonoLabel tone="muted" className="mr-1">
+              {messages.workPage.layerLabel}
+            </MonoLabel>
+            {ARCHITECTURE_LAYERS.map((layer) => {
+              const active = selectedLayer === layer;
+              return (
+                <button
+                  key={layer}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() =>
+                    setSelectedLayer((current) =>
+                      current === layer ? null : layer
+                    )
+                  }
+                  className={cn(
+                    "inline-flex h-7 cursor-pointer items-center rounded-xs border px-2.5 font-mono text-[10.5px] transition-colors duration-150",
+                    active
+                      ? "border-primary-text/45 bg-accent-soft text-primary-text"
+                      : "border-line bg-surface-raised text-ink-soft hover:border-line-strong hover:text-foreground"
+                  )}
+                >
+                  {getLayerDisplayLabel(layer, isBn)}
+                </button>
+              );
+            })}
 
-          {activeLayers.map((layer) => {
-            const isActive = selectedLayer === layer;
-            return (
+            {selectedLayer || selectedCategory !== "ALL" || selectedProductType ? (
               <button
-                key={layer}
                 type="button"
-                onClick={() => setSelectedLayer(isActive ? null : layer)}
-                aria-pressed={isActive}
-                className={cn(
-                  "rounded-sm border px-2.5 py-1 font-mono text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                  isActive
-                    ? "border-accent bg-accent-soft text-text-primary"
-                    : "border-border-subtle bg-subtle text-text-secondary hover:border-border-strong hover:text-text-primary"
-                )}
+                onClick={() => {
+                  setSelectedCategory("ALL");
+                  setSelectedLayer(null);
+                  setSelectedProductType(null);
+                }}
+                className="ml-1 inline-flex h-7 cursor-pointer items-center font-mono text-[11px] text-primary-text underline underline-offset-4 hover:text-foreground"
               >
-                {layer}
+                {messages.workPage.clearFilters}
               </button>
-            );
-          })}
+            ) : null}
+          </div>
+
+          {productTypes.length > 1 ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <MonoLabel tone="muted" className="mr-1">
+                {messages.workPage.productLabel}
+              </MonoLabel>
+              {productTypes.map(({ en, bn }) => {
+                const active = selectedProductType === en;
+                return (
+                  <button
+                    key={en}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() =>
+                      setSelectedProductType((current) =>
+                        current === en ? null : en
+                      )
+                    }
+                    className={cn(
+                      "inline-flex h-7 cursor-pointer items-center rounded-xs border px-2 font-mono text-[10px] transition-colors duration-150",
+                      active
+                        ? "border-primary-text/45 bg-accent-soft text-primary-text"
+                        : "border-line bg-surface-raised/70 text-muted-foreground hover:border-line-strong hover:text-foreground"
+                    )}
+                  >
+                    {pickLocalizedText(locale, en, bn)}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
       </div>
 
-      {/* Filtered Project Showcase List */}
+      {/* Filtered Project Showcase */}
       {filteredProjects.length === 0 ? (
-        <div className="rounded-sm border border-border-subtle bg-surface p-8 text-center shadow-card">
-          <p className="text-sm text-text-secondary">
-            No shipped projects match both filters together.
+        <SpotlightCard className="p-10 text-center">
+          <p className="text-[15px] text-ink-soft">
+            {isBn
+              ? "নির্বাচিত ফিল্টারগুলোতে কোনো প্রজেক্ট পাওয়া যায়নি।"
+              : "No shipped projects match both filters together."}
           </p>
           <button
             type="button"
             onClick={() => {
               setSelectedCategory("ALL");
               setSelectedLayer(null);
+              setSelectedProductType(null);
             }}
-            className="mt-4 inline-flex items-center rounded-sm border border-border-strong bg-subtle px-3 py-1.5 font-mono text-xs text-text-primary transition-colors hover:border-accent hover:bg-surface-hover"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "mt-5"
+            )}
           >
-            Reset filters
+            {messages.workPage.clearFilters}
           </button>
-        </div>
+        </SpotlightCard>
       ) : (
-        <div className="space-y-4">
-          {filteredProjects.map((project, index) => (
-            <article
-              key={project.slug}
-              className="grid grid-cols-1 gap-6 rounded-sm border border-border-subtle bg-surface p-5 shadow-card transition-colors hover:border-border-strong sm:p-6 lg:grid-cols-12 lg:items-center"
-            >
-              <div className="lg:col-span-5">
-                <Link
-                  href={`/work/${project.slug}`}
-                  aria-label={`Open ${project.title} case study`}
-                  className="block rounded-sm transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        <div ref={stackRef} className="relative isolate space-y-6" data-reveal-stagger="">
+          {filteredProjects.map((project, index) => {
+            const title = pickLocalizedText(locale, project.title, project.titleBn);
+            const role = pickLocalizedText(locale, project.role, project.roleBn);
+            const overview = pickLocalizedText(
+              locale,
+              project.overview,
+              project.overviewBn
+            );
+            const productType = pickLocalizedText(
+              locale,
+              project.productType,
+              project.productTypeBn
+            );
+            const statusLabel = getProjectStatusLabel(
+              Boolean(project.liveUrl),
+              locale === "bn"
+            );
+            const repoStats = project.repoUrl
+              ? repoStatsBySlug[project.slug]
+              : undefined;
+
+            return (
+              <motion.div
+                key={project.slug}
+                layout
+                transition={{ layout: reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 360, damping: 32 } }}
+              >
+                <SpotlightCard
+                  as="article"
+                  data-sticky-stack-card=""
+                  data-revealed="true"
+                  delegatedSpotlight
+                  className="group relative grid grid-cols-1 gap-6 rounded-sm border border-line bg-surface-solid p-5 shadow-raised transition-[box-shadow,border-color] duration-300 hover:border-primary/45 sm:p-7 lg:grid-cols-12 lg:items-center lg:gap-8"
                 >
-                  <ProjectVisualFrame project={project} priority={index === 0} />
-                </Link>
-              </div>
-
-              <div className="flex flex-col justify-between lg:col-span-7">
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] tracking-[0.12em] text-text-muted uppercase tabular-nums">
-                      0{index + 1} · {PROJECT_CATEGORY_LABEL[project.category]}
-                    </span>
-                    <Badge variant="outline" className="font-mono text-[10px]">
-                      {project.statusLabel}
-                    </Badge>
-                  </div>
-
-                  <h2 className="mt-3 text-2xl font-semibold tracking-tight text-text-primary">
-                    <Link
-                      href={`/work/${project.slug}`}
-                      className="transition-colors hover:text-accent"
-                    >
-                      {project.title}
-                    </Link>
-                  </h2>
-
-                  <p className="mt-1 font-mono text-xs text-text-muted">
-                    {project.role}
-                  </p>
-
-                  <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-text-secondary">
-                    {project.overview}
-                  </p>
-
-                  {/* Layers Touched */}
-                  <div className="mt-4 flex flex-wrap items-center gap-1.5">
-                    <span className="mr-1 font-mono text-[10px] text-text-muted uppercase">
-                      Layers:
-                    </span>
-                    {project.layersTouched.map((layer) => (
-                      <span
-                        key={layer}
-                        className="rounded-sm border border-accent/35 bg-accent-soft px-2 py-0.5 font-mono text-[10px] text-accent"
-                      >
-                        {layer}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* Stack Tags */}
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {project.techStack.map((tech) => (
-                      <Badge
-                        key={tech}
-                        variant="secondary"
-                        className="rounded-sm font-mono text-[10px]"
-                      >
-                        {tech}
-                      </Badge>
-                    ))}
-                  </div>
+                <div className="lg:col-span-5">
+                  <ProjectVisualFrame project={project} priority={index < 2} />
                 </div>
 
-                <ProjectActionRow project={project} />
-              </div>
-            </article>
-          ))}
+                <div className="flex min-w-0 flex-col justify-between lg:col-span-7">
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <MonoLabel tone="accent" data-numeric="">
+                        {String(index + 1).padStart(2, "0")} ·{" "}
+                        {messages.workPage.categoryLabels[project.category]}
+                      </MonoLabel>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-xs border border-line bg-surface-solid px-2 py-0.5 font-mono text-[9.5px] text-ink-soft">
+                          {productType}
+                        </span>
+                        <StatusBadge
+                          data-slot="project-status"
+                          tone={project.liveUrl ? "success" : "neutral"}
+                        >
+                          {statusLabel}
+                        </StatusBadge>
+                      </div>
+                    </div>
+
+                    <h2 className="mt-3 text-title tracking-[-0.025em] text-foreground transition-colors group-hover:text-primary-text">
+                      <Link
+                        href={`/work/${project.slug}`}
+                        className="focus:outline-none"
+                      >
+                        {title}
+                      </Link>
+                    </h2>
+
+                    <p className="mt-1 font-mono text-[12px] text-muted-foreground">
+                      {role}
+                    </p>
+
+                    <p className="mt-3 max-w-[62ch] text-[15px] leading-[1.66] text-ink-soft">
+                      {overview}
+                    </p>
+
+                    {project.layersTouched.length > 0 ? (
+                      <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                        <span className="mr-1 font-mono text-[10.5px] uppercase tracking-[0.11em] text-muted-foreground">
+                          {messages.workPage.layerLabel}
+                        </span>
+                        {project.layersTouched.map((layer) => (
+                          <span
+                            key={layer}
+                            className="rounded-xs border border-primary-text/25 bg-accent-soft px-2 py-0.5 font-mono text-[10.5px] text-primary-text"
+                          >
+                            {getLayerDisplayLabel(layer, isBn)}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+
+                    <TagList items={project.techStack} className="mt-3" />
+
+                    {repoStats ? (
+                      <p className="mt-2.5 mb-0 font-mono text-[11px] text-primary-text tabular-nums">
+                        GitHub · {repoStats.stars} {messages.github.starsSuffix}
+                        {repoStats.language ? ` · ${repoStats.language}` : ""}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <ProjectActionRow project={project} />
+                </div>
+                </SpotlightCard>
+              </motion.div>
+            );
+          })}
         </div>
       )}
     </div>

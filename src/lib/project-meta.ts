@@ -33,6 +33,11 @@ export const SKILL_TIER_ORDER: readonly SkillTierKey[] = [
   "CURRENTLY_EXPLORING",
 ];
 
+export function getProjectStatusLabel(isLive: boolean, isBn: boolean): string {
+  if (isLive) return isBn ? "● লাইভ" : "● Live";
+  return isBn ? "● প্রাইভেট আর্কিটেকচার" : "● Private Architecture";
+}
+
 export const SKILL_TIER_META: Record<
   SkillTierKey,
   { index: string; title: string; subtitle: string }

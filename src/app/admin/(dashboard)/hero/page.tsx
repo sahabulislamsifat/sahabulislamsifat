@@ -12,6 +12,9 @@ export default async function AdminHeroPage() {
     <HeroEditor
       initialHero={config.draftPayload.hero}
       initialLayers={config.draftPayload.stackLayers}
+      initialQuoteBand={config.draftPayload.quoteBand}
+      initialVentures={config.draftPayload.ventures}
+      initialBilingualOverrides={config.draftPayload.bilingualOverrides}
     />
   );
 }
