@@ -58,7 +58,7 @@ export function ProjectActionRow({
     >
       <Link
         href={`/work/${project.slug}`}
-        className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-lg:min-h-11")}
       >
         <span>{isBn ? "কেস স্টাডি" : "Case study"}</span>
         <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -69,7 +69,7 @@ export function ProjectActionRow({
           href={project.liveUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+          className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "max-lg:min-h-11")}
         >
           <span>{isBn ? "লাইভ" : "Live"}</span>
           <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -81,7 +81,7 @@ export function ProjectActionRow({
           href={project.repoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+          className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "max-lg:min-h-11")}
         >
           <span>{isBn ? "সোর্স" : "Source"}</span>
           <ArrowUpRight className="size-3.5" aria-hidden="true" />

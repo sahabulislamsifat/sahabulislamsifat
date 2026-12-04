@@ -141,7 +141,7 @@ function VideoShowcaseCard({
   }
 
   const squareControl =
-    "grid size-9 place-items-center rounded-xs border border-white/20 bg-black/70 text-white backdrop-blur-sm transition-colors hover:bg-black/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+    "grid min-h-10 min-w-10 place-items-center rounded-xs border border-white/20 bg-black/70 text-white backdrop-blur-sm transition-colors hover:bg-black/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
   return (
     <article

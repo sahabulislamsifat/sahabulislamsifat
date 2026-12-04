@@ -21,7 +21,7 @@ import { pickLocalizedText } from "@/lib/i18n/localize";
 import { cn } from "@/lib/utils";
 
 const footerLinkClassName =
-  "inline-flex min-h-11 items-center text-[15px] text-ink-soft no-underline transition-colors duration-200 hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:min-h-9";
+  "inline-flex min-h-11 items-center text-[15px] text-ink-soft no-underline transition-colors duration-200 hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:min-h-9";
 
 interface SiteFooterProps {
   data: ChromeData;
@@ -121,7 +121,7 @@ export function SiteFooter({ data, onOpenCommandPalette }: SiteFooterProps) {
   return (
     <footer
       data-slot="site-footer"
-      className="no-print relative mt-section-sm min-w-0 overflow-x-clip pb-[calc(var(--dock-space-bottom)+28px)] md:pb-10"
+      className="no-print relative mt-section-sm min-w-0 overflow-x-clip pb-[calc(var(--dock-space-bottom)+28px)] lg:pb-12"
     >
       <div className="shell">
         <TraceLine
@@ -341,7 +341,7 @@ export function SiteFooter({ data, onOpenCommandPalette }: SiteFooterProps) {
                 aria-pressed={locale === "en"}
                 onClick={() => setLocale("en")}
                 className={cn(
-                  "pressable cursor-pointer rounded-xs px-2.5 py-1 font-mono text-[11px] font-medium transition-colors",
+                  "pressable min-h-11 min-w-11 cursor-pointer rounded-xs px-2.5 py-1 font-mono text-[11px] font-medium transition-colors lg:min-h-0 lg:min-w-0",
                   locale === "en"
                     ? "bg-foreground text-background"
                     : "text-muted-foreground hover:text-foreground"
@@ -354,7 +354,7 @@ export function SiteFooter({ data, onOpenCommandPalette }: SiteFooterProps) {
                 aria-pressed={locale === "bn"}
                 onClick={() => setLocale("bn")}
                 className={cn(
-                  "pressable cursor-pointer rounded-xs px-2.5 py-1 text-[11.5px] font-medium transition-colors",
+                  "pressable min-h-11 min-w-11 cursor-pointer rounded-xs px-2.5 py-1 text-[11.5px] font-medium transition-colors lg:min-h-0 lg:min-w-0",
                   locale === "bn"
                     ? "bg-foreground text-background"
                     : "text-muted-foreground hover:text-foreground"

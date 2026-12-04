@@ -3,6 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Dialog as DialogPrimitive } from "radix-ui";
+import { ArrowUpRight, Mail, Menu, MessageCircle, X } from "lucide-react";
 import {
   HomeIcon,
   LinksIcon,
@@ -53,9 +55,10 @@ export function FloatingPillNav({
 }: FloatingPillNavProps) {
   const pathname = usePathname();
   const current = dockKeyForPath(pathname);
-  const { messages } = useLocale();
+  const { locale, messages } = useLocale();
   const shortcutLabel = useCommandShortcutLabel();
   const navRef = React.useRef<HTMLElement>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [hovered, setHovered] = React.useState<{
     pathname: string;
     key: DockKey;
@@ -120,10 +123,10 @@ export function FloatingPillNav({
   const linkClassName = (key: DockKey) =>
     cn(
       "pressable group/link relative flex min-h-9 min-w-0 items-center justify-center rounded-sm whitespace-nowrap text-ink-soft no-underline [overflow-wrap:normal] outline-hidden hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:text-foreground",
-      "max-sm:min-h-11 max-sm:w-full max-sm:flex-col max-sm:gap-[3px] max-sm:rounded-xs max-sm:px-1",
-      "sm:min-h-9 sm:shrink-0 sm:rounded-xs sm:px-2.5 sm:text-[13.5px] sm:font-medium sm:tracking-[-0.01em] lg:px-3",
-      "sm:h-9 sm:w-auto sm:min-w-0",
-      key === current && "max-sm:text-primary-text sm:text-foreground"
+      "max-lg:min-h-11 max-lg:w-full max-lg:flex-col max-lg:gap-[3px] max-lg:rounded-xs max-lg:px-1",
+      "lg:min-h-9 lg:shrink-0 lg:rounded-xs lg:px-2.5 lg:text-[13.5px] lg:font-medium lg:tracking-[-0.01em] lg:px-3",
+      "lg:h-9 lg:w-auto lg:min-w-0",
+      key === current && "max-lg:text-primary-text lg:text-foreground"
     );
 
   const hoverProps = (key: DockKey) => ({
@@ -133,16 +136,25 @@ export function FloatingPillNav({
     onFocus: () => setHovered({ pathname, key }),
   });
 
+  const mobileRoutes = [
+    { key: "work" as const, href: "/work", label: messages.nav.work, icon: <WorkIcon /> },
+    { key: "story" as const, href: "/story", label: messages.nav.story, icon: <StoryIcon /> },
+    { key: "resume" as const, href: "/resume", label: messages.nav.resume, icon: <ResumeIcon /> },
+    { key: "links" as const, href: "/links", label: messages.nav.links, icon: <LinksIcon /> },
+    { key: "notes" as const, href: "/notes", label: messages.nav.notes, icon: <NotesIcon /> },
+    { key: "now" as const, href: "/now", label: messages.nav.now, icon: <NowIcon /> },
+  ];
+
   const navItem = (key: DockKey, label: string, icon: React.ReactNode) => (
     <>
       {indicator(key)}
       <span
-        className="relative z-[1] grid place-items-center sm:hidden"
+        className="relative z-[1] grid place-items-center lg:hidden"
         aria-hidden="true"
       >
         {icon}
       </span>
-      <span className="relative z-[1] shrink-0 whitespace-nowrap text-[10.5px] leading-none font-medium tracking-[0.005em] transition-transform duration-200 ease-trace sm:text-[length:inherit] sm:leading-[inherit] sm:tracking-[inherit] pointer-fine:group-hover/link:-translate-y-px">
+      <span className="relative z-[1] shrink-0 whitespace-nowrap text-[10.5px] leading-none font-medium tracking-[0.005em] transition-transform duration-200 ease-trace lg:text-[length:inherit] lg:leading-[inherit] lg:tracking-[inherit] pointer-fine:group-hover/link:-translate-y-px">
         {label}
       </span>
     </>
@@ -156,8 +168,8 @@ export function FloatingPillNav({
         aria-label="Primary"
         className={cn(
           "group/dock fixed left-1/2 z-(--z-dock) -translate-x-1/2",
-          "max-sm:bottom-(--dock-inset-bottom) max-sm:w-[min(calc(100%-20px-env(safe-area-inset-left)-env(safe-area-inset-right)),440px)]",
-          "sm:top-(--dock-inset-top) sm:w-[min(calc(100%-2*var(--page-gutter)),var(--page-max))]"
+          "max-lg:bottom-(--dock-inset-bottom) max-lg:w-[min(calc(100%-20px-env(safe-area-inset-left)-env(safe-area-inset-right)),440px)]",
+          "lg:top-(--dock-inset-top) lg:w-[min(calc(100%-2*var(--page-gutter)),var(--page-max))]"
         )}
         onPointerLeave={() => {
           if (!navRef.current?.contains(document.activeElement)) {
@@ -183,18 +195,18 @@ export function FloatingPillNav({
             }}
             className={cn(
               "glass relative isolate flex items-center transition-colors duration-150",
-              "max-sm:h-[54px] max-sm:gap-0.5 max-sm:rounded-sm max-sm:border max-sm:border-line-strong/85 max-sm:p-1 max-sm:shadow-[0_1px_2px_var(--theme-shadow-soft),0_12px_30px_var(--theme-shadow-strong),inset_0_1px_0_var(--theme-highlight)]",
-              "max-sm:group-data-[scroll-dir=down]/dock:translate-y-1 max-sm:group-data-[scroll-dir=down]/dock:scale-[.97]",
-              "sm:grid sm:h-(--dock-height) sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:justify-between sm:gap-3 sm:rounded-sm sm:border sm:border-line-strong/80 sm:px-3.5 sm:py-1 lg:gap-4 lg:px-5",
-              "sm:shadow-[0_1px_2px_var(--theme-shadow-soft),0_12px_32px_var(--theme-shadow),inset_0_1px_0_var(--theme-highlight)]",
-              "sm:group-data-[condensed]/dock:shadow-[0_1px_2px_var(--theme-shadow-soft),0_16px_40px_var(--theme-shadow-strong),inset_0_1px_0_var(--theme-highlight)]"
+              "max-lg:h-14 max-lg:gap-2 max-lg:rounded-sm max-lg:border max-lg:border-line-strong/85 max-lg:p-1 max-lg:shadow-[0_1px_2px_var(--theme-shadow-soft),0_12px_30px_var(--theme-shadow-strong),inset_0_1px_0_var(--theme-highlight)]",
+              "max-lg:group-data-[scroll-dir=down]/dock:translate-y-1 max-lg:group-data-[scroll-dir=down]/dock:scale-[.97]",
+              "lg:grid lg:h-(--dock-height) lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:justify-between lg:gap-3 lg:rounded-sm lg:border lg:border-line-strong/80 lg:px-3.5 lg:py-1 xl:gap-4 xl:px-5",
+              "lg:shadow-[0_1px_2px_var(--theme-shadow-soft),0_12px_32px_var(--theme-shadow),inset_0_1px_0_var(--theme-highlight)]",
+              "lg:group-data-[condensed]/dock:shadow-[0_1px_2px_var(--theme-shadow-soft),0_16px_40px_var(--theme-shadow-strong),inset_0_1px_0_var(--theme-highlight)]"
             )}
           >
             {/* Pointer specular light across top glass */}
             <span
               aria-hidden="true"
               data-slot="dock-light"
-              className="pointer-events-none absolute inset-0 rounded-sm opacity-0 transition-opacity duration-300 ease-trace max-sm:hidden pointer-fine:group-hover/dock:opacity-100"
+              className="pointer-events-none absolute inset-0 rounded-sm opacity-0 transition-opacity duration-300 ease-trace max-lg:hidden pointer-fine:group-hover/dock:opacity-100"
             />
 
             {/* Crisp 1px top specular architectural hairline (mobile + desktop) */}
@@ -207,7 +219,7 @@ export function FloatingPillNav({
             <span
               aria-hidden="true"
               data-slot="dock-progress"
-              className="pointer-events-none absolute inset-x-4 bottom-px h-[3px] overflow-hidden rounded-xs opacity-0 transition-opacity duration-500 ease-trace group-data-[condensed]/dock:opacity-100 max-sm:inset-x-3 max-sm:top-px max-sm:bottom-auto max-sm:rounded-xs"
+              className="pointer-events-none absolute inset-x-4 bottom-px h-[3px] overflow-hidden rounded-xs opacity-0 transition-opacity duration-500 ease-trace group-data-[condensed]/dock:opacity-100 max-lg:inset-x-3 max-lg:top-px max-lg:bottom-auto max-lg:rounded-xs"
             >
               <span className="absolute inset-0 translate-x-[calc((var(--dock-progress,0)-1)*100%)] motion-reduce:origin-left motion-reduce:translate-x-0 motion-reduce:scale-x-(--dock-progress,0)">
                 <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[linear-gradient(90deg,transparent,var(--theme-accent-line))] opacity-75" />
@@ -221,22 +233,22 @@ export function FloatingPillNav({
               aria-current={current === "home" ? "page" : undefined}
               className={cn(
                 linkClassName("home"),
-                "group/mark max-sm:w-auto max-sm:flex-1 sm:justify-self-start sm:gap-2.5 sm:px-1.5 sm:py-1"
+                "group/mark max-lg:w-auto max-lg:flex-1 lg:justify-self-start lg:gap-2.5 lg:px-1.5 lg:py-1"
               )}
               {...hoverProps("home")}
             >
               {indicator("home")}
               <span
-                className="relative z-[1] grid place-items-center sm:hidden"
+                className="relative z-[1] grid place-items-center lg:hidden"
                 aria-hidden="true"
               >
                 <HomeIcon />
               </span>
-              <span className="relative z-[1] max-sm:text-[10.5px] max-sm:leading-none max-sm:font-medium sm:sr-only">
+              <span className="relative z-[1] max-lg:text-[10.5px] max-lg:leading-none max-lg:font-medium lg:sr-only">
                 {messages.nav.home}
               </span>
               <span
-                className="relative grid h-7 w-7 min-h-7 min-w-7 shrink-0 place-items-center overflow-hidden rounded-full max-sm:hidden"
+                className="relative hidden h-7 w-7 min-h-7 min-w-7 shrink-0 place-items-center overflow-hidden rounded-full lg:grid"
                 aria-hidden="true"
               >
                 <Monogram
@@ -250,7 +262,7 @@ export function FloatingPillNav({
               </span>
               <span
                 className={cn(
-                  "relative z-[1] hidden shrink-0 whitespace-nowrap text-[14px] font-semibold tracking-[-0.015em] sm:inline",
+                  "relative z-[1] hidden shrink-0 whitespace-nowrap text-[14px] font-semibold tracking-[-0.015em] lg:inline",
                   current === "home" ? "text-foreground" : "text-foreground/90"
                 )}
               >
@@ -259,8 +271,8 @@ export function FloatingPillNav({
             </Link>
 
             {/* Center: 6 Public Routes on Desktop (4 preserved on mobile bottom dock) */}
-            <ul className="m-0 flex min-w-0 flex-[4] list-none items-center gap-0.5 p-0 sm:flex-none sm:shrink-0 sm:justify-self-center sm:gap-0.5 lg:gap-1">
-              <li className="min-w-0 flex-1 sm:flex-none sm:shrink-0">
+            <ul className="m-0 hidden min-w-0 list-none items-center gap-0.5 p-0 lg:flex lg:flex-none lg:shrink-0 lg:justify-self-center lg:gap-0.5 xl:gap-1">
+              <li className="min-w-0 flex-1 lg:flex-none lg:shrink-0">
                 <Link
                   href="/work"
                   aria-current={current === "work" ? "page" : undefined}
@@ -270,7 +282,7 @@ export function FloatingPillNav({
                   {navItem("work", messages.nav.work, <WorkIcon />)}
                 </Link>
               </li>
-              <li className="min-w-0 flex-1 sm:flex-none sm:shrink-0">
+              <li className="min-w-0 flex-1 lg:flex-none lg:shrink-0">
                 <Link
                   href="/story"
                   aria-current={current === "story" ? "page" : undefined}
@@ -280,7 +292,7 @@ export function FloatingPillNav({
                   {navItem("story", messages.nav.story, <StoryIcon />)}
                 </Link>
               </li>
-              <li className="min-w-0 flex-1 sm:flex-none sm:shrink-0">
+              <li className="min-w-0 flex-1 lg:flex-none lg:shrink-0">
                 <Link
                   href="/resume"
                   aria-current={current === "resume" ? "page" : undefined}
@@ -290,7 +302,7 @@ export function FloatingPillNav({
                   {navItem("resume", messages.nav.resume, <ResumeIcon />)}
                 </Link>
               </li>
-              <li className="min-w-0 flex-1 sm:flex-none sm:shrink-0">
+              <li className="min-w-0 flex-1 lg:flex-none lg:shrink-0">
                 <Link
                   href="/links"
                   aria-current={current === "links" ? "page" : undefined}
@@ -300,7 +312,7 @@ export function FloatingPillNav({
                   {navItem("links", messages.nav.links, <LinksIcon />)}
                 </Link>
               </li>
-              <li className="hidden min-w-0 sm:block sm:shrink-0">
+              <li className="hidden min-w-0 lg:block lg:shrink-0">
                 <Link
                   href="/notes"
                   aria-current={current === "notes" ? "page" : undefined}
@@ -310,7 +322,7 @@ export function FloatingPillNav({
                   {navItem("notes", messages.nav.notes, <NotesIcon />)}
                 </Link>
               </li>
-              <li className="hidden min-w-0 sm:block sm:shrink-0">
+              <li className="hidden min-w-0 lg:block lg:shrink-0">
                 <Link
                   href="/now"
                   aria-current={current === "now" ? "page" : undefined}
@@ -323,36 +335,124 @@ export function FloatingPillNav({
             </ul>
 
             {/* Right: Search Command Bar + Theme/Accent Toggle */}
-            <div className="flex min-w-0 flex-1 items-center sm:flex-none sm:justify-self-end sm:gap-1.5">
+            <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2 lg:ml-0 lg:flex-none lg:justify-self-end lg:gap-1.5">
               <button
                 type="button"
                 aria-haspopup="dialog"
                 aria-expanded={paletteOpen}
+                aria-label={messages.nav.searchPlaceholder}
                 aria-keyshortcuts="Meta+K Control+K /"
                 onClick={() => onOpenCommandPalette("search")}
                 className={cn(
-                  "pressable relative inline-flex min-h-9 min-w-0 shrink-0 items-center justify-center whitespace-nowrap border-0 bg-transparent text-ink-soft outline-hidden hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                  "max-sm:min-h-11 max-sm:flex-1 max-sm:flex-col max-sm:gap-[3px] max-sm:rounded-xs max-sm:px-1",
-                  "sm:h-8 sm:min-h-8 sm:w-auto sm:min-w-0 sm:gap-2 sm:rounded-sm sm:border sm:border-line sm:bg-[color-mix(in_srgb,var(--theme-ink)_4%,transparent)] sm:px-2.5 sm:hover:border-line-strong sm:hover:bg-[color-mix(in_srgb,var(--theme-ink)_7%,transparent)]"
+                  "pressable relative inline-flex h-11 min-h-11 w-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-sm border border-line bg-transparent text-ink-soft outline-hidden hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "lg:h-8 lg:min-h-8 lg:w-auto lg:min-w-0 lg:gap-2 lg:rounded-sm lg:border-line lg:bg-[color-mix(in_srgb,var(--theme-ink)_4%,transparent)] lg:px-2.5 lg:hover:border-line-strong lg:hover:bg-[color-mix(in_srgb,var(--theme-ink)_7%,transparent)]"
                 )}
               >
                 <SearchIcon className="size-4 shrink-0" />
-                <span className="text-[10.5px] leading-none font-medium sm:hidden">
-                  {messages.footer.searchTrigger}
-                </span>
                 <span className="hidden text-[13px] text-muted-foreground lg:inline">
                   {messages.nav.searchPlaceholder}
                 </span>
                 <Kbd
-                  className="max-sm:hidden inline-flex w-[46px] shrink-0 items-center justify-center whitespace-nowrap rounded-xs px-1.5"
+                  className="hidden w-[46px] shrink-0 items-center justify-center whitespace-nowrap rounded-xs px-1.5 lg:inline-flex"
                   aria-hidden="true"
                 >
                   {shortcutLabel}
                 </Kbd>
-                <span className="sr-only"> open command palette</span>
               </button>
 
-              <ThemeAccentPopover className="max-sm:hidden sm:h-8 sm:w-8 sm:min-h-8 sm:min-w-8 sm:shrink-0" />
+              <ThemeAccentPopover className="h-11 w-11 min-h-11 min-w-11 shrink-0 lg:h-8 lg:w-8 lg:min-h-8 lg:min-w-8" />
+
+              <DialogPrimitive.Root
+                open={mobileMenuOpen}
+                onOpenChange={setMobileMenuOpen}
+              >
+                <DialogPrimitive.Trigger asChild>
+                  <button
+                    type="button"
+                    aria-label={locale === "bn" ? "মেনু খুলুন" : "Open menu"}
+                    className="pressable inline-flex h-11 min-h-11 w-11 min-w-11 shrink-0 items-center justify-center rounded-sm border border-line bg-transparent text-ink-soft outline-hidden transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:hidden"
+                  >
+                    <Menu className="size-4" aria-hidden="true" />
+                  </button>
+                </DialogPrimitive.Trigger>
+                <DialogPrimitive.Portal>
+                  <DialogPrimitive.Overlay className="fixed inset-0 z-(--z-overlay) bg-black/35 backdrop-blur-[2px]" />
+                  <DialogPrimitive.Content className="glass fixed inset-x-3 bottom-[calc(var(--dock-space-bottom)+8px)] z-(--z-palette) mx-auto flex max-h-[min(82dvh,680px)] w-[min(480px,calc(100vw-24px))] flex-col overflow-y-auto rounded-sm border border-line-strong bg-surface-solid p-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-foreground shadow-raised outline-hidden">
+                    <div className="flex items-start justify-between gap-4 border-b border-line pb-3">
+                      <div className="min-w-0">
+                        <DialogPrimitive.Title className="m-0 text-[18px] font-semibold tracking-tight">
+                          {locale === "bn" ? "নেভিগেশন" : "Navigate"}
+                        </DialogPrimitive.Title>
+                        <DialogPrimitive.Description className="mt-1 text-[13px] text-ink-soft">
+                          {locale === "bn"
+                            ? "একটি পৃষ্ঠা বা যোগাযোগের উপায় বেছে নিন।"
+                            : "Choose a page or contact directly."}
+                        </DialogPrimitive.Description>
+                      </div>
+                      <DialogPrimitive.Close asChild>
+                        <button
+                          type="button"
+                          aria-label={locale === "bn" ? "মেনু বন্ধ করুন" : "Close menu"}
+                          className="pressable inline-flex size-11 shrink-0 items-center justify-center rounded-sm border border-line bg-transparent text-muted-foreground outline-hidden transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                        >
+                          <X className="size-4" aria-hidden="true" />
+                        </button>
+                      </DialogPrimitive.Close>
+                    </div>
+
+                    <nav
+                      aria-label={locale === "bn" ? "প্রধান পৃষ্ঠা" : "Main pages"}
+                      className="mt-3 grid gap-1.5"
+                    >
+                      {mobileRoutes.map((route) => {
+                        const active = current === route.key;
+                        return (
+                          <Link
+                            key={route.key}
+                            href={route.href}
+                            aria-current={active ? "page" : undefined}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={cn(
+                              "pressable flex min-h-11 items-center gap-3 rounded-sm border border-transparent px-3 text-[15px] font-medium text-ink-soft no-underline outline-hidden transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                              active
+                                ? "border-primary/30 bg-accent-soft text-foreground"
+                                : "hover:bg-[color-mix(in_srgb,var(--theme-ink)_5%,transparent)] hover:text-foreground"
+                            )}
+                          >
+                            <span className="grid size-8 shrink-0 place-items-center rounded-xs bg-[color-mix(in_srgb,var(--theme-ink)_5%,transparent)] text-muted-foreground">
+                              {route.icon}
+                            </span>
+                            <span className="min-w-0 flex-1 truncate">{route.label}</span>
+                            {active ? (
+                              <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                            ) : null}
+                          </Link>
+                        );
+                      })}
+                    </nav>
+
+                    <div className="mt-auto grid grid-cols-1 gap-2 border-t border-line pt-4 sm:grid-cols-2">
+                      <a
+                        href="https://wa.me/8801571527837"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="pressable flex min-h-11 items-center gap-2.5 rounded-sm border border-line bg-surface-raised px-3 text-[13px] font-medium text-foreground no-underline outline-hidden transition-colors hover:border-line-strong focus-visible:outline-2 focus-visible:outline-ring"
+                      >
+                        <MessageCircle className="size-4 shrink-0 text-primary-text" aria-hidden="true" />
+                        <span>{locale === "bn" ? "WhatsApp-এ যোগাযোগ" : "Business WhatsApp"}</span>
+                        <ArrowUpRight className="ml-auto size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      </a>
+                      <a
+                        href="mailto:sahabulislamsifat@gmail.com"
+                        className="pressable flex min-h-11 min-w-0 items-center gap-2.5 rounded-sm border border-line bg-surface-raised px-3 text-[13px] font-medium text-foreground no-underline outline-hidden transition-colors hover:border-line-strong focus-visible:outline-2 focus-visible:outline-ring"
+                      >
+                        <Mail className="size-4 shrink-0 text-primary-text" aria-hidden="true" />
+                        <span className="min-w-0 truncate">sahabulislamsifat@gmail.com</span>
+                      </a>
+                    </div>
+                  </DialogPrimitive.Content>
+                </DialogPrimitive.Portal>
+              </DialogPrimitive.Root>
             </div>
           </div>
       </nav>

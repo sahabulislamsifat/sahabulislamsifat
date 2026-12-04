@@ -116,7 +116,7 @@ export function WorkDetailClient({
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
         <Link
           href="/work"
-          className="inline-flex h-8 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex min-h-11 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground lg:min-h-8"
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
           <span>{messages.workPage.backToWork}</span>
@@ -139,7 +139,7 @@ export function WorkDetailClient({
         eyebrow={`${messages.workPage.categoryLabels[project.category]} · ${productType} · ${role}`}
         title={title}
         description={tagline}
-        className="mb-10"
+        className="mb-10 [overflow-wrap:anywhere]"
       >
         <div className="mt-6 flex flex-wrap items-center gap-2.5">
           {project.liveUrl ? (
@@ -147,7 +147,7 @@ export function WorkDetailClient({
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn(buttonVariants({ variant: "default", size: "sm" }))}
+              className={cn(buttonVariants({ variant: "default", size: "sm" }), "max-lg:min-h-11")}
             >
               <span>{messages.workPage.visitLiveSite}</span>
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -159,7 +159,7 @@ export function WorkDetailClient({
               href={project.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-lg:min-h-11")}
             >
               <span>{messages.workPage.inspectSource}</span>
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -265,14 +265,14 @@ export function WorkDetailClient({
               <dt className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">
                 {messages.workPage.roleLabel}
               </dt>
-              <dd className="mt-1 font-medium text-foreground">{role}</dd>
+                <dd className="mt-1 font-medium text-foreground [overflow-wrap:anywhere]">{role}</dd>
             </div>
 
             <div className="border-b border-line pb-3.5">
               <dt className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">
                 {messages.workPage.productTypeLabel}
               </dt>
-              <dd className="mt-1 font-medium text-foreground">
+              <dd className="mt-1 font-medium text-foreground [overflow-wrap:anywhere]">
                 {productType} ·{" "}
                 {messages.workPage.categoryLabels[project.category]}
               </dd>
@@ -297,7 +297,7 @@ export function WorkDetailClient({
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between rounded-sm border border-line bg-surface-raised px-3 py-2 font-mono text-[12px] text-foreground transition-colors hover:border-line-strong hover:text-primary-text"
+                    className="flex min-h-11 items-center justify-between gap-2 rounded-sm border border-line bg-surface-raised px-3 py-2 font-mono text-[12px] text-foreground transition-colors hover:border-line-strong hover:text-primary-text"
                   >
                     <span>{messages.workPage.livePlatform}</span>
                     <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -309,7 +309,7 @@ export function WorkDetailClient({
                     href={project.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between rounded-sm border border-line bg-surface-raised px-3 py-2 font-mono text-[12px] text-foreground transition-colors hover:border-line-strong hover:text-primary-text"
+                    className="flex min-h-11 items-center justify-between gap-2 rounded-sm border border-line bg-surface-raised px-3 py-2 font-mono text-[12px] text-foreground transition-colors hover:border-line-strong hover:text-primary-text"
                   >
                     <span>{messages.workPage.openSourceRepo}</span>
                     <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -338,7 +338,7 @@ export function WorkDetailClient({
 
         {/* Right 4-Section Structured Architecture Breakdown & Stack Anatomy */}
         <div className="min-w-0 space-y-8">
-          <div className="rounded-sm border border-line bg-surface-solid p-6 shadow-raised sm:p-8" data-interactive-surface="" data-reveal="">
+          <div className="rounded-sm border border-line bg-surface-solid p-5 shadow-raised md:p-6 lg:p-8" data-interactive-surface="" data-reveal="">
             <MonoLabel tone="accent">
               {isBn ? "সংক্ষিপ্ত সারসংক্ষেপ" : "Summary brief"}
             </MonoLabel>
@@ -354,7 +354,7 @@ export function WorkDetailClient({
           />
 
           {structuredSections.length > 0 ? (
-            <div className="space-y-5">
+          <div className="space-y-5 [overflow-wrap:anywhere] [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_a]:[overflow-wrap:anywhere] [&_code]:[overflow-wrap:anywhere]">
               {structuredSections.map((sec, idx) => (
                 <article
                   key={`${sec.heading}-${idx}`}
@@ -375,7 +375,7 @@ export function WorkDetailClient({
               ))}
             </div>
           ) : (
-            <article className="border-t border-line pt-10" data-reveal="">
+            <article className="border-t border-line pt-10 [overflow-wrap:anywhere] [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_a]:[overflow-wrap:anywhere] [&_code]:[overflow-wrap:anywhere]" data-reveal="">
               <MarkdownProse content={caseStudyMd} />
             </article>
           )}

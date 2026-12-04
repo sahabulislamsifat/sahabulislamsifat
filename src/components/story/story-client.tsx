@@ -420,7 +420,7 @@ function DepthBar({
       aria-label={isBn ? "গল্পের অধ্যায়সমূহ" : "Story chapters"}
     >
       <details ref={detailsRef} className="sd-bar-details group/bar">
-        <summary className="sd-bar-summary">
+        <summary className="sd-bar-summary min-h-11">
           <span className="sd-bar-num" data-numeric="">
             <RollingNumber value={activeIndex + 1} pad={2} />
           </span>
@@ -451,13 +451,13 @@ function DepthBar({
           />
         </summary>
 
-        <ol className="sd-bar-list">
+        <ol className="sd-bar-list max-md:flex max-md:flex-nowrap max-md:overflow-x-auto max-md:overscroll-x-contain max-md:no-scrollbar">
           {chapters.map((chapter) => (
             <li key={chapter.domId}>
               <a
                 href={`#${chapter.domId}`}
                 aria-current={chapter.domId === activeId ? "location" : undefined}
-                className="sd-bar-link no-underline"
+                className="sd-bar-link no-underline max-md:min-h-11 max-md:min-w-max max-md:whitespace-nowrap"
                 onClick={() => {
                   onSelect(chapter.domId);
                   if (detailsRef.current) detailsRef.current.open = false;
@@ -624,7 +624,7 @@ export function StoryClient({
             </dl>
 
             {chapters.length > 0 ? (
-              <a href={`#${chapters[0]?.domId}`} className="sd-begin pressable mt-10 no-underline">
+              <a href={`#${chapters[0]?.domId}`} className="sd-begin pressable mt-10 min-h-11 no-underline">
                 <span>{messages.storyPage.readChapter1}</span>
                 <span aria-hidden="true" className="sd-begin-arrow">
                   ↓

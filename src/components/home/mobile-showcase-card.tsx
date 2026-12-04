@@ -33,6 +33,22 @@ const LAYER_LABELS_BN: Record<string, string> = {
   Release: "রিলিজ",
 };
 
+function getProjectYear(project: HomeProject | null): string | null {
+  if (!project) return null;
+  const fields = project as unknown as Record<string, unknown>;
+  for (const key of ["year", "releaseYear", "publishedAt", "createdAt"]) {
+    const value = fields[key];
+    if (typeof value === "number" && value >= 1900 && value <= 2100) {
+      return String(Math.trunc(value));
+    }
+    if (typeof value === "string") {
+      const year = /\b(?:19|20)\d{2}\b/u.exec(value)?.[0];
+      if (year) return year;
+    }
+  }
+  return null;
+}
+
 interface MobileShowcaseCardProps {
   projects: HomeProject[];
   className?: string;
@@ -64,6 +80,7 @@ export function MobileShowcaseCard({
     candidates.find((p) => p.slug === selectedSlug) ?? candidates[0] ?? null;
   const activeSlug = activeProject?.slug ?? "fly-with-safety";
   const isAnticyber = activeSlug === "anticyber";
+  const projectYear = getProjectYear(activeProject);
 
   React.useEffect(() => {
     if (reduceMotion || !onScreen || paused || manual || candidates.length <= 1) {
@@ -164,15 +181,36 @@ export function MobileShowcaseCard({
             {messages.bento.mobileEyebrow}
           </p>
           <MonoLabel tone="accent">{displayProductType}</MonoLabel>
+          {projectYear ? (
+            <span className="rounded-xs border border-line bg-surface-raised px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+              {projectYear}
+            </span>
+          ) : null}
         </div>
 
         <h3 data-par="2" className="mt-4 mb-0 text-headline text-balance">
           {displayTitle}
         </h3>
 
-        <p className="mt-2.5 mb-0 max-w-[46ch] text-[15px] leading-[1.58] text-ink-soft">
+        <p className="mt-2.5 mb-0 line-clamp-2 max-w-[46ch] text-[15px] leading-[1.58] text-ink-soft">
           {displayTagline}
         </p>
+
+        {activeProject?.techStack.length ? (
+          <div
+            aria-label={locale === "bn" ? "প্রযুক্তি" : "Technology"}
+            className="mt-4 flex min-w-0 flex-nowrap gap-1.5 overflow-x-auto no-scrollbar"
+          >
+            {activeProject.techStack.slice(0, 4).map((technology) => (
+              <span
+                key={technology}
+                className="shrink-0 rounded-xs border border-line bg-surface-raised px-2 py-1 font-mono text-[10px] text-ink-soft"
+              >
+                {technology}
+              </span>
+            ))}
+          </div>
+        ) : null}
 
         <dl className="m-0 mt-5 grid grid-cols-2 gap-x-5 gap-y-4">
           <div className="min-w-0">
@@ -204,11 +242,11 @@ export function MobileShowcaseCard({
 
         {/* Dynamic Project Selector (supports any number of showInMobileShowcase builds) */}
         {candidates.length > 0 ? (
-          <div className="mt-6 flex flex-wrap items-center gap-2">
+          <div className="mt-6 flex min-w-0 flex-nowrap items-center gap-2">
             <div
               role="group"
               aria-label={messages.bento.mobileEyebrow}
-              className="flex flex-wrap items-center gap-1 rounded-sm border border-line bg-[color-mix(in_srgb,var(--theme-ink)_3%,transparent)] p-1"
+              className="flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-sm border border-line bg-[color-mix(in_srgb,var(--theme-ink)_3%,transparent)] p-1"
             >
               {candidates.map((item) => {
                 const isSelected = activeSlug === item.slug;
@@ -219,7 +257,7 @@ export function MobileShowcaseCard({
                     aria-pressed={isSelected}
                     onClick={() => choosePreview(item.slug)}
                     className={cn(
-                      "pressable h-8 cursor-pointer rounded-xs px-3 text-[12.5px] font-medium transition-[background-color,color,scale] duration-200",
+                      "pressable h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-xs px-3 text-[12.5px] font-medium transition-[background-color,color,scale] duration-200",
                       isSelected
                         ? "bg-surface-solid text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
                         : "text-muted-foreground hover:text-foreground"
@@ -237,7 +275,7 @@ export function MobileShowcaseCard({
                 onClick={toggleCycle}
                 title={messages.bento.mobileReplayAria}
                 aria-label={messages.bento.mobileReplayAria}
-                className="pressable inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-line text-[14px] font-medium text-primary-text transition-[background-color,scale] duration-200 hover:bg-primary-soft"
+                className="pressable inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-line text-[14px] font-medium text-primary-text transition-[background-color,scale] duration-200 hover:bg-primary-soft"
               >
                 <span aria-hidden="true">↻</span>
               </button>
@@ -245,10 +283,10 @@ export function MobileShowcaseCard({
           </div>
         ) : null}
 
-        <div className="mt-auto flex flex-wrap gap-x-5 gap-y-1 pt-5">
+        <div className="mt-auto flex flex-wrap gap-x-3 gap-y-1 pt-5">
           <Link
             href={`/work/${activeSlug}`}
-            className="inline-flex h-9 items-center gap-1 text-[14px] font-medium text-primary-text no-underline underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-[14px] font-medium text-primary-text no-underline underline-offset-4 hover:underline"
           >
             {locale === "bn" ? messages.workShowcase.viewCaseStudy : "Case study"}{" "}
             <span aria-hidden="true">→</span>
@@ -259,7 +297,7 @@ export function MobileShowcaseCard({
               href={activeProject.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-9 items-center gap-1 text-[14px] font-medium text-primary-text no-underline underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-[14px] font-medium text-primary-text no-underline underline-offset-4 hover:underline"
             >
               {messages.workShowcase.visitLive} <span aria-hidden="true">↗</span>
               <span className="sr-only">, opens in a new tab</span>
@@ -271,7 +309,7 @@ export function MobileShowcaseCard({
               href={activeProject.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-9 items-center gap-1 text-[14px] font-medium text-primary-text no-underline underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-[14px] font-medium text-primary-text no-underline underline-offset-4 hover:underline"
             >
               {locale === "bn" ? messages.workShowcase.viewSource : "GitHub"}{" "}
               <span aria-hidden="true">↗</span>

@@ -28,6 +28,22 @@ const ProjectShowcaseFrame = dynamic(() =>
   )
 );
 
+function getProjectYear(project: unknown): string | null {
+  if (!project || typeof project !== "object") return null;
+  const fields = project as Record<string, unknown>;
+  for (const key of ["year", "releaseYear", "publishedAt", "createdAt"]) {
+    const value = fields[key];
+    if (typeof value === "number" && value >= 1900 && value <= 2100) {
+      return String(Math.trunc(value));
+    }
+    if (typeof value === "string") {
+      const year = /\b(?:19|20)\d{2}\b/u.exec(value)?.[0];
+      if (year) return year;
+    }
+  }
+  return null;
+}
+
 function normalizeLayerName(name: string): string {
   const lower = name.trim().toLowerCase();
   if (lower.includes("interface") || lower.includes("ui")) return "interface";
@@ -109,7 +125,7 @@ function ProjectCardActions({
         data-card-link=""
         className={cn(
           buttonVariants({ variant: "default", size: "default" }),
-          "relative z-[2] gap-1.5 no-underline after:absolute after:inset-0 after:z-[1] after:content-['']"
+          "relative z-[2] gap-1.5 no-underline after:absolute after:inset-0 after:z-[1] after:content-[''] max-lg:min-h-11"
         )}
       >
         <span>{messages.workShowcase.viewCaseStudy}</span>
@@ -128,7 +144,7 @@ function ProjectCardActions({
             rel="noopener noreferrer"
             className={cn(
               buttonVariants({ variant: "outline", size: "default" }),
-              "gap-1.5 no-underline"
+              "gap-1.5 no-underline max-lg:min-h-11"
             )}
           >
             <span>{messages.workShowcase.visitLive}</span>
@@ -144,7 +160,7 @@ function ProjectCardActions({
             rel="noopener noreferrer"
             className={cn(
               buttonVariants({ variant: "outline", size: "default" }),
-              "gap-1.5 no-underline"
+              "gap-1.5 no-underline max-lg:min-h-11"
             )}
           >
             <span>{messages.workShowcase.viewSource}</span>
@@ -178,6 +194,7 @@ export function WorkShowcase({
   const stackRef = useStickyStackDeck<HTMLDivElement>(14);
   const featured = projects.slice(0, 5);
   const [leadProject, ...gridProjects] = featured;
+  const leadYear = leadProject ? getProjectYear(leadProject) : null;
   const totalCount = Math.max(featured.length, totalPublishedProjects);
 
   return (
@@ -229,7 +246,7 @@ export function WorkShowcase({
               altText={leadProject.coverMedia?.altText}
               depth="card"
               priority
-              className="lg:col-span-6 lg:h-full lg:min-h-[360px]"
+              className="aspect-[16/10] opacity-100 lg:col-span-6 lg:aspect-auto lg:h-full lg:min-h-[360px]"
             />
 
             <div className="flex min-w-0 flex-col gap-4 px-1 py-1 sm:px-2 lg:col-span-6 lg:py-3">
@@ -242,6 +259,11 @@ export function WorkShowcase({
                     leadProject.productTypeBn
                   )}
                 </MonoLabel>
+                {leadYear ? (
+                  <span className="rounded-xs border border-line bg-surface-raised px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                    {leadYear}
+                  </span>
+                ) : null}
                 <StatusBadge data-slot="project-status" tone={leadProject.liveUrl ? "success" : "neutral"}>
                   {getProjectStatusLabel(Boolean(leadProject.liveUrl), locale === "bn")}
                 </StatusBadge>
@@ -262,7 +284,7 @@ export function WorkShowcase({
                     leadProject.roleBn
                   )}
                 </p>
-                <p className="mt-1 text-[14.5px] leading-[1.6] text-ink-soft">
+                <p className="mt-1 text-[14.5px] leading-[1.6] text-ink-soft max-lg:line-clamp-2 lg:line-clamp-none">
                   {pickLocalizedText(
                     locale,
                     leadProject.tagline || leadProject.overview,
@@ -272,7 +294,11 @@ export function WorkShowcase({
               </div>
 
               <LayerStrip layersTouched={leadProject.layersTouched} />
-              <TagList items={leadProject.techStack} max={6} />
+              <TagList
+                items={leadProject.techStack}
+                max={6}
+                className="max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:no-scrollbar max-lg:[&>*]:shrink-0"
+              />
               <ProjectCardActions project={leadProject} />
             </div>
           </SpotlightCard>
@@ -282,6 +308,7 @@ export function WorkShowcase({
             <div className="min-w-0 space-y-8 lg:space-y-10" data-reveal-stagger="">
               {gridProjects.map((project, idx) => {
                 const displayIndex = String(idx + 2).padStart(2, "0");
+                const displayYear = getProjectYear(project);
                 return (
                   <SpotlightCard
                     key={project.slug}
@@ -304,7 +331,7 @@ export function WorkShowcase({
                       altText={project.coverMedia?.altText}
                       depth="card"
                       priority={idx === 0}
-                      className="lg:col-span-6 lg:h-full lg:min-h-[360px]"
+                      className="aspect-[16/10] opacity-100 lg:col-span-6 lg:aspect-auto lg:h-full lg:min-h-[360px]"
                     />
 
                     <div className="flex min-w-0 flex-col gap-3 px-1 lg:col-span-6 lg:py-3">
@@ -317,6 +344,11 @@ export function WorkShowcase({
                             project.productTypeBn
                           )}
                         </MonoLabel>
+                        {displayYear ? (
+                          <span className="rounded-xs border border-line bg-surface-raised px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                            {displayYear}
+                          </span>
+                        ) : null}
                         <StatusBadge data-slot="project-status" tone={project.liveUrl ? "success" : "neutral"}>
                           {getProjectStatusLabel(Boolean(project.liveUrl), locale === "bn")}
                         </StatusBadge>
@@ -337,7 +369,7 @@ export function WorkShowcase({
                             project.roleBn
                           )}
                         </p>
-                        <p className="mt-2 text-[13.5px] leading-[1.58] text-ink-soft">
+                        <p className="mt-2 text-[13.5px] leading-[1.58] text-ink-soft max-lg:line-clamp-2 lg:line-clamp-none">
                           {pickLocalizedText(
                             locale,
                             project.tagline || project.overview,
@@ -347,7 +379,11 @@ export function WorkShowcase({
                       </div>
 
                       <LayerStrip layersTouched={project.layersTouched} />
-                      <TagList items={project.techStack} max={5} />
+                      <TagList
+                        items={project.techStack}
+                        max={5}
+                        className="max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:no-scrollbar max-lg:[&>*]:shrink-0"
+                      />
                       <ProjectCardActions project={project} />
                     </div>
                   </SpotlightCard>

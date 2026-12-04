@@ -89,7 +89,7 @@ export function NowClient({
 
       <section
         aria-label={isBn ? "বর্তমান মনোযোগের ক্ষেত্র" : "Current focus areas"}
-        className="grid grid-cols-1 gap-5 md:grid-cols-3"
+        className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
         data-reveal-stagger=""
       >
         {NOW_BUCKET_ORDER.map((bucketName, index) => {
@@ -174,7 +174,7 @@ export function NowClient({
                   href={primaryEdu.institutionUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 inline-flex items-center gap-1 font-mono text-[11.5px] text-primary-text no-underline hover:underline"
+                  className="mt-2 inline-flex min-h-11 items-center gap-1 font-mono text-[11.5px] text-primary-text no-underline hover:underline"
                 >
                   <span>dcu.ac.bd</span>
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -221,7 +221,7 @@ export function NowClient({
       ) : null}
 
       {/* Bottom Philosophy & Route Handoff */}
-      <SpotlightCard className="mt-6 flex flex-col justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-7">
+      <SpotlightCard className="mt-6 flex flex-col justify-between gap-6 p-6 lg:flex-row lg:items-center lg:p-7">
         <div className="max-w-xl space-y-1.5">
           <MonoLabel tone="muted">{messages.nowPage.operatingRhythm}</MonoLabel>
           <p className="text-[15px] leading-[1.64] text-ink-soft">
@@ -236,7 +236,7 @@ export function NowClient({
             href={siteConfig.contact.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-lg:min-h-11")}
           >
             <WhatsAppIcon className="size-3.5" />
             <span>{messages.contact.whatsappLabel}</span>
@@ -244,7 +244,7 @@ export function NowClient({
           </a>
           <Link
             href="/work"
-            className={cn(buttonVariants({ variant: "ink", size: "sm" }))}
+            className={cn(buttonVariants({ variant: "ink", size: "sm" }), "max-lg:min-h-11")}
           >
             <span>{isBn ? "সব প্রজেক্ট দেখুন" : "Explore work"}</span>
             <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -252,7 +252,7 @@ export function NowClient({
 
           <Link
             href="/story"
-            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-lg:min-h-11")}
           >
             <span>{messages.nav.story}</span>
             <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -260,7 +260,7 @@ export function NowClient({
 
           <Link
             href="/notes"
-            className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+            className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "max-lg:min-h-11")}
           >
             <span>{messages.nav.notes}</span>
           </Link>
