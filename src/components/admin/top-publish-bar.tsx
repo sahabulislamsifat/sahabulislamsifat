@@ -43,15 +43,15 @@ export function TopPublishBar({
     : messages.admin.nav.overview;
 
   return (
-    <header className="sticky top-[10px] z-30">
+    <header className="relative z-30 min-w-0 max-w-full shrink-0">
       <div className="cms-glass flex min-h-[54px] flex-wrap items-center justify-between gap-2.5 rounded-sm border px-3 py-2 sm:flex-nowrap sm:px-4">
         {/* Left: Mobile Drawer Toggle + Clean Breadcrumb */}
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={onOpenMobileSidebar}
             aria-label={messages.admin.openMenu}
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-sm border border-line bg-surface-solid/85 text-foreground hover:border-line-strong lg:hidden"
+            className="inline-flex size-10 min-h-10 min-w-10 shrink-0 items-center justify-center rounded-sm border border-line bg-surface-solid/85 text-foreground hover:border-line-strong sm:size-8 sm:min-h-8 sm:min-w-8 lg:hidden"
           >
             <Menu className="size-4" />
           </button>
@@ -69,7 +69,7 @@ export function TopPublishBar({
           <Link
             href="/admin/changes"
             className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-xs border px-2 py-0.5 font-mono text-[10.5px] transition-colors",
+              "inline-flex min-w-0 max-w-full flex-wrap items-center gap-1.5 rounded-xs border px-2 py-0.5 font-mono text-[10.5px] transition-colors",
               revision.hasUnpublished
                 ? "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-300"
                 : "border-success/35 bg-success/10 text-success"
@@ -78,13 +78,13 @@ export function TopPublishBar({
             <span
               aria-hidden="true"
               className={cn(
-                "size-1.5 rounded-full motion-safe:animate-pulse",
+                "size-1.5 rounded-full",
                 revision.hasUnpublished
-                  ? "bg-amber-500 animate-pulse"
+                  ? "bg-amber-500"
                   : "bg-success"
               )}
             />
-            <span>
+            <span className="min-w-0 whitespace-normal">
               {revision.hasUnpublished
                 ? messages.admin.draftAhead
                 : messages.admin.synced}
@@ -96,13 +96,13 @@ export function TopPublishBar({
         </div>
 
         {/* Right: Single Primary View Live Site CTA + Quick Search + Contextual Save + Publish */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap">
           <a
             href="/"
             target="_blank"
             rel="noopener noreferrer"
             data-testid="top-bar-view-live-site"
-            className="inline-flex h-8 items-center gap-1.5 rounded-xs border border-primary-line bg-primary-soft px-2.5 text-xs leading-none font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+            className="inline-flex h-10 min-h-10 min-w-0 items-center gap-1.5 rounded-xs border border-primary-line bg-primary-soft px-2.5 text-xs leading-none font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground sm:h-8 sm:min-h-8"
           >
             <span>{messages.admin.viewLiveSite}</span>
             <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
@@ -127,7 +127,7 @@ export function TopPublishBar({
               variant="outline"
               disabled={!isDirty || isSaving}
               onClick={() => void triggerSave()}
-              className="h-8 rounded-xs px-2.5 font-mono text-xs leading-none"
+              className="h-10 min-h-10 rounded-xs px-2.5 font-mono text-xs leading-none sm:h-8 sm:min-h-8"
             >
               {isSaving ? (
                 <Loader2 className="size-3.5 animate-spin" />
@@ -145,7 +145,7 @@ export function TopPublishBar({
             size="sm"
             disabled={isPublishing}
             onClick={() => void publishLive()}
-            className="h-8 rounded-xs px-3 font-mono text-xs leading-none"
+            className="h-10 min-h-10 rounded-xs px-3 font-mono text-xs leading-none sm:h-8 sm:min-h-8"
           >
             {isPublishing ? (
               <Loader2 className="size-3.5 animate-spin" />

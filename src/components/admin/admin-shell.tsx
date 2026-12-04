@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { usePathname } from "next/navigation";
 import { AdminCommandPalette } from "@/components/admin/admin-command-palette";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { AdminToastRegion } from "@/components/admin/admin-toast";
@@ -20,11 +21,39 @@ function AdminShellInner({
   signOutAction: () => Promise<void>;
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const mainRef = React.useRef<HTMLElement>(null);
   const { canSave, dismissToast, isDirty, toasts, triggerSave } =
     useAdminWorkspace();
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = React.useState(false);
   const [quickSearchOpen, setQuickSearchOpen] = React.useState(false);
+
+  React.useLayoutEffect(() => {
+    const resetScroll = () => {
+      const scrollOptions: ScrollToOptions = {
+        top: 0,
+        left: 0,
+        behavior: "instant",
+      };
+      mainRef.current?.scrollTo(scrollOptions);
+      (document.scrollingElement as HTMLElement | null)?.scrollTo(scrollOptions);
+      document.documentElement.scrollTo(scrollOptions);
+      document.body.scrollTo(scrollOptions);
+      window.scrollTo(scrollOptions);
+    };
+
+    resetScroll();
+    let secondFrame = 0;
+    const firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(resetScroll);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      if (secondFrame) window.cancelAnimationFrame(secondFrame);
+    };
+  }, [pathname]);
 
   React.useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -48,7 +77,7 @@ function AdminShellInner({
   }, [canSave, isDirty, triggerSave]);
 
   return (
-    <div className="cms-root cms-layout flex min-h-dvh overflow-hidden text-foreground lg:h-dvh lg:min-h-dvh lg:overflow-hidden max-lg:h-auto max-lg:overflow-visible">
+    <div className="cms-root cms-layout flex min-h-dvh overflow-hidden text-foreground lg:h-dvh lg:min-h-0 lg:overflow-hidden max-lg:h-auto max-lg:overflow-visible">
       <AdminSidebar
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
@@ -58,16 +87,17 @@ function AdminShellInner({
         signOutAction={signOutAction}
       />
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:h-full lg:overflow-hidden">
         <TopPublishBar
           onOpenMobileSidebar={() => setMobileDrawerOpen(true)}
           onOpenQuickSearch={() => setQuickSearchOpen(true)}
         />
 
         <main
+          ref={mainRef}
           id="main-content"
           tabIndex={-1}
-          className="admin-scroll relative z-0 mx-auto min-h-0 w-full max-w-[1160px] flex-1 overflow-y-auto px-4 pt-6 pb-20 sm:px-6 sm:pt-7 lg:px-8 max-lg:overflow-visible"
+          className="admin-scroll relative z-0 mx-auto min-h-0 w-full min-w-0 max-w-[1160px] flex-1 overflow-x-clip overflow-y-auto px-4 pt-6 pb-20 sm:px-6 sm:pt-8 lg:px-8 max-lg:overflow-y-visible"
         >
           {children}
         </main>

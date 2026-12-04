@@ -14,12 +14,11 @@ import {
   MonoLabel,
   Section,
   SectionHeading,
-  StatusBadge,
   TagList,
 } from "@/components/ui/portfolio-primitives";
 import type { HomeProject } from "@/lib/home-data";
 import { pickLocalizedText } from "@/lib/i18n/localize";
-import { ARCHITECTURE_LAYERS, getProjectStatusLabel } from "@/lib/project-meta";
+import { ARCHITECTURE_LAYERS } from "@/lib/project-meta";
 import { cn } from "@/lib/utils";
 
 const ProjectShowcaseFrame = dynamic(() =>
@@ -125,14 +124,14 @@ function ProjectCardActions({
         data-card-link=""
         className={cn(
           buttonVariants({ variant: "default", size: "default" }),
-          "relative z-[2] gap-1.5 no-underline after:absolute after:inset-0 after:z-[1] after:content-[''] max-lg:min-h-11"
+          "group/link relative z-[2] gap-1.5 no-underline after:absolute after:inset-0 after:z-[1] after:content-[''] max-lg:min-h-11"
         )}
       >
         <span>{messages.workShowcase.viewCaseStudy}</span>
         <span className="sr-only">, {project.title}</span>
         <ArrowRight
           aria-hidden="true"
-          className="size-3.5 transition-transform duration-300 ease-trace motion-safe:group-hover/card:translate-x-0.5"
+          className="size-3.5 transition-transform duration-200 ease-trace motion-safe:group-hover/link:translate-x-0.5"
         />
       </Link>
 
@@ -144,12 +143,15 @@ function ProjectCardActions({
             rel="noopener noreferrer"
             className={cn(
               buttonVariants({ variant: "outline", size: "default" }),
-              "gap-1.5 no-underline max-lg:min-h-11"
+              "group/live gap-1.5 no-underline max-lg:min-h-11"
             )}
           >
             <span>{messages.workShowcase.visitLive}</span>
             <span className="sr-only">, {project.title}</span>
-            <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-75" />
+            <ArrowUpRight
+              aria-hidden="true"
+              className="size-3.5 opacity-75 transition-transform duration-200 group-hover/live:translate-x-0.5"
+            />
           </a>
         ) : null}
 
@@ -160,12 +162,15 @@ function ProjectCardActions({
             rel="noopener noreferrer"
             className={cn(
               buttonVariants({ variant: "outline", size: "default" }),
-              "gap-1.5 no-underline max-lg:min-h-11"
+              "group/source gap-1.5 no-underline max-lg:min-h-11"
             )}
           >
             <span>{messages.workShowcase.viewSource}</span>
             <span className="sr-only">, {project.title}</span>
-            <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-75" />
+            <ArrowUpRight
+              aria-hidden="true"
+              className="size-3.5 opacity-75 transition-transform duration-200 group-hover/source:translate-x-0.5"
+            />
           </a>
         ) : null}
 
@@ -225,15 +230,13 @@ export function WorkShowcase({
       {leadProject ? (
         <div className="space-y-8 lg:space-y-10">
           <div ref={stackRef} className="relative isolate space-y-8 lg:space-y-10">
-          {/* 01 / 05 Asymmetric Lead Flagship Spotlight */}
+          {/* 01 / 05 Asymmetric Lead Project Spotlight */}
           <SpotlightCard
             as="article"
             data-slot="project-card"
             data-sticky-stack-card=""
             data-poster-host=""
-            data-revealed="true"
-            delegatedSpotlight
-            className="group/card relative flex flex-col gap-5 rounded-sm border border-line bg-surface-solid p-3 shadow-surface transition-[box-shadow,border-color] duration-300 hover:border-primary/45 sm:p-4 lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-6"
+            className="group/card relative flex flex-col gap-5 rounded-sm border border-line bg-surface-solid p-3 shadow-surface transition-[border-color] duration-200 hover:border-primary/45 sm:p-4 lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-6"
           >
             <ArchitecturalCorners />
             <ProjectShowcaseFrame
@@ -264,9 +267,6 @@ export function WorkShowcase({
                     {leadYear}
                   </span>
                 ) : null}
-                <StatusBadge data-slot="project-status" tone={leadProject.liveUrl ? "success" : "neutral"}>
-                  {getProjectStatusLabel(Boolean(leadProject.liveUrl), locale === "bn")}
-                </StatusBadge>
               </div>
 
               <div className="grid min-w-0 gap-2">
@@ -316,9 +316,7 @@ export function WorkShowcase({
                     data-slot="project-card"
                     data-sticky-stack-card=""
                     data-poster-host=""
-                    data-revealed="true"
-                    delegatedSpotlight
-                    className="group/card relative grid min-w-0 grid-cols-1 gap-5 rounded-sm border border-line bg-surface-solid p-3 shadow-raised transition-[box-shadow,border-color] duration-300 hover:border-primary/45 sm:p-4 lg:grid-cols-12 lg:items-stretch lg:gap-6"
+                    className="group/card relative grid min-w-0 grid-cols-1 gap-5 rounded-sm border border-line bg-surface-solid p-3 shadow-raised transition-[border-color] duration-200 hover:border-primary/45 sm:p-4 lg:grid-cols-12 lg:items-stretch lg:gap-6"
                   >
                     <ArchitecturalCorners />
                     <ProjectShowcaseFrame
@@ -349,9 +347,6 @@ export function WorkShowcase({
                             {displayYear}
                           </span>
                         ) : null}
-                        <StatusBadge data-slot="project-status" tone={project.liveUrl ? "success" : "neutral"}>
-                          {getProjectStatusLabel(Boolean(project.liveUrl), locale === "bn")}
-                        </StatusBadge>
                       </div>
 
                       <div>
@@ -397,7 +392,7 @@ export function WorkShowcase({
           <div className="relative z-20 mt-10 bg-background">
             <div
               data-interactive-surface=""
-              className="flex flex-wrap items-center justify-between gap-4 rounded-sm border border-line bg-surface-solid px-4 py-4 shadow-raised transition-[box-shadow,border-color] duration-300 hover:border-primary/45 sm:px-6"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-sm border border-line bg-surface-solid px-4 py-4 shadow-raised transition-[border-color] duration-200 hover:border-primary/45 sm:px-6"
             >
               <div className="min-w-0 space-y-0.5">
                 <MonoLabel tone="accent">{messages.workShowcase.archiveHandoffTitle}</MonoLabel>
@@ -421,7 +416,7 @@ export function WorkShowcase({
       ) : (
         <EmptyState
           level={3}
-          title="Flagship builds are being updated."
+          title="Featured builds are being updated."
           description="Featured projects will appear once published in the Control Plane."
         />
       )}

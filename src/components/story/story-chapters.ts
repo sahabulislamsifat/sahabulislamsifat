@@ -26,7 +26,7 @@ const LAYER_SIGNALS: Record<StoryLayerId, RegExp> = {
   api: /\b(api|apis|express|node\.js|backend|webhooks?|sslcommerz|payment|checkout|full-stack|platform)\b/iu,
   access: /\b(auth|oauth|rbac|role-based|totp|mfa|security|permissions|tenant|isolation)\b/iu,
   data: /\b(postgresql|postgres|prisma|mongodb|database|schema|sql|records|snapshot)\b/iu,
-  release: /\b(ship|shipped|vercel|deployment|production|release|client|agency|real-world)\b/iu,
+  release: /\b(build|built|vercel|deployment|production|release|client|agency|real-world)\b/iu,
 };
 
 export function extractChapterLayers(chapter: PublicStoryChapter): StoryLayerId[] {

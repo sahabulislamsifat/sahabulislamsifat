@@ -6,7 +6,7 @@ import {
 } from "@/lib/validations";
 
 export const PORTFOLIO_CACHE_TAG = "portfolio" as const;
-const PORTFOLIO_CACHE_SCHEMA_VERSION = "v3" as const;
+const PORTFOLIO_CACHE_SCHEMA_VERSION = "v5" as const;
 const FIELD_NOTE_CACHE_VERSION = "v3" as const;
 
 const PUBLIC_REVALIDATE_PATHS = [

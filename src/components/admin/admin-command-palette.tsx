@@ -234,7 +234,7 @@ export function AdminCommandPalette({
             onKeyDown={handleKeyDown}
             placeholder={text.placeholder}
             aria-label={text.searchLabel}
-            className="h-7 w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+            className="h-10 min-h-10 w-full min-w-0 bg-transparent text-base text-foreground placeholder:text-muted-foreground focus:outline-none sm:h-8 sm:min-h-8 sm:text-sm"
           />
         </div>
 

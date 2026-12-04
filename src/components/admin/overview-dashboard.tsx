@@ -19,16 +19,18 @@ import { TechBrandIcon } from "@/components/chrome/chrome-icons";
 import { formatAdminRelativeTime } from "@/components/admin/admin-formatters";
 import { AdminChartViewSwitch } from "@/components/admin/admin-segmented-controls";
 import { AdminFrostedCard, AdminWorkspaceHeader } from "@/components/admin/admin-ui";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import { TrafficAreaChart } from "@/components/admin/traffic-area-chart";
 import { useAdminWorkspace } from "@/components/admin/admin-workspace-context";
 import { useLocale } from "@/components/providers/locale-provider";
 import type { AdminOverviewPayload } from "@/lib/admin-data";
 
 export function OverviewDashboard({ initialData }: { initialData: AdminOverviewPayload }) {
-  const { revision, hitsToday } = useAdminWorkspace();
+  const { hitsToday } = useAdminWorkspace();
   const { locale, messages } = useLocale();
   const [viewMode, setViewMode] = React.useState<"chart" | "table">("chart");
   const overview = messages.admin.overview;
+  const numberLocale = locale === "bn" ? "bn-BD" : "en-US";
   const portfolioTotal = initialData.publishedProjects + initialData.publishedNotes + initialData.publishedCertificates + initialData.publishedVideos;
   const number = (value: number) => new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-US").format(value);
 
@@ -50,36 +52,22 @@ export function OverviewDashboard({ initialData }: { initialData: AdminOverviewP
         description={messages.admin.overview.description}
       />
 
-      <section aria-label={locale === "bn" ? "অ্যাডমিন কেপিআই" : "Admin KPIs"} className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Link href="/admin/changes" className="block min-w-0">
-          <AdminFrostedCard className="h-full p-4 transition-colors hover:border-primary-line">
-            <div className="text-xs font-medium text-muted-foreground">{overview.releaseSync}</div>
-            <div className="mt-2 flex items-center gap-2 text-xl leading-tight font-semibold text-foreground">
-              <span aria-hidden="true" className={revision.hasUnpublished ? "size-2 rounded-full bg-amber-500" : "size-2 rounded-full bg-success"} />
-              <span>{revision.hasUnpublished ? messages.admin.draftAhead : messages.admin.synced}</span>
-            </div>
-            <div className="mt-2 flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-ink-soft tabular-nums">
-              <GitCompare className="size-3 text-primary-text" />
-              <span>Draft r{revision.draftRevision} · Live r{revision.liveRevision}</span>
-            </div>
-          </AdminFrostedCard>
-        </Link>
-
+      <section aria-label={locale === "bn" ? "অ্যাডমিন কেপিআই" : "Admin KPIs"} className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <Link href="/admin/telemetry" className="block min-w-0">
           <AdminFrostedCard className="h-full p-4 transition-colors hover:border-primary-line">
             <div className="text-xs font-medium text-muted-foreground">{overview.visitorHits}</div>
-            <div className="mt-2 text-[28px] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums">{number(hitsToday)}</div>
-            <div className="mt-2 font-mono text-[11px] text-ink-soft tabular-nums">{overview.dhakaToday} · {number(initialData.totalViews)} / {initialData.range}</div>
+            <div className="mt-2 text-[28px] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums"><AnimatedNumber value={number(hitsToday)} locale={numberLocale} /></div>
+            <div className="mt-2 font-mono text-[11px] text-ink-soft tabular-nums">{overview.dhakaToday} · <AnimatedNumber value={number(initialData.totalViews)} locale={numberLocale} /> / {initialData.range}</div>
           </AdminFrostedCard>
         </Link>
 
         <Link href="/admin/projects" className="block min-w-0">
           <AdminFrostedCard className="h-full p-4 transition-colors hover:border-primary-line">
             <div className="text-xs font-medium text-muted-foreground">{overview.publishedPortfolio}</div>
-            <div className="mt-2 text-[28px] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums">{number(portfolioTotal)}</div>
+            <div className="mt-2 text-[28px] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums"><AnimatedNumber value={number(portfolioTotal)} locale={numberLocale} /></div>
             <div className="mt-2 space-y-1 font-mono text-[10px] leading-relaxed text-ink-soft tabular-nums">
-              <div>{number(initialData.publishedProjects)} {overview.projectsSuffix} · {number(initialData.publishedNotes)} {overview.notesSuffix}</div>
-              <div>{number(initialData.publishedCertificates)} {overview.credentialsSuffix} · {number(initialData.publishedVideos)} {overview.videosSuffix} · {number(initialData.activeVentures)} {locale === "bn" ? "টি উদ্যোগ" : "ventures"}</div>
+              <div><AnimatedNumber value={number(initialData.publishedProjects)} locale={numberLocale} /> {overview.projectsSuffix} · <AnimatedNumber value={number(initialData.publishedNotes)} locale={numberLocale} /> {overview.notesSuffix}</div>
+              <div><AnimatedNumber value={number(initialData.publishedCertificates)} locale={numberLocale} /> {overview.credentialsSuffix} · <AnimatedNumber value={number(initialData.publishedVideos)} locale={numberLocale} /> {overview.videosSuffix} · <AnimatedNumber value={number(initialData.activeVentures)} locale={numberLocale} /> {locale === "bn" ? "টি উদ্যোগ" : "ventures"}</div>
             </div>
           </AdminFrostedCard>
         </Link>
@@ -90,9 +78,9 @@ export function OverviewDashboard({ initialData }: { initialData: AdminOverviewP
               <CheckCircle2 className="size-3.5 text-success" />
               <span>{overview.infrastructureHealth}</span>
             </div>
-            <div className="mt-2 flex items-baseline gap-2 text-[26px] leading-none font-semibold text-foreground tabular-nums"><span>{number(initialData.databaseStats.latencyMs)} ms</span></div>
+            <div className="mt-2 flex items-baseline gap-2 text-[26px] leading-none font-semibold text-foreground tabular-nums"><span><AnimatedNumber value={number(initialData.databaseStats.latencyMs)} locale={numberLocale} suffix=" ms" /></span></div>
             <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10.5px] text-ink-soft tabular-nums">
-              <span className="inline-flex items-center gap-1"><TechBrandIcon name="PostgreSQL" size={13} /><span>{number(initialData.databaseStats.totalRows)} {overview.rows}</span></span>
+              <span className="inline-flex items-center gap-1"><TechBrandIcon name="PostgreSQL" size={13} /><span><AnimatedNumber value={number(initialData.databaseStats.totalRows)} locale={numberLocale} /> {overview.rows}</span></span>
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1"><TechBrandIcon name="Cloudflare R2" size={13} /><span>{initialData.mediaStats.configured ? overview.r2Active : overview.r2Off}</span></span>
             </div>

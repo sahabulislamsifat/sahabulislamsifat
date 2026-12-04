@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Popover as PopoverPrimitive } from "radix-ui";
+import { Moon, Sun } from "lucide-react";
 import { ThemeModeGlyph } from "@/components/chrome/chrome-icons";
 import { MenuIndicator, MenuSurface } from "@/components/ui/portfolio-primitives";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -66,9 +67,10 @@ export function ThemeAccentPopover({
             className
           )}
         >
-          <ThemeModeGlyph mode={themeMode} className="size-[18px]" />
+          <Sun className="hidden h-4 w-4 shrink-0 dark:block" aria-hidden="true" />
+          <Moon className="block h-4 w-4 shrink-0 dark:hidden" aria-hidden="true" />
           <span
-          className="absolute right-[7px] bottom-[7px] size-2 rounded-full ring-2 ring-paper"
+            className="absolute right-[7px] bottom-[7px] h-2 w-2 shrink-0 rounded-full ring-2 ring-paper"
             style={{ background: "var(--theme-accent)" }}
             aria-hidden="true"
           />

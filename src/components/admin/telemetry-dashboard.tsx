@@ -31,6 +31,7 @@ import {
   AdminNestedWell,
   AdminWorkspaceHeader,
 } from "@/components/admin/admin-ui";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import { useAdminWorkspace } from "@/components/admin/admin-workspace-context";
 import { TechBrandIcon } from "@/components/chrome/chrome-icons";
 import { TrafficAreaChart } from "@/components/admin/traffic-area-chart";
@@ -55,6 +56,7 @@ export function TelemetryDashboard({
 }) {
   const { notify } = useAdminWorkspace();
   const { locale, messages } = useLocale();
+  const numberLocale = locale === "bn" ? "bn-BD" : "en-US";
   const text = messages.admin.systemAnalytics;
   const [data, setData] = React.useState(initialData);
   const [range, setRange] = React.useState<TrafficRange>(initialData.range);
@@ -140,7 +142,7 @@ export function TelemetryDashboard({
         title={text.title}
         description={text.description}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             {loading ? (
               <Loader2
                 aria-label={text.loading}
@@ -169,7 +171,7 @@ export function TelemetryDashboard({
             {text.pageViews.replace("{range}", range)}
           </div>
           <div className="mt-2 text-[28px] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums">
-            {data.totalViews}
+            <AnimatedNumber value={data.totalViews} locale={numberLocale} />
           </div>
           <div className="mt-2 font-mono text-[11.5px] text-ink-soft tabular-nums">
             {text.hitsAndPaths.replace("{hits}", String(data.hitsToday)).replace("{paths}", String(data.uniquePaths))}
@@ -181,18 +183,18 @@ export function TelemetryDashboard({
             {text.deviceSplit}
           </div>
           <div className="mt-2 flex items-baseline gap-2 text-[26px] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums">
-            <span>{desktopRow?.sharePct ?? 0}%</span>
+            <span><AnimatedNumber value={desktopRow?.sharePct ?? 0} locale={numberLocale} suffix="%" /></span>
             <span className="text-base font-normal text-muted-foreground">/</span>
-            <span>{mobileRow?.sharePct ?? 0}%</span>
+            <span><AnimatedNumber value={mobileRow?.sharePct ?? 0} locale={numberLocale} suffix="%" /></span>
           </div>
           <div className="mt-2 flex items-center gap-3 font-mono text-[11.5px] text-ink-soft tabular-nums">
             <span className="inline-flex items-center gap-1">
               <Laptop className="size-3 text-primary-text" />
-              {desktopRow?.views ?? 0}
+              <AnimatedNumber value={desktopRow?.views ?? 0} locale={numberLocale} />
             </span>
             <span className="inline-flex items-center gap-1">
               <Smartphone className="size-3 text-primary-text" />
-              {mobileRow?.views ?? 0}
+              <AnimatedNumber value={mobileRow?.views ?? 0} locale={numberLocale} />
             </span>
           </div>
         </AdminFrostedCard>
@@ -203,7 +205,11 @@ export function TelemetryDashboard({
             <span>{text.databaseLatency}</span>
           </div>
           <div className="mt-2 text-[28px] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums">
-            {data.databaseStats.latencyMs} ms
+            <AnimatedNumber
+              value={data.databaseStats.latencyMs}
+              locale={numberLocale}
+              suffix=" ms"
+            />
           </div>
           <div className="mt-2 font-mono text-[11.5px] text-ink-soft tabular-nums">
             {text.totalRecords.replace("{rows}", String(data.databaseStats.totalRows)).replace("{tables}", "13")}
@@ -216,7 +222,10 @@ export function TelemetryDashboard({
             <span>{text.storage}</span>
           </div>
           <div className="mt-2 text-[28px] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums">
-            {formatAdminBytes(data.mediaStats.totalBytes)}
+            <AnimatedNumber
+              value={formatAdminBytes(data.mediaStats.totalBytes)}
+              locale={numberLocale}
+            />
           </div>
           <div className="mt-2 font-mono text-[11.5px] text-ink-soft tabular-nums">
             {text.objectsStatus.replace("{objects}", String(data.mediaStats.totalObjects)).replace("{status}", data.mediaStats.configured ? text.r2Active : text.unconfigured)}
@@ -344,7 +353,7 @@ export function TelemetryDashboard({
           <div className="mb-3.5 flex items-center justify-between border-b border-line pb-3">
             <div className="flex items-center gap-2">
               <Route className="size-4 text-primary-text" />
-              <h2 className="text-[15px] font-semibold text-foreground">
+              <h2 className="min-w-0 break-words text-[15px] font-semibold text-foreground">
                 {text.topRoutes.replace("{range}", range)}
               </h2>
             </div>
@@ -674,7 +683,7 @@ export function TelemetryDashboard({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2.5">
             <span
               className={cn(
                 "rounded-xs border px-2 py-0.5 font-mono text-[11px]",
@@ -691,7 +700,7 @@ export function TelemetryDashboard({
             </span>
 
             {data.github.status !== "unavailable" && data.github.lastSyncedAt ? (
-              <span className="font-mono text-[10.5px] text-muted-foreground tabular-nums">
+              <span className="min-w-0 max-w-full text-right font-mono text-[10.5px] text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
                 {messages.github.lastSynced}: {new Intl.DateTimeFormat(
                   locale === "bn" ? "bn-BD" : "en-US",
                   {
@@ -707,7 +716,7 @@ export function TelemetryDashboard({
               type="button"
               onClick={() => void handleSyncGitHub()}
               disabled={syncingGithub}
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xs border border-line-strong bg-surface-raised px-3 font-mono text-[11.5px] font-medium text-foreground transition-colors hover:border-primary-text/50 hover:text-primary-text disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-10 min-h-10 cursor-pointer items-center gap-1.5 rounded-xs border border-line-strong bg-surface-raised px-3 font-mono text-[11.5px] font-medium text-foreground transition-colors hover:border-primary-text/50 hover:text-primary-text disabled:cursor-not-allowed disabled:opacity-60 sm:h-8 sm:min-h-8"
             >
               {syncingGithub ? (
                 <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -723,14 +732,14 @@ export function TelemetryDashboard({
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="grid grid-cols-3 gap-3 lg:col-span-5">
+        <div className="mt-4 grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="grid min-w-0 grid-cols-3 gap-3 lg:col-span-5">
             <AdminNestedWell className="p-3">
               <div className="text-[11px] text-muted-foreground">
                 {messages.github.publicRepos}
               </div>
               <div className="mt-1 font-mono text-xl font-semibold text-foreground tabular-nums">
-                {data.github.publicRepos}
+                <AnimatedNumber value={data.github.publicRepos} locale={numberLocale} />
               </div>
             </AdminNestedWell>
             <AdminNestedWell className="p-3">
@@ -738,7 +747,7 @@ export function TelemetryDashboard({
                 {messages.github.followers}
               </div>
               <div className="mt-1 font-mono text-xl font-semibold text-foreground tabular-nums">
-                {data.github.followers}
+                <AnimatedNumber value={data.github.followers} locale={numberLocale} />
               </div>
             </AdminNestedWell>
             <AdminNestedWell className="p-3">
@@ -746,15 +755,15 @@ export function TelemetryDashboard({
                 {messages.github.following}
               </div>
               <div className="mt-1 font-mono text-xl font-semibold text-foreground tabular-nums">
-                {data.github.following}
+                <AnimatedNumber value={data.github.following} locale={numberLocale} />
               </div>
             </AdminNestedWell>
           </div>
 
-          <AdminNestedWell className="p-3 lg:col-span-7">
+          <AdminNestedWell className="min-w-0 overflow-hidden p-3 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
               <span>{messages.github.activityTitle}</span>
-              <span className="font-mono tabular-nums">
+              <span className="min-w-0 max-w-full text-right font-mono tabular-nums [overflow-wrap:anywhere]">
                 {messages.github.lastSynced}:{" "}
                 {formatAdminTimestamp(new Date(data.github.fetchedAt), locale)}
               </span>
@@ -765,16 +774,16 @@ export function TelemetryDashboard({
                 {messages.github.noPublicEvents}
               </p>
             ) : (
-              <ul className="m-0 mt-2 grid list-none gap-1.5 p-0 text-xs">
+              <ul className="m-0 mt-2 grid min-w-0 list-none gap-1.5 p-0 text-xs">
                 {data.github.recentEvents.slice(0, 3).map((ev) => (
                   <li
                     key={ev.id}
-                    className="flex items-center justify-between gap-2 font-mono"
+                    className="flex min-w-0 items-start justify-between gap-2 font-mono"
                   >
-                    <span className="truncate text-foreground">
+                    <span className="min-w-0 flex-1 truncate text-foreground">
                       {ev.type} · {ev.repoName}
                     </span>
-                    <span className="shrink-0 text-[10.5px] text-muted-foreground tabular-nums">
+                    <span className="shrink-0 whitespace-nowrap text-[10.5px] text-muted-foreground tabular-nums">
                       {formatAdminRelativeTime(ev.createdAt, locale)}
                     </span>
                   </li>

@@ -369,7 +369,7 @@ export function ProjectsManager({
       if (!result.ok || !result.data.project) {
         notify(
           "error",
-          result.ok ? "Unable to toggle Mobile Showcase status." : result.error
+          result.ok ? "Unable to toggle Device Stage status." : result.error
         );
         return;
       }
@@ -389,11 +389,11 @@ export function ProjectsManager({
       if (result.data.revision) applyRevisionUpdate(result.data.revision);
       notify(
         "success",
-        `${updated.title}: ${updated.showInMobileShowcase ? "Added to Mobile Showcase" : "Removed from Mobile Showcase"} (pending publish).`
+        `${updated.title}: ${updated.showInMobileShowcase ? "Added to Device Stage" : "Removed from Device Stage"} (pending publish).`
       );
       router.refresh();
     } catch {
-      notify("error", "Unexpected error updating Mobile Showcase status.");
+      notify("error", "Unexpected error updating Device Stage status.");
     } finally {
       setBusyId(null);
     }
@@ -527,14 +527,14 @@ export function ProjectsManager({
 
                 <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-line/60 pt-2">
                   <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
-                    {isBn ? project.productTypeBn || copy(project.productType) : project.productType} · {copy(project.featured ? "Flagship" : "Archive")}
+                    {isBn ? project.productTypeBn || copy(project.productType) : project.productType} · {copy(project.featured ? "Featured" : "Archive")}
                   </span>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       role="switch"
                       aria-checked={project.showInMobileShowcase}
-                      aria-label={copy(`Show in Mobile Showcase for ${project.title}`)}
+                      aria-label={copy(`Show in Device Stage for ${project.title}`)}
                       disabled={Boolean(busyId)}
                       onClick={() => void handleToggleMobileShowcase(project)}
                       className={cn(
@@ -901,7 +901,7 @@ export function ProjectsManager({
 
               <div className="flex items-center justify-between rounded-sm border border-line bg-(--cms-well) px-3.5 py-2.5">
                 <span className="text-xs font-medium text-foreground">
-                  {copy("Show in Mobile Showcase")}
+                  {copy("Show in Device Stage")}
                 </span>
                 <Switch
                   checked={form.showInMobileShowcase}

@@ -458,7 +458,7 @@ export function MediaGrid({
                       }
               placeholder={copy("Accessible alt description...")}
               aria-label={copy(`Alt text for ${asset.filename}`)}
-                      className="h-9 text-xs"
+                      className="h-11 min-h-11 text-base sm:text-sm"
                     />
                     <Button
                       type="button"

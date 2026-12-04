@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return buildPublicPageMetadata({
     title: "Resume",
-    description: `Curriculum vitae, production roles, Dhaka Central University education, shipped builds, and engineering capabilities of ${siteConfig.identity.fullName}.`,
+    description: `Curriculum vitae, production roles, Dhaka Central University education, production systems, and engineering capabilities of ${siteConfig.identity.fullName}.`,
     path: "/resume",
     siteConfig,
     siteUrl,

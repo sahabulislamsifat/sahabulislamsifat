@@ -3,7 +3,6 @@ import { LinksDirectory } from "@/components/links/links-directory";
 import { LocalizedPageHeader } from "@/components/shared/localized-page-header";
 import { PageShell } from "@/components/ui/portfolio-primitives";
 import { resolveSurfaceImageUrl } from "@/lib/avatar";
-import { getGitHubSnapshot } from "@/lib/github";
 import { getLinksPageData } from "@/lib/public-pages-data";
 import { buildPublicPageMetadata, getLiveSeoContext } from "@/lib/seo";
 import { BN_MESSAGES, EN_MESSAGES } from "@/lib/i18n/messages";
@@ -13,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return buildPublicPageMetadata({
     title: "Links",
-    description: `Direct channels, repositories, and shipped web platforms maintained by ${siteConfig.identity.fullName}.`,
+    description: `Direct channels, repositories, and production web platforms built by ${siteConfig.identity.fullName}.`,
     path: "/links",
     siteConfig,
     siteUrl,
@@ -23,10 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 export default async function LinksPage() {
-  const [{ siteConfig, profileLinks, visitorCount }, githubSnapshot] = await Promise.all([
-    getLinksPageData(),
-    getGitHubSnapshot(),
-  ]);
+  const { siteConfig, profileLinks, visitorCount } = await getLinksPageData();
 
   return (
     <PageShell width="wide" spacing="compact" data-page="links">
@@ -54,7 +50,6 @@ export default async function LinksPage() {
         siteUrl={siteConfig.seo.siteUrl}
         profileLinks={profileLinks}
         visitorCount={visitorCount}
-        githubSnapshot={githubSnapshot}
       />
     </PageShell>
   );

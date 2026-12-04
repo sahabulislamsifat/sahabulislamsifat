@@ -299,14 +299,16 @@ export function StoryNowManager({
       />
 
       <Tabs defaultValue="story" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="story">
+        <TabsList className="max-w-full flex-nowrap justify-start overflow-x-auto no-scrollbar">
+          <TabsTrigger value="story" className="flex-none shrink-0">
             Story Chapters ({chapters.length})
           </TabsTrigger>
-          <TabsTrigger value="now">
+          <TabsTrigger value="now" className="flex-none shrink-0">
             Now Entries ({nowEntries.length})
           </TabsTrigger>
-          <TabsTrigger value="biography">Biography &amp; Community</TabsTrigger>
+          <TabsTrigger value="biography" className="flex-none shrink-0">
+            Biography &amp; Community
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="story" className="space-y-4">

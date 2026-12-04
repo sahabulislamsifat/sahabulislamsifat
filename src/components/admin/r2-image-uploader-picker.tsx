@@ -169,7 +169,7 @@ export function R2ImageUploaderPicker({
             value={singleValue}
             onChange={(event) => onChange(event.target.value)}
             placeholder={copy("https://... or /images/...")}
-            className="min-w-0 flex-1 font-mono text-xs"
+            className="min-w-0 flex-1 font-mono text-base sm:text-sm"
           />
         )}
         <input
@@ -232,7 +232,7 @@ export function R2ImageUploaderPicker({
         <div className="cms-nested space-y-3 p-3">
           <div className="flex items-center gap-2">
             <Search className="size-3.5 shrink-0 text-muted-foreground" />
-            <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={copy("Search media library")} className="h-9 min-w-0" />
+            <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={copy("Search media library")} className="min-w-0" />
             <Button type="button" size="icon-xs" variant="ghost" aria-label={copy("Close media library")} onClick={() => setOpen(false)}><X className="size-3.5" /></Button>
           </div>
           {loading ? <div className="flex items-center gap-2 py-4 text-xs text-muted-foreground"><Loader2 className="size-3.5 animate-spin" />{copy("Refreshing media library…")}</div> : null}

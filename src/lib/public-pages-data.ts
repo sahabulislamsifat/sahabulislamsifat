@@ -752,11 +752,13 @@ export async function getLinksPageData(): Promise<{
     };
   }
 
+  const visitorCountPromise = getPublicVisitorCount();
+
   try {
     const [{ payload }, profileLinks, visitorCount] = await Promise.all([
       configPromise,
       getProfileLinks(),
-      getPublicVisitorCount(),
+      visitorCountPromise,
     ]);
     return {
       siteConfig: payload,
@@ -777,11 +779,14 @@ export async function getLinksPageData(): Promise<{
           : getFallbackProfileLinks(),
     };
   } catch {
-    const { payload } = await configPromise;
+    const [{ payload }, visitorCount] = await Promise.all([
+      configPromise,
+      visitorCountPromise,
+    ]);
     return {
       siteConfig: payload,
       profileLinks: getFallbackProfileLinks(),
-      visitorCount: 0,
+      visitorCount,
     };
   }
 }
@@ -804,11 +809,13 @@ export async function getNowPageData(): Promise<{
     };
   }
 
+  const visitorCountPromise = getPublicVisitorCount();
+
   try {
     const [{ payload, publishedAt }, entries, visitorCount] = await Promise.all([
       configPromise,
       getNowEntries(),
-      getPublicVisitorCount(),
+      visitorCountPromise,
     ]);
     return {
       siteConfig: payload,
@@ -827,12 +834,15 @@ export async function getNowPageData(): Promise<{
           : getFallbackNowEntries(),
     };
   } catch {
-    const { payload, publishedAt } = await configPromise;
+    const [{ payload, publishedAt }, visitorCount] = await Promise.all([
+      configPromise,
+      visitorCountPromise,
+    ]);
     return {
       siteConfig: payload,
       publishedAt,
       entries: getFallbackNowEntries(),
-      visitorCount: 0,
+      visitorCount,
     };
   }
 }

@@ -51,7 +51,7 @@ model Project {
   role           String
   category             ProjectCategory
   productType          String          @default("Web Application")
-  statusLabel          String          // e.g., "Engineered Platform", "Live", "Shipped", "Architecture Case Study"
+  statusLabel          String          // e.g., "Engineered Platform", "Live", "Built", "Architecture Case Study"
   previewVariant       String          // "booking" | "sneaker3d" | "agency" | "marketplace" | "bidding"
   liveUrl              String?
   repoUrl              String?

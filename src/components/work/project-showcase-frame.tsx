@@ -38,20 +38,20 @@ const TENANT_ROLE_VIEWS: Record<
   Merchant: {
     roleBn: "মার্চেন্ট",
     host: "bids.dhakaestates.tld",
-    metricLabel: "Live Auction Lot #408",
-    metricLabelBn: "লাইভ নিলাম লট #408",
+    metricLabel: "Auction Lot #408",
+    metricLabelBn: "নিলাম লট #408",
     metricValue: "$432,500",
     items: [
       {
         label: "Custom domain TLS + host routing",
         labelBn: "কাস্টম ডোমেইন TLS + হোস্ট রাউটিং",
-        state: "Active",
-        stateBn: "সক্রিয়",
+        state: "Ready",
+        stateBn: "প্রস্তুত",
         accent: true,
       },
       {
-        label: "Live bid stream (14 verified bidders)",
-        labelBn: "লাইভ বিড স্ট্রিম (১৪ যাচাইকৃত বিডার)",
+        label: "Bid stream (14 verified bidders)",
+        labelBn: "বিড স্ট্রিম (১৪ যাচাইকৃত বিডার)",
         state: "00:18:42",
         stateBn: "00:18:42",
       },
@@ -66,8 +66,8 @@ const TENANT_ROLE_VIEWS: Record<
   Admin: {
     roleBn: "অ্যাডমিন",
     host: "ops.auction-core.internal",
-    metricLabel: "Active Storefronts",
-    metricLabelBn: "সক্রিয় স্টোরফ্রন্ট",
+    metricLabel: "Storefronts",
+    metricLabelBn: "স্টোরফ্রন্ট",
     metricValue: "28 Tenants",
     metricValueBn: "২৮ টেন্যান্ট",
     items: [
@@ -204,7 +204,6 @@ export function ProjectShowcaseFrame({
       data-slot="project-poster"
       data-interactive-surface=""
       data-reveal=""
-      data-revealed="true"
       onPointerMove={handlePointerMove}
       className={cn(
         "group/stage relative flex w-full flex-col overflow-hidden rounded-xs border border-line-strong/80 bg-[#0d0e11] text-white shadow-raised",

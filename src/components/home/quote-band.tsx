@@ -49,8 +49,9 @@ export function QuoteBand({
       <figure
         data-slot="testimonial"
         data-interactive-surface=""
+        data-spotlight=""
         data-reveal=""
-        className="relative isolate m-0 min-w-0 overflow-hidden rounded-sm border border-line bg-surface-solid px-6 py-8 shadow-raised sm:px-10 sm:py-12"
+        className="relative isolate m-0 min-w-0 overflow-hidden rounded-sm border border-line bg-surface-solid px-6 py-8 shadow-raised transition-colors duration-200 sm:px-10 sm:py-12"
       >
         <ArchitecturalCorners />
         <div

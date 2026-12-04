@@ -14,7 +14,6 @@ import {
   MonoLabel,
   Section,
   StatusDot,
-  TraceLine,
   useCopyToClipboard,
 } from "@/components/ui/portfolio-primitives";
 import type { ChromeProfileLinkSummary } from "@/lib/chrome-data";
@@ -135,7 +134,7 @@ export function ContactSplitCard({
   profileLinks: ChromeProfileLinkSummary[];
 }) {
   const { locale, messages } = useLocale();
-  const spotlight = useSpotlight<HTMLDivElement>({ size: 640 });
+  const spotlight = useSpotlight({ size: 640 });
   const reachLinks = profileLinks
     .filter(
       (link) =>
@@ -158,18 +157,20 @@ export function ContactSplitCard({
         {...spotlight}
         data-interactive-surface=""
         data-reveal=""
-        className="relative isolate min-w-0 overflow-hidden rounded-sm border border-line bg-surface-solid px-[clamp(24px,6vw,88px)] pt-[clamp(40px,6vw,88px)] pb-[clamp(32px,5vw,72px)] shadow-surface"
+        className="group/contact relative isolate min-w-0 overflow-hidden rounded-sm border border-line bg-surface-solid px-[clamp(24px,6vw,88px)] pt-[clamp(40px,6vw,88px)] pb-[clamp(32px,5vw,72px)] shadow-surface transition-[border-color,box-shadow] duration-200"
       >
         <ArchitecturalCorners />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70%] bg-[radial-gradient(60%_80%_at_85%_0%,color-mix(in_srgb,var(--theme-accent)_12%,transparent),transparent_70%)]"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70%] bg-[radial-gradient(60%_80%_at_85%_0%,color-mix(in_srgb,var(--theme-accent)_12%,transparent),transparent_70%)] opacity-55 transition-opacity duration-300 motion-reduce:transition-none group-hover/contact:opacity-90 group-focus-within/contact:opacity-90"
         />
-        <TraceLine
-          orientation="horizontal"
-          duration={6}
-          restAt={0.62}
-          className="absolute inset-x-[clamp(24px,6vw,88px)] top-0 w-auto"
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-[clamp(24px,6vw,88px)] top-0 z-10 h-px origin-center scale-x-75 opacity-60 transition-[opacity,scale] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover/contact:scale-x-100 group-hover/contact:opacity-100 group-focus-within/contact:scale-x-100 group-focus-within/contact:opacity-100"
+          style={{
+            background:
+              "linear-gradient(90deg, transparent, color-mix(in srgb, var(--theme-accent) 42%, transparent) 18%, var(--theme-highlight) 50%, color-mix(in srgb, var(--theme-accent) 42%, transparent) 82%, transparent)",
+          }}
         />
 
         <div className="grid min-w-0 gap-x-[clamp(40px,5.5vw,84px)] gap-y-10 lg:grid-cols-[minmax(0,6.2fr)_minmax(0,4.8fr)]">
@@ -218,7 +219,13 @@ export function ContactSplitCard({
                   {locale === "bn" ? "কাজের অবস্থান" : "Availability"}
                 </dt>
                 <dd className="m-0 mt-2 flex items-start gap-2.5 text-[15.5px] leading-snug text-ink-soft">
-                  <StatusDot className="mt-[0.45em]" />
+                  <span
+                    aria-hidden="true"
+                    className="relative mt-[0.45em] flex size-2 shrink-0"
+                  >
+                    <span className="absolute inset-0 rounded-full bg-primary opacity-45 motion-safe:animate-ping motion-reduce:animate-none" />
+                    <StatusDot className="relative z-10" />
+                  </span>
                   <span>
                     {locale === "bn" ? "ঢাকা, বাংলাদেশ" : "Dhaka, Bangladesh"}
                     <br />

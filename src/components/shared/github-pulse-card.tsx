@@ -3,7 +3,8 @@
 import { ArrowUpRight, GitBranch, GitCommitHorizontal, Star } from "lucide-react";
 import { SpotlightCard } from "@/components/motion/home-motion";
 import { useLocale } from "@/components/providers/locale-provider";
-import { MonoLabel, StatusBadge, TagList } from "@/components/ui/portfolio-primitives";
+import { AnimatedNumber } from "@/components/ui/animated-number";
+import { MonoLabel, TagList } from "@/components/ui/portfolio-primitives";
 import type { GitHubPublicEventItem, GitHubSnapshot } from "@/lib/github";
 
 function formatEventTime(iso: string, isBn: boolean): string {
@@ -45,7 +46,6 @@ export function GitHubPulseCard({
 }) {
   const { locale, messages } = useLocale();
   const isBn = locale === "bn";
-  const isLive = snapshot.status === "live";
   const hasSnapshot = snapshot.status !== "unavailable";
   const snapshotTime = formatSnapshotTime(snapshot.lastSyncedAt, isBn);
   const fallbackReason = snapshot.fallbackReason ?? "unavailable";
@@ -57,13 +57,6 @@ export function GitHubPulseCard({
           <GitBranch className="size-4" aria-hidden="true" />
           <MonoLabel tone="accent">{messages.github.pulseEyebrow}</MonoLabel>
         </div>
-        <StatusBadge tone={isLive ? "accent" : "neutral"}>
-          {isLive
-            ? messages.github.statusLive
-            : hasSnapshot
-              ? messages.github.statusCachedFallback
-              : messages.github.statusUnavailable}
-        </StatusBadge>
       </div>
 
       {hasSnapshot && snapshotTime ? (
@@ -106,7 +99,10 @@ export function GitHubPulseCard({
               data-numeric=""
               className="mt-1 font-mono text-lg font-semibold text-foreground tabular-nums"
             >
-              {snapshot.publicRepos}
+              <AnimatedNumber
+                value={snapshot.publicRepos}
+                locale={isBn ? "bn-BD" : "en-US"}
+              />
             </dd>
           </div>
           <div className="rounded-xs border border-line bg-surface-raised p-3">
@@ -117,7 +113,10 @@ export function GitHubPulseCard({
               data-numeric=""
               className="mt-1 font-mono text-lg font-semibold text-foreground tabular-nums"
             >
-              {snapshot.followers}
+              <AnimatedNumber
+                value={snapshot.followers}
+                locale={isBn ? "bn-BD" : "en-US"}
+              />
             </dd>
           </div>
           <div className="rounded-xs border border-line bg-surface-raised p-3">
@@ -128,7 +127,10 @@ export function GitHubPulseCard({
               data-numeric=""
               className="mt-1 font-mono text-lg font-semibold text-foreground tabular-nums"
             >
-              {snapshot.following}
+              <AnimatedNumber
+                value={snapshot.following}
+                locale={isBn ? "bn-BD" : "en-US"}
+              />
             </dd>
           </div>
         </dl>

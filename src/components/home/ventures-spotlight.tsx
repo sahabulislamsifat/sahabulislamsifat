@@ -161,11 +161,6 @@ export function VenturesSpotlight({
           card.period,
           card.periodBn
         );
-        const displaySummary = pickLocalizedText(
-          locale,
-          card.summary,
-          card.summaryBn
-        );
         const displayUrlLabel = pickLocalizedText(
           locale,
           card.urlLabel,
@@ -176,12 +171,13 @@ export function VenturesSpotlight({
           <article
             key={card.id}
             data-interactive-surface=""
+            data-spotlight=""
             data-reveal=""
             className="group/venture relative flex min-w-0 flex-col justify-between overflow-hidden rounded-sm border border-line bg-surface-solid p-5 shadow-raised transition-colors duration-200 hover:border-line-strong sm:p-6"
           >
             <ArchitecturalCorners />
 
-            <div>
+            <div className="min-w-0">
               <div className="flex items-start justify-between gap-3">
                 <span className="block transition-transform duration-300 motion-safe:group-hover/venture:-translate-y-0.5">
                   <VentureEmblemIcon emblem={card.emblem} />
@@ -191,30 +187,16 @@ export function VenturesSpotlight({
                 </MonoLabel>
               </div>
 
-              <h3 className="mt-4 text-[1.15rem] font-[620] tracking-[-0.025em] text-foreground">
+              <h3 className="mt-4 min-w-0 break-words text-[1.15rem] font-[620] tracking-[-0.025em] text-foreground [overflow-wrap:anywhere]">
                 {displayName}
               </h3>
-              <p className="mt-0.5 font-mono text-[11px] text-primary-text">
+              <p className="mt-0.5 min-w-0 font-mono text-[11px] text-primary-text [overflow-wrap:anywhere]">
                 {displayRole}
               </p>
 
-              <p className="mt-3 text-[13.5px] leading-[1.6] text-ink-soft">
-                {displaySummary}
-              </p>
-
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {card.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-xs border border-line bg-surface-raised px-2 py-0.5 font-mono text-[10px] text-ink-soft"
-                  >
-                    {locale === "bn" && tag === "Independent systems" ? "স্বতন্ত্র সিস্টেম নির্মাণ" : tag}
-                  </span>
-                ))}
-              </div>
             </div>
 
-            <div className="mt-5 flex items-center justify-between gap-2 border-t border-line pt-4">
+            <div className="mt-5 flex min-w-0 items-center justify-between gap-2 border-t border-line pt-4">
               {card.url ? (
                 <a
                   href={card.url}
@@ -222,10 +204,10 @@ export function VenturesSpotlight({
                   rel="noopener noreferrer"
                   className={cn(
                     buttonVariants({ variant: "outline", size: "default" }),
-                    "w-full justify-between no-underline"
+                    "w-full min-w-0 justify-between no-underline"
                   )}
                 >
-                  <span className="truncate font-mono text-[11.5px]">
+                  <span className="min-w-0 flex-1 break-words whitespace-normal font-mono text-[11.5px] [overflow-wrap:anywhere]">
                     {displayUrlLabel}
                   </span>
                   <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
@@ -235,10 +217,10 @@ export function VenturesSpotlight({
                   href="/now"
                   className={cn(
                     buttonVariants({ variant: "outline", size: "default" }),
-                    "w-full justify-between no-underline"
+                    "w-full min-w-0 justify-between no-underline"
                   )}
                 >
-                  <span className="truncate font-mono text-[11.5px]">
+                  <span className="min-w-0 flex-1 break-words whitespace-normal font-mono text-[11.5px] [overflow-wrap:anywhere]">
                     {locale === "bn"
                       ? card.urlLabelBn?.trim() || messages.ventures.exploreNow
                       : card.urlLabel}

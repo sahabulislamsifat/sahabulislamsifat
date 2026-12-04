@@ -946,8 +946,8 @@ export function CommandPalette({
           }}
           className={cn(
             "glass fixed z-(--z-palette) flex flex-col overflow-hidden bg-[color-mix(in_srgb,var(--theme-surface-solid)_86%,transparent)]! text-foreground outline-hidden",
-            "inset-x-0 bottom-0 max-h-[min(82dvh,680px)] rounded-t-sm pb-[env(safe-area-inset-bottom)]",
-            "md:inset-x-auto md:bottom-auto md:top-[max(12vh,88px)] md:left-[calc(50%-min(320px,50vw-16px))] md:max-h-[min(560px,76vh)] md:w-[min(640px,calc(100vw-32px))] md:rounded-sm md:pb-0"
+            "top-[calc(env(safe-area-inset-top)+4.25rem)] right-3 left-3 max-h-[calc(100dvh-6rem)] translate-x-0 translate-y-0 rounded-sm pb-[calc(16px+env(safe-area-inset-bottom))]",
+            "sm:right-auto sm:bottom-auto sm:top-[max(12vh,88px)] sm:left-[calc(50%-min(320px,50vw-16px))] sm:max-h-[min(560px,76vh)] sm:w-[min(640px,calc(100vw-32px))] sm:rounded-sm sm:pb-0"
           )}
         >
           <VisuallyHidden.Root>
@@ -960,12 +960,6 @@ export function CommandPalette({
                 : "Filter pages, projects, profiles, appearance settings, and actions, or type > for terminal mode."}
             </DialogPrimitive.Description>
           </VisuallyHidden.Root>
-
-          {/* Mobile sheet drag handle */}
-          <div
-            className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-xs bg-line-strong md:hidden"
-            aria-hidden="true"
-          />
 
           {/* Input Row */}
           <div className="relative flex shrink-0 items-center gap-3 border-b border-line px-5 py-1">
@@ -1060,6 +1054,7 @@ export function CommandPalette({
                 aria-live="polite"
                 aria-label="Terminal output"
                 data-slot="palette-terminal"
+                data-lenis-prevent=""
                 onClick={() => inputRef.current?.focus({ preventScroll: true })}
                 className="h-[min(340px,48dvh)] min-h-0 overflow-y-auto overscroll-contain px-5 py-4 font-mono text-[13px] leading-[1.65]"
               >
@@ -1119,6 +1114,7 @@ export function CommandPalette({
             <div
               ref={listRef}
               id={listboxId}
+              data-lenis-prevent=""
               role="listbox"
               aria-label="Results"
               tabIndex={-1}

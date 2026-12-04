@@ -215,8 +215,8 @@ export const DEFAULT_HERO_METRICS = [
     detailBn: "ফুল-স্ট্যাক, ৩ডি ও এআই-ফার্স্ট",
   },
   {
-    label: "Shipped Systems",
-    labelBn: "সম্পন্ন সিস্টেম",
+    label: "Production Systems",
+    labelBn: "প্রোডাকশন সিস্টেম",
     value: "Live count",
     valueBn: "লাইভ গণনা",
     detail: "Published PostgreSQL projects",

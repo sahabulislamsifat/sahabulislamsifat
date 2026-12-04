@@ -115,7 +115,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
         />
       </head>
-      <body className="min-h-full flex flex-col font-sans bg-canvas text-foreground">
+      <body suppressHydrationWarning className="min-h-full flex flex-col font-sans bg-canvas text-foreground">
         <AppProviders>{children}</AppProviders>
         <Analytics />
       </body>

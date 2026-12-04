@@ -636,6 +636,7 @@ export function StoryClient({
           <div
             className="sd-stack"
             data-interactive-surface=""
+            data-spotlight=""
             data-reveal=""
             style={{ "--n": behind.length } as React.CSSProperties}
           >
@@ -832,7 +833,12 @@ export function StoryClient({
                     </div>
 
                     {takeawayQuote.trim() ? (
-                      <figure className="sd-takeaway" data-interactive-surface="" data-reveal="">
+                      <figure
+                        className="sd-takeaway"
+                        data-interactive-surface=""
+                        data-spotlight=""
+                        data-reveal=""
+                      >
                         <figcaption className="mono-label">
                           {takeawayLabel}
                         </figcaption>
@@ -876,7 +882,7 @@ export function StoryClient({
             <p className="mt-5 mb-0 max-w-[52ch] text-lead text-ink-soft">
               {isBn
                 ? "এই পর্যন্তই আমার পথচলা। সম্পন্ন কাজগুলো দেখুন, সংক্ষিপ্ত সিভি পড়ুন, অথবা সরাসরি আলোচনা শুরু করুন।"
-                : "That is the path so far. Explore the shipped work, read the concise résumé, or open a conversation."}
+                : "That is the path so far. Explore completed work, read the concise résumé, or open a conversation."}
             </p>
           </div>
 
@@ -930,7 +936,7 @@ export function StoryClient({
                 <p>
                   {isBn
                     ? "কর্মঅভিজ্ঞতা, সম্পন্ন প্ল্যাটফর্ম এবং স্বচ্ছ দক্ষতার স্তরসংবলিত সিভি।"
-                    : "Printable résumé covering roles, shipped platforms, and honest capability tiers."}
+                    : "Printable résumé covering roles, production platforms, and honest capability tiers."}
                 </p>
                 <span aria-hidden="true" className="sd-handoff-arrow">
                   →

@@ -13,7 +13,6 @@ import { useStickyStackDeck } from "@/components/home/use-sticky-stack";
 import { buttonVariants } from "@/components/ui/button";
 import {
   MonoLabel,
-  StatusBadge,
   TagList,
 } from "@/components/ui/portfolio-primitives";
 import {
@@ -24,17 +23,16 @@ import type { GitHubRepoStats } from "@/lib/github";
 import { pickLocalizedText } from "@/lib/i18n/localize";
 import {
   ARCHITECTURE_LAYERS,
-  getProjectStatusLabel,
   type ProjectCategory,
 } from "@/lib/project-meta";
 import type { PublicProject } from "@/lib/public-pages-data";
 import { cn } from "@/lib/utils";
 
-type CategoryFilter = "ALL" | "FLAGSHIP" | ProjectCategory | "ARCHIVE";
+type CategoryFilter = "ALL" | "FEATURED" | ProjectCategory | "ARCHIVE";
 
 const CATEGORY_VALUES: ReadonlyArray<CategoryFilter> = [
   "ALL",
-  "FLAGSHIP",
+  "FEATURED",
   "FULL_STACK",
   "INTERACTIVE_3D",
   "AGENCY",
@@ -105,8 +103,8 @@ export function WorkIndexClient({
     switch (value) {
       case "ALL":
         return messages.workPage.filterAll;
-      case "FLAGSHIP":
-        return messages.workPage.filterFlagship;
+      case "FEATURED":
+        return messages.workPage.filterFeatured;
       case "FULL_STACK":
         return messages.workPage.filterFullStack;
       case "INTERACTIVE_3D":
@@ -123,7 +121,7 @@ export function WorkIndexClient({
       const matchesCategory =
         selectedCategory === "ALL"
           ? true
-          : selectedCategory === "FLAGSHIP"
+          : selectedCategory === "FEATURED"
             ? project.featured
             : selectedCategory === "ARCHIVE"
               ? !project.featured
@@ -283,7 +281,7 @@ export function WorkIndexClient({
           <p className="text-[15px] text-ink-soft">
             {isBn
               ? "নির্বাচিত ফিল্টারগুলোতে কোনো প্রজেক্ট পাওয়া যায়নি।"
-              : "No shipped projects match both filters together."}
+              : "No completed projects match both filters together."}
           </p>
           <button
             type="button"
@@ -315,10 +313,6 @@ export function WorkIndexClient({
               project.productType,
               project.productTypeBn
             );
-            const statusLabel = getProjectStatusLabel(
-              Boolean(project.liveUrl),
-              locale === "bn"
-            );
             const repoStats = project.repoUrl
               ? repoStatsBySlug[project.slug]
               : undefined;
@@ -332,10 +326,9 @@ export function WorkIndexClient({
               >
                 <SpotlightCard
                   as="article"
+                  data-slot="project-card"
                   data-sticky-stack-card=""
-                  data-revealed="true"
-                  delegatedSpotlight
-                  className="group relative grid grid-cols-1 gap-6 rounded-sm border border-line bg-surface-solid p-5 shadow-raised transition-[box-shadow,border-color] duration-300 hover:border-primary/45 sm:p-7 lg:grid-cols-12 lg:items-center lg:gap-8"
+                  className="group relative grid grid-cols-1 gap-6 rounded-sm border border-line bg-surface-solid p-5 shadow-raised transition-[border-color] duration-200 hover:border-primary/45 sm:p-7 lg:grid-cols-12 lg:items-center lg:gap-8"
                 >
                 <div className="relative aspect-[16/10] min-w-0 overflow-hidden rounded-xs opacity-100 lg:col-span-5 lg:aspect-auto">
                   <ProjectVisualFrame project={project} priority={index < 2} />
@@ -357,12 +350,6 @@ export function WorkIndexClient({
                             {projectYear}
                           </span>
                         ) : null}
-                        <StatusBadge
-                          data-slot="project-status"
-                          tone={project.liveUrl ? "success" : "neutral"}
-                        >
-                          {statusLabel}
-                        </StatusBadge>
                       </div>
                     </div>
 

@@ -6,11 +6,11 @@ import { ArrowRight, ArrowUpRight, GraduationCap } from "lucide-react";
 import { SpotlightCard } from "@/components/motion/home-motion";
 import { useLocale } from "@/components/providers/locale-provider";
 import { GitHubPulseCard } from "@/components/shared/github-pulse-card";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import { buttonVariants } from "@/components/ui/button";
 import {
   MonoLabel,
   PageHeader,
-  StatusDot,
 } from "@/components/ui/portfolio-primitives";
 import type { GitHubSnapshot } from "@/lib/github";
 import { pickLocalizedText } from "@/lib/i18n/localize";
@@ -66,23 +66,16 @@ export function NowClient({
         }
       >
         <div className="mt-6 inline-flex flex-wrap items-center gap-2.5 rounded-sm border border-line bg-surface-solid px-4 py-2 font-mono text-[11px] uppercase tracking-[0.11em] text-ink-soft shadow-raised">
-          <StatusDot />
           <span>
             {messages.nowPage.snapshotPrefix} ·{" "}
             {isBn ? snapshotLabelBn ?? snapshotLabel : snapshotLabel}
           </span>
-          <span aria-hidden="true" className="text-muted-foreground/50">
-            ·
-          </span>
-          <span className="text-primary-text">
-            {isBn && siteConfig.bilingualOverrides.identityStatusBn?.trim()
-              ? siteConfig.bilingualOverrides.identityStatusBn.trim()
-              : isBn
-                ? messages.hero.defaultStatus
-                : siteConfig.identity.statusLabel}
-          </span>
           <span aria-label={messages.nowPage.visitorCount} className="border-l border-line pl-2 text-muted-foreground tabular-nums">
-            {messages.nowPage.visitorCount}: {new Intl.NumberFormat(isBn ? "bn-BD" : "en-US").format(visitorCount)}
+            {messages.nowPage.visitorCount}:{" "}
+            <AnimatedNumber
+              value={visitorCount}
+              locale={isBn ? "bn-BD" : "en-US"}
+            />
           </span>
         </div>
       </PageHeader>

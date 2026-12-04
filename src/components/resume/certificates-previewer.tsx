@@ -181,6 +181,7 @@ export function CertificatesPreviewer({
         }}
       >
         <DialogContent
+          data-lenis-prevent=""
           showCloseButton={false}
           className="flex w-[min(92vw,880px)] max-w-[880px] max-h-[90dvh] flex-col gap-0 overflow-hidden rounded-sm border border-line bg-surface-solid p-0 sm:max-w-[880px]"
         >
