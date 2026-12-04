@@ -1,10 +1,10 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
-import { BentoOverview } from "@/components/home/bento-overview";
-import { DeferredHomeSections } from "@/components/home/deferred-home-sections";
-import { HeroSection } from "@/components/home/hero-section";
-import { getHomeData, getHomeHeroConfig, type HomeData } from "@/lib/home-data";
-import { buildPublicPageMetadata, getLiveSeoContext } from "@/lib/seo";
+import { Suspense } from 'react';
+import type { Metadata } from 'next';
+import { BentoOverview } from '@/components/home/bento-overview';
+import { DeferredHomeSections } from '@/components/home/deferred-home-sections';
+import { HeroSection } from '@/components/home/hero-section';
+import { getHomeData, getHomeHeroConfig, type HomeData } from '@/lib/home-data';
+import { buildPublicPageMetadata, getLiveSeoContext } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { siteConfig, siteUrl } = await getLiveSeoContext();
@@ -12,19 +12,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildPublicPageMetadata({
     absoluteTitle: siteConfig.seo.title,
     description: siteConfig.seo.description,
-    path: "/",
+    path: '/',
     siteConfig,
     siteUrl,
   });
 }
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
-async function HomeContentSections({
-  dataPromise,
-}: {
-  dataPromise: Promise<HomeData>;
-}) {
+async function HomeContentSections({ dataPromise }: { dataPromise: Promise<HomeData> }) {
   const data = await dataPromise;
 
   return (
@@ -50,17 +46,17 @@ function HomeContentFallback() {
       <section className="space-y-5">
         <div className="h-5 w-36 animate-pulse rounded-xs bg-surface-solid/65" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="h-64 animate-pulse rounded-sm border border-line bg-surface-solid/55" />
-          <div className="h-64 animate-pulse rounded-sm border border-line bg-surface-solid/45" />
-          <div className="h-64 animate-pulse rounded-sm border border-line bg-surface-solid/50" />
+          <div className="h-64 animate-pulse rounded-xs border border-line bg-surface-solid/55" />
+          <div className="h-64 animate-pulse rounded-xs border border-line bg-surface-solid/45" />
+          <div className="h-64 animate-pulse rounded-xs border border-line bg-surface-solid/50" />
         </div>
       </section>
       <section className="space-y-5">
         <div className="h-5 w-52 animate-pulse rounded-xs bg-surface-solid/65" />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="h-44 animate-pulse rounded-sm border border-line bg-surface-solid/50" />
-          <div className="h-44 animate-pulse rounded-sm border border-line bg-surface-solid/45" />
-          <div className="h-44 animate-pulse rounded-sm border border-line bg-surface-solid/55" />
+          <div className="h-44 animate-pulse rounded-xs border border-line bg-surface-solid/50" />
+          <div className="h-44 animate-pulse rounded-xs border border-line bg-surface-solid/45" />
+          <div className="h-44 animate-pulse rounded-xs border border-line bg-surface-solid/55" />
         </div>
       </section>
     </div>

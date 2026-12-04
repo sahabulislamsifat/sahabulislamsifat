@@ -80,7 +80,7 @@ export function NotesList({ notes }: { notes: PublicFieldNoteSummary[] }) {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={isBn ? "নোট খুঁজুন…" : "Search notes…"}
-            className="min-h-11 min-w-0 flex-1 bg-transparent font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground"
+            className="min-h-9 min-w-0 flex-1 bg-transparent font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground lg:min-h-11"
           />
         </label>
 
@@ -90,7 +90,7 @@ export function NotesList({ notes }: { notes: PublicFieldNoteSummary[] }) {
               type="button"
               aria-pressed={selectedTag === null}
               onClick={() => setSelectedTag(null)}
-              className="fn-filter min-h-11 shrink-0 whitespace-nowrap"
+              className="fn-filter min-h-9 shrink-0 whitespace-nowrap lg:min-h-11"
             >
               {isBn ? "সব" : "All"}
             </button>
@@ -100,7 +100,7 @@ export function NotesList({ notes }: { notes: PublicFieldNoteSummary[] }) {
                 type="button"
                 aria-pressed={selectedTag === tag}
                 onClick={() => setSelectedTag(tag)}
-                className="fn-filter min-h-11 shrink-0 whitespace-nowrap"
+                className="fn-filter min-h-9 shrink-0 whitespace-nowrap lg:min-h-11"
               >
                 {tag}
               </button>
@@ -162,7 +162,7 @@ export function NotesList({ notes }: { notes: PublicFieldNoteSummary[] }) {
                   {note.tags.length > 0 ? (
                     <TagList items={note.tags} className="fn-note-card-tags" />
                   ) : null}
-                  <Link href={`/notes/${note.slug}`} className="fn-note-card-link min-h-11 [overflow-wrap:anywhere]">
+                  <Link href={`/notes/${note.slug}`} className="fn-note-card-link min-h-9 [overflow-wrap:anywhere] lg:min-h-11">
                     <span>{messages.notesPage.readNote}</span>
                     <ArrowRight className="size-3.5" aria-hidden="true" />
                   </Link>

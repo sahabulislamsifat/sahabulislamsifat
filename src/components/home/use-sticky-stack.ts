@@ -27,7 +27,7 @@ export function useStickyStackDeck<T extends HTMLElement>(stepPx = 14) {
     const original = new Map<HTMLElement, InlineStyles>();
     let cards: HTMLElement[] = [];
     let frame = 0;
-    const desktop = window.matchMedia("(min-width: 768px)");
+    const desktop = window.matchMedia("(min-width: 1024px)");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const restore = (card: HTMLElement) => {
@@ -71,19 +71,33 @@ export function useStickyStackDeck<T extends HTMLElement>(stepPx = 14) {
     };
 
     const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
+      if (desktop.matches && !frame) frame = window.requestAnimationFrame(update);
     };
     const observer = new MutationObserver(schedule);
-    observer.observe(root, { childList: true, subtree: true });
-    window.addEventListener("resize", schedule, { passive: true });
-    desktop.addEventListener("change", schedule);
+    const syncDesktopObservers = () => {
+      if (desktop.matches) {
+        observer.observe(root, { childList: true, subtree: true });
+        window.addEventListener("resize", schedule, { passive: true });
+        schedule();
+        return;
+      }
+      observer.disconnect();
+      window.removeEventListener("resize", schedule);
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      for (const card of original.keys()) restore(card);
+      cards = [];
+    };
+    syncDesktopObservers();
+    desktop.addEventListener("change", syncDesktopObservers);
     reducedMotion.addEventListener("change", schedule);
-    schedule();
 
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", schedule);
-      desktop.removeEventListener("change", schedule);
+      desktop.removeEventListener("change", syncDesktopObservers);
       reducedMotion.removeEventListener("change", schedule);
       if (frame) window.cancelAnimationFrame(frame);
       for (const card of original.keys()) restore(card);

@@ -1,33 +1,29 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { Loader2, Plus, Save, Sparkles, Trash2 } from "lucide-react";
+import * as React from 'react';
+import { Loader2, Plus, Save, Sparkles, Trash2 } from 'lucide-react';
 import {
   ADMIN_SELECT_CLASS,
   AdminFieldLabel,
   AdminFrostedCard,
   AdminNestedWell,
   AdminWorkspaceHeader,
-} from "@/components/admin/admin-ui";
-import { useAdminWorkspace } from "@/components/admin/admin-workspace-context";
+} from '@/components/admin/admin-ui';
+import { useAdminWorkspace } from '@/components/admin/admin-workspace-context';
 import {
   BilingualInput,
   BilingualListInput,
   BilingualTextarea,
-} from "@/components/admin/bilingual-field";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { useLocale } from "@/components/providers/locale-provider";
-import { adminFetch } from "@/lib/admin-fetch";
-import { getAdminCopy } from "@/lib/i18n/admin-copy";
-import {
-  SKILL_TIER_META,
-  SKILL_TIER_ORDER,
-  type SkillTierKey,
-} from "@/lib/project-meta";
-import { cn } from "@/lib/utils";
-import { SKILL_TRACK_ICON_KEYS } from "@/lib/validations";
+} from '@/components/admin/bilingual-field';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { useLocale } from '@/components/providers/locale-provider';
+import { adminFetch } from '@/lib/admin-fetch';
+import { getAdminCopy } from '@/lib/i18n/admin-copy';
+import { SKILL_TIER_META, SKILL_TIER_ORDER, type SkillTierKey } from '@/lib/project-meta';
+import { cn } from '@/lib/utils';
+import { SKILL_TRACK_ICON_KEYS } from '@/lib/validations';
 
 export interface AdminSkillTrackItem {
   id: string;
@@ -58,20 +54,20 @@ export interface AdminCapabilityItem {
 }
 
 const CAPABILITY_CATEGORIES = [
-  "Frontend",
-  "Motion & 3D",
-  "Backend & Data",
-  "Tools & Exploration",
-  "AI & Agents",
-  "Creative & Media",
+  'Frontend',
+  'Motion & 3D',
+  'Backend & Data',
+  'Tools & Exploration',
+  'AI & Agents',
+  'Creative & Media',
 ] as const;
 
 function slugifyTrack(name: string): string {
   return name
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
     .slice(0, 60);
 }
 
@@ -88,19 +84,19 @@ export function CapabilitiesManager({
   const [tracks, setTracks] = React.useState(initialTracks);
   const [capabilities, setCapabilities] = React.useState(initialCapabilities);
 
-  const [editingTrackId, setEditingTrackId] = React.useState<string | "new">(
-    initialTracks[0]?.id ?? "new"
+  const [editingTrackId, setEditingTrackId] = React.useState<string | 'new'>(
+    initialTracks[0]?.id ?? 'new',
   );
   const [trackForm, setTrackForm] = React.useState(() => {
     const first = initialTracks[0];
     if (!first) {
       return {
-        slug: "",
-        name: "",
-        nameBn: "",
-        description: "",
-        descriptionBn: "",
-        iconKey: "layers",
+        slug: '',
+        name: '',
+        nameBn: '',
+        description: '',
+        descriptionBn: '',
+        iconKey: 'layers',
         sortOrder: 1,
         isVisible: true,
       };
@@ -108,20 +104,18 @@ export function CapabilitiesManager({
     return {
       slug: first.slug,
       name: first.name,
-      nameBn: first.nameBn ?? "",
+      nameBn: first.nameBn ?? '',
       description: first.description,
-      descriptionBn: first.descriptionBn ?? "",
+      descriptionBn: first.descriptionBn ?? '',
       iconKey: first.iconKey,
       sortOrder: first.sortOrder,
       isVisible: first.isVisible,
     };
   });
   const [savingTrack, setSavingTrack] = React.useState(false);
-  const [deletingTrackId, setDeletingTrackId] = React.useState<string | null>(
-    null
-  );
+  const [deletingTrackId, setDeletingTrackId] = React.useState<string | null>(null);
 
-  const [editingCapId, setEditingCapId] = React.useState<string | "new">("new");
+  const [editingCapId, setEditingCapId] = React.useState<string | 'new'>('new');
   const [capForm, setCapForm] = React.useState<{
     name: string;
     nameBn: string;
@@ -135,31 +129,31 @@ export function CapabilitiesManager({
     sortOrder: number;
     trackId: string;
   }>({
-    name: "",
-    nameBn: "",
-    tier: "CORE_STACK",
-    category: "Frontend",
-    categoryBn: "",
-    summary: "",
-    summaryBn: "",
-    deliverablesText: "",
-    deliverablesBnText: "",
+    name: '',
+    nameBn: '',
+    tier: 'CORE_STACK',
+    category: 'Frontend',
+    categoryBn: '',
+    summary: '',
+    summaryBn: '',
+    deliverablesText: '',
+    deliverablesBnText: '',
     sortOrder: initialCapabilities.length + 1,
-    trackId: initialTracks[0]?.id ?? "",
+    trackId: initialTracks[0]?.id ?? '',
   });
   const [savingCap, setSavingCap] = React.useState(false);
   const [deletingCapId, setDeletingCapId] = React.useState<string | null>(null);
 
   function selectTrack(track: AdminSkillTrackItem | null) {
     if (!track) {
-      setEditingTrackId("new");
+      setEditingTrackId('new');
       setTrackForm({
-        slug: "",
-        name: "",
-        nameBn: "",
-        description: "",
-        descriptionBn: "",
-        iconKey: "layers",
+        slug: '',
+        name: '',
+        nameBn: '',
+        description: '',
+        descriptionBn: '',
+        iconKey: 'layers',
         sortOrder: tracks.length + 1,
         isVisible: true,
       });
@@ -169,9 +163,9 @@ export function CapabilitiesManager({
     setTrackForm({
       slug: track.slug,
       name: track.name,
-      nameBn: track.nameBn ?? "",
+      nameBn: track.nameBn ?? '',
       description: track.description,
-      descriptionBn: track.descriptionBn ?? "",
+      descriptionBn: track.descriptionBn ?? '',
       iconKey: track.iconKey,
       sortOrder: track.sortOrder,
       isVisible: track.isVisible,
@@ -180,35 +174,35 @@ export function CapabilitiesManager({
 
   function selectCapability(cap: AdminCapabilityItem | null) {
     if (!cap) {
-      setEditingCapId("new");
+      setEditingCapId('new');
       setCapForm({
-        name: "",
-        nameBn: "",
-        tier: "CORE_STACK",
-        category: "Frontend",
-        categoryBn: "",
-        summary: "",
-        summaryBn: "",
-        deliverablesText: "",
-        deliverablesBnText: "",
+        name: '',
+        nameBn: '',
+        tier: 'CORE_STACK',
+        category: 'Frontend',
+        categoryBn: '',
+        summary: '',
+        summaryBn: '',
+        deliverablesText: '',
+        deliverablesBnText: '',
         sortOrder: capabilities.length + 1,
-        trackId: tracks[0]?.id ?? "",
+        trackId: tracks[0]?.id ?? '',
       });
       return;
     }
     setEditingCapId(cap.id);
     setCapForm({
       name: cap.name,
-      nameBn: cap.nameBn ?? "",
+      nameBn: cap.nameBn ?? '',
       tier: cap.tier,
       category: cap.category,
-      categoryBn: cap.categoryBn ?? "",
-      summary: cap.summary ?? "",
-      summaryBn: cap.summaryBn ?? "",
-      deliverablesText: (cap.deliverables ?? []).join("\n"),
-      deliverablesBnText: (cap.deliverablesBn ?? []).join("\n"),
+      categoryBn: cap.categoryBn ?? '',
+      summary: cap.summary ?? '',
+      summaryBn: cap.summaryBn ?? '',
+      deliverablesText: (cap.deliverables ?? []).join('\n'),
+      deliverablesBnText: (cap.deliverablesBn ?? []).join('\n'),
       sortOrder: cap.sortOrder,
-      trackId: cap.trackId ?? "",
+      trackId: cap.trackId ?? '',
     });
   }
 
@@ -217,7 +211,7 @@ export function CapabilitiesManager({
     if (savingTrack) return;
     setSavingTrack(true);
     try {
-      const isCreate = editingTrackId === "new";
+      const isCreate = editingTrackId === 'new';
       const payload = {
         slug: (trackForm.slug || slugifyTrack(trackForm.name)).trim(),
         name: trackForm.name.trim(),
@@ -235,39 +229,30 @@ export function CapabilitiesManager({
           liveRevision: number;
           hasUnpublished: boolean;
         };
-      }>(
-        isCreate
-          ? "/api/admin/skill-tracks"
-          : `/api/admin/skill-tracks/${editingTrackId}`,
-        {
-          method: isCreate ? "POST" : "PATCH",
-          body: payload,
-        }
-      );
+      }>(isCreate ? '/api/admin/skill-tracks' : `/api/admin/skill-tracks/${editingTrackId}`, {
+        method: isCreate ? 'POST' : 'PATCH',
+        body: payload,
+      });
 
       if (!result.ok || !result.data.skillTrack) {
-        notify(
-          "error",
-          result.ok ? "Failed to save skill track." : result.error
-        );
+        notify('error', result.ok ? 'Failed to save skill track.' : result.error);
         return;
       }
 
       const saved = result.data.skillTrack;
       setTracks((prev) =>
-        (isCreate
-          ? [...prev, saved]
-          : prev.map((t) => (t.id === saved.id ? saved : t))
-        ).sort((a, b) => a.sortOrder - b.sortOrder)
+        (isCreate ? [...prev, saved] : prev.map((t) => (t.id === saved.id ? saved : t))).sort(
+          (a, b) => a.sortOrder - b.sortOrder,
+        ),
       );
       selectTrack(saved);
       if (isCreate && !capForm.trackId) {
         setCapForm((prev) => ({ ...prev, trackId: saved.id }));
       }
       if (result.data.revision) applyRevisionUpdate(result.data.revision);
-      notify("success", `Saved skill track "${saved.name}".`);
+      notify('success', `Saved skill track "${saved.name}".`);
     } catch {
-      notify("error", "Unexpected error saving skill track.");
+      notify('error', 'Unexpected error saving skill track.');
     } finally {
       setSavingTrack(false);
     }
@@ -284,24 +269,24 @@ export function CapabilitiesManager({
           hasUnpublished: boolean;
         };
       }>(`/api/admin/skill-tracks/${track.id}`, {
-        method: "DELETE",
+        method: 'DELETE',
       });
       if (!result.ok) {
-        notify("error", result.error);
+        notify('error', result.error);
         return;
       }
       const nextTracks = tracks.filter((t) => t.id !== track.id);
       setTracks(nextTracks);
       setCapabilities((prev) =>
-        prev.map((c) => (c.trackId === track.id ? { ...c, trackId: null } : c))
+        prev.map((c) => (c.trackId === track.id ? { ...c, trackId: null } : c)),
       );
       if (editingTrackId === track.id) {
         selectTrack(nextTracks[0] ?? null);
       }
       if (result.data.revision) applyRevisionUpdate(result.data.revision);
-      notify("success", `Deleted skill track "${track.name}".`);
+      notify('success', `Deleted skill track "${track.name}".`);
     } catch {
-      notify("error", "Unexpected error deleting skill track.");
+      notify('error', 'Unexpected error deleting skill track.');
     } finally {
       setDeletingTrackId(null);
     }
@@ -313,20 +298,20 @@ export function CapabilitiesManager({
     setSavingCap(true);
     try {
       const deliverables = capForm.deliverablesText
-        .split("\n")
+        .split('\n')
         .map((s) => s.trim())
         .filter(Boolean);
       const deliverablesBn = capForm.deliverablesBnText
-        .split("\n")
+        .split('\n')
         .map((s) => s.trim())
         .filter(Boolean);
 
-      const isCreate = editingCapId === "new";
+      const isCreate = editingCapId === 'new';
       const payload = {
         name: capForm.name.trim(),
         nameBn: capForm.nameBn.trim() || null,
         tier: capForm.tier,
-        category: capForm.category.trim() || "Frontend",
+        category: capForm.category.trim() || 'Frontend',
         categoryBn: capForm.categoryBn.trim() || null,
         summary: capForm.summary.trim() || null,
         summaryBn: capForm.summaryBn.trim() || null,
@@ -342,33 +327,27 @@ export function CapabilitiesManager({
           liveRevision: number;
           hasUnpublished: boolean;
         };
-      }>(
-        isCreate
-          ? "/api/admin/capabilities"
-          : `/api/admin/capabilities/${editingCapId}`,
-        {
-          method: isCreate ? "POST" : "PATCH",
-          body: payload,
-        }
-      );
+      }>(isCreate ? '/api/admin/capabilities' : `/api/admin/capabilities/${editingCapId}`, {
+        method: isCreate ? 'POST' : 'PATCH',
+        body: payload,
+      });
 
       if (!result.ok || !result.data.capability) {
-        notify("error", result.ok ? "Failed to save capability." : result.error);
+        notify('error', result.ok ? 'Failed to save capability.' : result.error);
         return;
       }
 
       const saved = result.data.capability;
       setCapabilities((prev) =>
-        (isCreate
-          ? [...prev, saved]
-          : prev.map((c) => (c.id === saved.id ? saved : c))
-        ).sort((a, b) => a.sortOrder - b.sortOrder)
+        (isCreate ? [...prev, saved] : prev.map((c) => (c.id === saved.id ? saved : c))).sort(
+          (a, b) => a.sortOrder - b.sortOrder,
+        ),
       );
       selectCapability(null);
       if (result.data.revision) applyRevisionUpdate(result.data.revision);
-      notify("success", `Saved capability "${saved.name}".`);
+      notify('success', `Saved capability "${saved.name}".`);
     } catch {
-      notify("error", "Unexpected error saving capability.");
+      notify('error', 'Unexpected error saving capability.');
     } finally {
       setSavingCap(false);
     }
@@ -385,18 +364,18 @@ export function CapabilitiesManager({
           hasUnpublished: boolean;
         };
       }>(`/api/admin/capabilities/${item.id}`, {
-        method: "DELETE",
+        method: 'DELETE',
       });
       if (!result.ok) {
-        notify("error", result.error);
+        notify('error', result.error);
         return;
       }
       setCapabilities((prev) => prev.filter((c) => c.id !== item.id));
       if (editingCapId === item.id) selectCapability(null);
       if (result.data.revision) applyRevisionUpdate(result.data.revision);
-      notify("success", `Removed capability "${item.name}".`);
+      notify('success', `Removed capability "${item.name}".`);
     } catch {
-      notify("error", "Unexpected error deleting capability.");
+      notify('error', 'Unexpected error deleting capability.');
     } finally {
       setDeletingCapId(null);
     }
@@ -440,17 +419,15 @@ export function CapabilitiesManager({
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:col-span-6">
             {tracks.map((track) => {
               const active = editingTrackId === track.id;
-              const count = capabilities.filter(
-                (c) => c.trackId === track.id
-              ).length;
+              const count = capabilities.filter((c) => c.trackId === track.id).length;
               return (
                 <div
                   key={track.id}
                   className={cn(
-                    "flex flex-col justify-between rounded-sm border p-3.5 transition-colors",
+                    'flex flex-col justify-between rounded-xs border p-3.5 transition-colors',
                     active
-                      ? "border-primary-line bg-primary-soft"
-                      : "border-line bg-(--cms-well) hover:border-line-strong"
+                      ? 'border-primary-line bg-primary-soft'
+                      : 'border-line bg-(--cms-well) hover:border-line-strong',
                   )}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -504,15 +481,15 @@ export function CapabilitiesManager({
           <AdminNestedWell className="p-4 lg:col-span-6">
             <div className="mb-3 flex items-center justify-between border-b border-line pb-2">
               <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-foreground">
-                {copy(editingTrackId === "new" ? "New Skill Track" : "Edit Skill Track")}
+                {copy(editingTrackId === 'new' ? 'New Skill Track' : 'Edit Skill Track')}
               </h3>
-              {editingTrackId !== "new" ? (
+              {editingTrackId !== 'new' ? (
                 <button
                   type="button"
                   onClick={() => selectTrack(null)}
                   className="font-mono text-[11px] text-primary-text hover:underline"
                 >
-                  + {copy("New Track")}
+                  + {copy('New Track')}
                 </button>
               ) : null}
             </div>
@@ -529,12 +506,10 @@ export function CapabilitiesManager({
                   setTrackForm((prev) => ({
                     ...prev,
                     name: v,
-                    slug: editingTrackId === "new" ? slugifyTrack(v) : prev.slug,
+                    slug: editingTrackId === 'new' ? slugifyTrack(v) : prev.slug,
                   }))
                 }
-                onChangeBn={(v) =>
-                  setTrackForm((prev) => ({ ...prev, nameBn: v }))
-                }
+                onChangeBn={(v) => setTrackForm((prev) => ({ ...prev, nameBn: v }))}
               />
 
               <BilingualTextarea
@@ -544,12 +519,8 @@ export function CapabilitiesManager({
                 rows={2}
                 valueEn={trackForm.description}
                 valueBn={trackForm.descriptionBn}
-                onChangeEn={(v) =>
-                  setTrackForm((prev) => ({ ...prev, description: v }))
-                }
-                onChangeBn={(v) =>
-                  setTrackForm((prev) => ({ ...prev, descriptionBn: v }))
-                }
+                onChangeEn={(v) => setTrackForm((prev) => ({ ...prev, description: v }))}
+                onChangeBn={(v) => setTrackForm((prev) => ({ ...prev, descriptionBn: v }))}
               />
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -608,10 +579,8 @@ export function CapabilitiesManager({
                 </div>
               </div>
 
-              <label className="flex cursor-pointer items-center justify-between rounded-sm border border-line bg-surface-solid px-3 py-2">
-                <span className="text-xs font-medium text-foreground">
-                  Visible publicly
-                </span>
+              <label className="flex cursor-pointer items-center justify-between rounded-xs border border-line bg-surface-solid px-3 py-2">
+                <span className="text-xs font-medium text-foreground">Visible publicly</span>
                 <Switch
                   checked={trackForm.isVisible}
                   onCheckedChange={(checked) =>
@@ -620,12 +589,7 @@ export function CapabilitiesManager({
                 />
               </label>
 
-              <Button
-                type="submit"
-                size="sm"
-                disabled={savingTrack}
-                className="w-full"
-              >
+              <Button type="submit" size="sm" disabled={savingTrack} className="w-full">
                 {savingTrack ? (
                   <Loader2 className="size-3.5 animate-spin" />
                 ) : (
@@ -633,10 +597,10 @@ export function CapabilitiesManager({
                 )}
                 <span>
                   {savingTrack
-                    ? copy("Saving...")
-                    : editingTrackId === "new"
-                      ? copy("Create Skill Track")
-                      : copy("Save Track Changes")}
+                    ? copy('Saving...')
+                    : editingTrackId === 'new'
+                      ? copy('Create Skill Track')
+                      : copy('Save Track Changes')}
                 </span>
               </Button>
             </form>
@@ -658,13 +622,9 @@ export function CapabilitiesManager({
                     <div className="font-mono text-[10px] tracking-[0.14em] text-text-muted uppercase">
                       {meta.index} · {tierKey}
                     </div>
-                    <h2 className="text-sm font-semibold text-text-primary">
-                      {meta.title}
-                    </h2>
+                    <h2 className="text-sm font-semibold text-text-primary">{meta.title}</h2>
                   </div>
-                  <span className="font-mono text-xs text-accent tabular-nums">
-                    {items.length}
-                  </span>
+                  <span className="font-mono text-xs text-accent tabular-nums">{items.length}</span>
                 </div>
 
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -673,7 +633,7 @@ export function CapabilitiesManager({
                     return (
                       <div
                         key={item.id}
-                        className="flex items-center justify-between gap-2 rounded-sm border border-line bg-(--cms-well) px-3 py-2"
+                        className="flex items-center justify-between gap-2 rounded-xs border border-line bg-(--cms-well) px-3 py-2"
                       >
                         <button
                           type="button"
@@ -713,9 +673,9 @@ export function CapabilitiesManager({
         <AdminFrostedCard className="lg:sticky lg:top-[84px] lg:col-span-6">
           <div className="mb-4 flex items-center justify-between border-b border-border-subtle pb-3">
             <h2 className="text-sm font-semibold text-text-primary">
-              {editingCapId === "new" ? "Add Capability" : "Edit Capability"}
+              {editingCapId === 'new' ? 'Add Capability' : 'Edit Capability'}
             </h2>
-            {editingCapId !== "new" ? (
+            {editingCapId !== 'new' ? (
               <Button
                 type="button"
                 size="sm"
@@ -735,26 +695,17 @@ export function CapabilitiesManager({
               required
               valueEn={capForm.name}
               valueBn={capForm.nameBn}
-              onChangeEn={(v) =>
-                setCapForm((prev) => ({ ...prev, name: v }))
-              }
-              onChangeBn={(v) =>
-                setCapForm((prev) => ({ ...prev, nameBn: v }))
-              }
+              onChangeEn={(v) => setCapForm((prev) => ({ ...prev, name: v }))}
+              onChangeBn={(v) => setCapForm((prev) => ({ ...prev, nameBn: v }))}
             />
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <AdminFieldLabel
-                  htmlFor="cap-track"
-                  label="Assigned Skill Track"
-                />
+                <AdminFieldLabel htmlFor="cap-track" label="Assigned Skill Track" />
                 <select
                   id="cap-track"
                   value={capForm.trackId}
-                  onChange={(e) =>
-                    setCapForm((prev) => ({ ...prev, trackId: e.target.value }))
-                  }
+                  onChange={(e) => setCapForm((prev) => ({ ...prev, trackId: e.target.value }))}
                   className={ADMIN_SELECT_CLASS}
                 >
                   <option value="">Unassigned</option>
@@ -779,9 +730,9 @@ export function CapabilitiesManager({
                   }
                   className={ADMIN_SELECT_CLASS}
                 >
-                  <option value="CORE_STACK">{copy("Core Stack")}</option>
-                  <option value="PROJECT_EXPERIENCE">{copy("Project Experience")}</option>
-                  <option value="CURRENTLY_EXPLORING">{copy("Currently Exploring")}</option>
+                  <option value="CORE_STACK">{copy('Core Stack')}</option>
+                  <option value="PROJECT_EXPERIENCE">{copy('Project Experience')}</option>
+                  <option value="CURRENTLY_EXPLORING">{copy('Currently Exploring')}</option>
                 </select>
               </div>
 
@@ -809,26 +760,20 @@ export function CapabilitiesManager({
               required
               valueEn={capForm.category}
               valueBn={capForm.categoryBn}
-              onChangeEn={(v) =>
-                setCapForm((prev) => ({ ...prev, category: v }))
-              }
-              onChangeBn={(v) =>
-                setCapForm((prev) => ({ ...prev, categoryBn: v }))
-              }
+              onChangeEn={(v) => setCapForm((prev) => ({ ...prev, category: v }))}
+              onChangeBn={(v) => setCapForm((prev) => ({ ...prev, categoryBn: v }))}
             />
             <div className="-mt-2 flex flex-wrap gap-1">
               {CAPABILITY_CATEGORIES.map((cat) => (
                 <button
                   key={cat}
                   type="button"
-                  onClick={() =>
-                    setCapForm((prev) => ({ ...prev, category: cat }))
-                  }
+                  onClick={() => setCapForm((prev) => ({ ...prev, category: cat }))}
                   className={cn(
-                    "rounded-xs border px-1.5 py-0.5 font-mono text-[10px] transition-colors",
+                    'rounded-xs border px-1.5 py-0.5 font-mono text-[10px] transition-colors',
                     capForm.category === cat
-                      ? "border-primary-line bg-primary-soft text-primary-text"
-                      : "border-line bg-(--cms-well) text-muted-foreground hover:text-foreground"
+                      ? 'border-primary-line bg-primary-soft text-primary-text'
+                      : 'border-line bg-(--cms-well) text-muted-foreground hover:text-foreground',
                   )}
                 >
                   {cat}
@@ -842,12 +787,8 @@ export function CapabilitiesManager({
               rows={2}
               valueEn={capForm.summary}
               valueBn={capForm.summaryBn}
-              onChangeEn={(v) =>
-                setCapForm((prev) => ({ ...prev, summary: v }))
-              }
-              onChangeBn={(v) =>
-                setCapForm((prev) => ({ ...prev, summaryBn: v }))
-              }
+              onChangeEn={(v) => setCapForm((prev) => ({ ...prev, summary: v }))}
+              onChangeBn={(v) => setCapForm((prev) => ({ ...prev, summaryBn: v }))}
             />
 
             <BilingualListInput
@@ -856,20 +797,11 @@ export function CapabilitiesManager({
               rows={2}
               valueEn={capForm.deliverablesText}
               valueBn={capForm.deliverablesBnText}
-              onChangeEn={(v) =>
-                setCapForm((prev) => ({ ...prev, deliverablesText: v }))
-              }
-              onChangeBn={(v) =>
-                setCapForm((prev) => ({ ...prev, deliverablesBnText: v }))
-              }
+              onChangeEn={(v) => setCapForm((prev) => ({ ...prev, deliverablesText: v }))}
+              onChangeBn={(v) => setCapForm((prev) => ({ ...prev, deliverablesBnText: v }))}
             />
 
-            <Button
-              type="submit"
-              size="sm"
-              disabled={savingCap}
-              className="w-full"
-            >
+            <Button type="submit" size="sm" disabled={savingCap} className="w-full">
               {savingCap ? (
                 <Loader2 className="size-3.5 animate-spin" />
               ) : (
@@ -877,10 +809,10 @@ export function CapabilitiesManager({
               )}
               <span>
                 {savingCap
-                  ? "Saving..."
-                  : editingCapId === "new"
-                    ? "Add Capability"
-                    : "Save Changes"}
+                  ? 'Saving...'
+                  : editingCapId === 'new'
+                    ? 'Add Capability'
+                    : 'Save Changes'}
               </span>
             </Button>
           </form>

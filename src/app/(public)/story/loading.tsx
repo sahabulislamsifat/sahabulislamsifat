@@ -16,7 +16,7 @@ export default function StoryLoading() {
         {Array.from({ length: 3 }).map((_, i) => (
           <div
             key={i}
-            className="h-44 animate-pulse rounded-sm border border-line bg-surface-solid/50"
+            className="h-44 animate-pulse rounded-xs border border-line bg-surface-solid/50"
           />
         ))}
       </div>
@@ -27,11 +27,11 @@ export default function StoryLoading() {
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="h-20 animate-pulse rounded-sm border border-line bg-surface-solid/55"
+              className="h-20 animate-pulse rounded-xs border border-line bg-surface-solid/55"
             />
           ))}
         </div>
-        <div className="h-96 animate-pulse rounded-sm border border-line bg-surface-solid/45 lg:col-span-8" />
+        <div className="h-96 animate-pulse rounded-xs border border-line bg-surface-solid/45 lg:col-span-8" />
       </div>
     </div>
   );

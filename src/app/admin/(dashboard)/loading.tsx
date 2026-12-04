@@ -1,10 +1,6 @@
 export default function AdminWorkspaceLoading() {
   return (
-    <div
-      aria-busy="true"
-      aria-label="Loading admin workspace"
-      className="space-y-6"
-    >
+    <div aria-busy="true" aria-label="Loading admin workspace" className="space-y-6">
       {/* Workspace Header Skeleton */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
         <div className="space-y-2">
@@ -20,7 +16,7 @@ export default function AdminWorkspaceLoading() {
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="h-28 animate-pulse rounded-sm border border-line bg-(--cms-well) p-4"
+            className="h-28 animate-pulse rounded-xs border border-line bg-(--cms-well) p-4"
           />
         ))}
       </div>
@@ -31,11 +27,11 @@ export default function AdminWorkspaceLoading() {
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="h-24 animate-pulse rounded-sm border border-line bg-(--cms-well)"
+              className="h-24 animate-pulse rounded-xs border border-line bg-(--cms-well)"
             />
           ))}
         </div>
-        <div className="h-[420px] animate-pulse rounded-sm border border-line bg-(--cms-well) lg:col-span-7" />
+        <div className="h-[420px] animate-pulse rounded-xs border border-line bg-(--cms-well) lg:col-span-7" />
       </div>
     </div>
   );

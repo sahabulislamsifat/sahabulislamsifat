@@ -1,23 +1,19 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { DhakaClock } from "@/components/chrome/dhaka-clock";
+import * as React from 'react';
+import { DhakaClock } from '@/components/chrome/dhaka-clock';
 import {
   prefersReducedMotion,
   useEnterViewportOnce,
+  useOnScreen,
   usePointerFine,
   usePrefersReducedMotion,
-} from "@/components/motion/home-motion";
-import {
-  WORLD_COLS,
-  WORLD_ROWS,
-  WORLD_STEP,
-  WORLD_TOP_LAT,
-} from "@/components/home/world-dots";
-import { useHydratedLocale } from "@/components/providers/locale-provider";
-import { pickLocalizedText } from "@/lib/i18n/localize";
-import type { SiteConfigPayload } from "@/lib/validations";
-import { cn } from "@/lib/utils";
+} from '@/components/motion/home-motion';
+import { WORLD_COLS, WORLD_ROWS, WORLD_STEP, WORLD_TOP_LAT } from '@/components/home/world-dots';
+import { useHydratedLocale } from '@/components/providers/locale-provider';
+import { pickLocalizedText } from '@/lib/i18n/localize';
+import type { SiteConfigPayload } from '@/lib/validations';
+import { cn } from '@/lib/utils';
 
 const CELL = 10;
 const UNITS_PER_DEGREE = CELL / WORLD_STEP;
@@ -40,7 +36,7 @@ function project({ lat, lon }: GeoPoint): { x: number; y: number } {
 const LAND_DOTS = WORLD_ROWS.flatMap((row, rowIndex) => {
   const dots: { x: number; y: number }[] = [];
   for (let column = 0; column < WORLD_COLS; column += 1) {
-    const nibble = Number.parseInt(row[column >> 2] ?? "0", 16);
+    const nibble = Number.parseInt(row[column >> 2] ?? '0', 16);
     if (!(nibble & (8 >> (column & 3)))) continue;
     dots.push({
       x: column * CELL + CELL / 2,
@@ -51,7 +47,7 @@ const LAND_DOTS = WORLD_ROWS.flatMap((row, rowIndex) => {
 });
 
 function buildDotsPath(): string {
-  let path = "";
+  let path = '';
   let x = 0;
   let y = 0;
   for (const dot of LAND_DOTS) {
@@ -93,6 +89,7 @@ const MAP_CSS = `
 }
 .rmap-ping { opacity: 0; animation: rmap-ping 600ms var(--theme-ease) 900ms forwards; }
 .rmap-home-pulse { transform-box: fill-box; transform-origin: center; animation: rmap-home-pulse 2.8s var(--theme-ease) infinite; }
+.rmap svg:not([data-visible]) .rmap-home-pulse { animation-play-state: paused; }
 .rmap-row-dot { transition: box-shadow 220ms var(--theme-ease); }
 .rmap-row[aria-pressed="true"] { background: color-mix(in srgb, var(--theme-ink) 4%, transparent); }
 .rmap-row[aria-pressed="true"] .rmap-row-dot { box-shadow: 0 0 0 3px var(--theme-accent-soft); }
@@ -124,19 +121,18 @@ const MAP_CSS = `
 }
 `;
 
-const toPercent = (value: number, total: number) =>
-  `${((value / total) * 100).toFixed(2)}%`;
+const toPercent = (value: number, total: number) => `${((value / total) * 100).toFixed(2)}%`;
 
-const FALLBACK_GLOBAL_PRESENCE: SiteConfigPayload["globalPresence"] = {
-  baseCity: "Dhaka",
-  baseCountry: "Bangladesh",
+const FALLBACK_GLOBAL_PRESENCE: SiteConfigPayload['globalPresence'] = {
+  baseCity: 'Dhaka',
+  baseCountry: 'Bangladesh',
   baseLat: 23.8103,
   baseLng: 90.4125,
-  timezoneLabel: "GMT+6",
-  coordinatesLabel: "23.81°N 90.41°E",
-  availabilityBadge: "Worldwide Remote",
-  subtitle: "Remote collaborations from Dhaka",
-  summary: "",
+  timezoneLabel: 'GMT+6',
+  coordinatesLabel: '23.81°N 90.41°E',
+  availabilityBadge: 'Worldwide Remote',
+  subtitle: 'Remote collaborations from Dhaka',
+  summary: '',
   hubs: [],
 };
 
@@ -144,25 +140,13 @@ export function DottedWorldMap({
   presence = FALLBACK_GLOBAL_PRESENCE,
   className,
 }: {
-  presence?: SiteConfigPayload["globalPresence"];
+  presence?: SiteConfigPayload['globalPresence'];
   className?: string;
 }) {
   const { locale, messages } = useHydratedLocale();
-  const baseCityLabel = pickLocalizedText(
-    locale,
-    presence.baseCity,
-    presence.baseCityBn
-  );
-  const subtitleText = pickLocalizedText(
-    locale,
-    presence.subtitle,
-    presence.subtitleBn
-  );
-  const summaryText = pickLocalizedText(
-    locale,
-    presence.summary,
-    presence.summaryBn
-  );
+  const baseCityLabel = pickLocalizedText(locale, presence.baseCity, presence.baseCityBn);
+  const subtitleText = pickLocalizedText(locale, presence.subtitle, presence.subtitleBn);
+  const summaryText = pickLocalizedText(locale, presence.summary, presence.summaryBn);
   const basePoint: GeoPoint = {
     lat: presence.baseLat,
     lon: presence.baseLng,
@@ -170,6 +154,7 @@ export function DottedWorldMap({
   const home = project(basePoint);
   const hubs = presence.hubs;
   const mapRef = React.useRef<SVGSVGElement>(null);
+  const mapOnScreen = useOnScreen(mapRef, '0px');
   const [armed, setArmed] = React.useState(false);
   const [entered, setEntered] = React.useState(false);
   const reducedMotion = usePrefersReducedMotion();
@@ -182,16 +167,11 @@ export function DottedWorldMap({
   } | null>(null);
   const pinCount = React.useRef(0);
 
-  const active =
-    (pointerFine ? hovered : null) ?? focused ?? pin?.id ?? null;
+  const active = (pointerFine ? hovered : null) ?? focused ?? pin?.id ?? null;
 
   React.useEffect(() => {
     const map = mapRef.current;
-    if (
-      !map ||
-      prefersReducedMotion() ||
-      typeof IntersectionObserver === "undefined"
-    ) {
+    if (!map || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
       return;
     }
     const rafId = window.requestAnimationFrame(() => {
@@ -205,7 +185,7 @@ export function DottedWorldMap({
     (visibleOnMount) => {
       if (!visibleOnMount) setEntered(true);
     },
-    { rootMargin: "0px" }
+    { rootMargin: '0px' },
   );
 
   const togglePin = (id: string) => {
@@ -214,7 +194,7 @@ export function DottedWorldMap({
   };
 
   return (
-    <div className={cn("rmap min-w-0", className)}>
+    <div className={cn('rmap min-w-0', className)}>
       <style dangerouslySetInnerHTML={{ __html: MAP_CSS }} />
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -227,34 +207,28 @@ export function DottedWorldMap({
       <div className="relative">
         <svg
           ref={mapRef}
-          data-armed={armed && !reducedMotion ? "" : undefined}
-          data-entered={armed && entered && !reducedMotion ? "" : undefined}
+          data-visible={mapOnScreen ? '' : undefined}
+          data-armed={armed && !reducedMotion ? '' : undefined}
+          data-entered={armed && entered && !reducedMotion ? '' : undefined}
           viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
           className="block h-auto w-full overflow-visible"
           aria-hidden="true"
         >
           <g fill="none" strokeLinecap="round" strokeWidth={5}>
-            <path
-              d={ALL_LAND}
-              stroke="currentColor"
-              className="text-muted-foreground/50"
-            />
+            <path d={ALL_LAND} stroke="currentColor" className="text-muted-foreground/50" />
           </g>
 
           {hubs.map((hub, index) => {
             const point = project({ lat: hub.lat, lon: hub.lng });
             const path = arcPath(basePoint, { lat: hub.lat, lon: hub.lng });
             const highlighted = active === hub.id;
-            const packet =
-              !reducedMotion && pin?.id === hub.id ? pin.packet : null;
+            const packet = !reducedMotion && pin?.id === hub.id ? pin.packet : null;
 
             return (
               <g
                 key={hub.id}
                 className="text-primary-text"
-                style={
-                  { "--route-delay": `${index * 160}ms` } as React.CSSProperties
-                }
+                style={{ '--route-delay': `${index * 160}ms` } as React.CSSProperties}
               >
                 <path
                   d={path}
@@ -271,11 +245,7 @@ export function DottedWorldMap({
                   cy={point.y}
                   r={7}
                   fill="currentColor"
-                  onAnimationEnd={
-                    index === hubs.length - 1
-                      ? () => setArmed(false)
-                      : undefined
-                  }
+                  onAnimationEnd={index === hubs.length - 1 ? () => setArmed(false) : undefined}
                 />
                 {highlighted ? (
                   <circle
@@ -309,9 +279,7 @@ export function DottedWorldMap({
                       strokeWidth={1.5}
                       onAnimationEnd={() =>
                         setPin((current) =>
-                          current?.packet === packet
-                            ? { ...current, packet: null }
-                            : current
+                          current?.packet === packet ? { ...current, packet: null } : current,
                         )
                       }
                     />
@@ -337,17 +305,12 @@ export function DottedWorldMap({
             strokeWidth={2}
             className="rmap-home-pulse"
           />
-          <circle
-            cx={home.x}
-            cy={home.y}
-            r={10}
-            fill="var(--theme-accent-line)"
-          />
+          <circle cx={home.x} cy={home.y} r={10} fill="var(--theme-accent-line)" />
           <circle cx={home.x} cy={home.y} r={4} className="fill-background" />
         </svg>
 
         {[
-          { key: "base", label: baseCityLabel, place: basePoint },
+          { key: 'base', label: baseCityLabel, place: basePoint },
           ...hubs.map((hub) => ({
             key: hub.id,
             label: pickLocalizedText(locale, hub.city, hub.cityBn),
@@ -360,12 +323,12 @@ export function DottedWorldMap({
               key={key}
               aria-hidden="true"
               className={cn(
-                "mono-label pointer-events-none absolute mt-2.5 -translate-x-1/2 text-[10px] whitespace-nowrap",
-                key === "base"
-                  ? "font-semibold text-primary-text"
+                'mono-label pointer-events-none absolute mt-2.5 -translate-x-1/2 text-[10px] whitespace-nowrap',
+                key === 'base'
+                  ? 'font-semibold text-primary-text'
                   : key === active
-                    ? "text-foreground"
-                    : "text-ink-soft"
+                    ? 'text-foreground'
+                    : 'text-ink-soft',
               )}
               style={{
                 left: toPercent(point.x, MAP_WIDTH),
@@ -379,9 +342,7 @@ export function DottedWorldMap({
       </div>
 
       <p className="mt-7 mb-2 text-[14.5px] leading-relaxed text-ink-soft">
-        <strong className="font-semibold text-foreground">
-          {subtitleText}
-        </strong>
+        <strong className="font-semibold text-foreground">{subtitleText}</strong>
         {summaryText ? ` — ${summaryText}` : null}
       </p>
 
@@ -395,19 +356,17 @@ export function DottedWorldMap({
               type="button"
               aria-pressed={pin?.id === hub.id}
               onPointerEnter={(event) => {
-                if (pointerFine && event.pointerType !== "touch") {
+                if (pointerFine && event.pointerType !== 'touch') {
                   setHovered(hub.id);
                 }
               }}
               onPointerLeave={() => setHovered(null)}
               onFocus={(event) => {
-                setFocused(
-                  event.currentTarget.matches(":focus-visible") ? hub.id : null
-                );
+                setFocused(event.currentTarget.matches(':focus-visible') ? hub.id : null);
               }}
               onBlur={() => setFocused(null)}
               onClick={() => togglePin(hub.id)}
-              className="rmap-row flex h-9 w-full cursor-pointer items-center gap-2 rounded-sm border border-line bg-transparent px-2.5 text-left transition-colors"
+              className="rmap-row flex h-9 w-full cursor-pointer items-center gap-2 rounded-xs border border-line bg-transparent px-2.5 text-left transition-colors"
             >
               <span
                 aria-hidden="true"

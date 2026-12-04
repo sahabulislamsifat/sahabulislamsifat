@@ -1,24 +1,24 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { Loader2, Plus, Save, Trash2 } from "lucide-react";
+import * as React from 'react';
+import { Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import {
   AdminFieldLabel,
   AdminFrostedCard,
   AdminWorkspaceHeader,
-} from "@/components/admin/admin-ui";
-import { useAdminWorkspace } from "@/components/admin/admin-workspace-context";
+} from '@/components/admin/admin-ui';
+import { useAdminWorkspace } from '@/components/admin/admin-workspace-context';
 import {
   BilingualInput,
   BilingualListInput,
   BilingualTextarea,
-} from "@/components/admin/bilingual-field";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { adminFetch } from "@/lib/admin-fetch";
-import { ARCHITECTURE_LAYERS } from "@/lib/project-meta";
-import { cn } from "@/lib/utils";
+} from '@/components/admin/bilingual-field';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { adminFetch } from '@/lib/admin-fetch';
+import { ARCHITECTURE_LAYERS } from '@/lib/project-meta';
+import { cn } from '@/lib/utils';
 
 export interface AdminExperienceItem {
   id: string;
@@ -43,19 +43,19 @@ export interface AdminExperienceItem {
 
 function emptyExperienceForm(sortOrder: number) {
   return {
-    organization: "",
-    organizationBn: "",
-    role: "",
-    roleBn: "",
-    location: "Dhaka, Bangladesh",
-    locationBn: "",
-    periodLabel: "",
-    periodLabelBn: "",
-    summary: "",
-    summaryBn: "",
-    highlightsText: "",
-    highlightsBnText: "",
-    techStackText: "Next.js, TypeScript, Prisma, PostgreSQL",
+    organization: '',
+    organizationBn: '',
+    role: '',
+    roleBn: '',
+    location: 'Dhaka, Bangladesh',
+    locationBn: '',
+    periodLabel: '',
+    periodLabelBn: '',
+    summary: '',
+    summaryBn: '',
+    highlightsText: '',
+    highlightsBnText: '',
+    techStackText: 'Next.js, TypeScript, Prisma, PostgreSQL',
     layersTouched: [] as string[],
     isCurrent: true,
     showOnResume: true,
@@ -66,18 +66,18 @@ function emptyExperienceForm(sortOrder: number) {
 function toExperienceForm(exp: AdminExperienceItem) {
   return {
     organization: exp.organization,
-    organizationBn: exp.organizationBn ?? "",
+    organizationBn: exp.organizationBn ?? '',
     role: exp.role,
-    roleBn: exp.roleBn ?? "",
-    location: exp.location ?? "",
-    locationBn: exp.locationBn ?? "",
+    roleBn: exp.roleBn ?? '',
+    location: exp.location ?? '',
+    locationBn: exp.locationBn ?? '',
     periodLabel: exp.periodLabel,
-    periodLabelBn: exp.periodLabelBn ?? "",
+    periodLabelBn: exp.periodLabelBn ?? '',
     summary: exp.summary,
-    summaryBn: exp.summaryBn ?? "",
-    highlightsText: exp.highlights.join("\n"),
-    highlightsBnText: (exp.highlightsBn ?? []).join("\n"),
-    techStackText: exp.techStack.join(", "),
+    summaryBn: exp.summaryBn ?? '',
+    highlightsText: exp.highlights.join('\n'),
+    highlightsBnText: (exp.highlightsBn ?? []).join('\n'),
+    techStackText: exp.techStack.join(', '),
     layersTouched: [...exp.layersTouched],
     isCurrent: exp.isCurrent,
     showOnResume: exp.showOnResume,
@@ -92,20 +92,18 @@ export function ExperienceManager({
 }) {
   const { applyRevisionUpdate, notify } = useAdminWorkspace();
   const [experiences, setExperiences] = React.useState(initialExperiences);
-  const [editingId, setEditingId] = React.useState<string | "new">(
-    initialExperiences[0]?.id ?? "new"
+  const [editingId, setEditingId] = React.useState<string | 'new'>(
+    initialExperiences[0]?.id ?? 'new',
   );
   const [form, setForm] = React.useState(() =>
-    initialExperiences[0]
-      ? toExperienceForm(initialExperiences[0])
-      : emptyExperienceForm(1)
+    initialExperiences[0] ? toExperienceForm(initialExperiences[0]) : emptyExperienceForm(1),
   );
   const [saving, setSaving] = React.useState(false);
   const [deletingId, setDeletingId] = React.useState<string | null>(null);
 
   function selectExperience(exp: AdminExperienceItem | null) {
     if (!exp) {
-      setEditingId("new");
+      setEditingId('new');
       setForm(emptyExperienceForm(experiences.length + 1));
       return;
     }
@@ -132,15 +130,15 @@ export function ExperienceManager({
     setSaving(true);
     try {
       const highlights = form.highlightsText
-        .split("\n")
+        .split('\n')
         .map((s) => s.trim())
         .filter(Boolean);
       const highlightsBn = form.highlightsBnText
-        .split("\n")
+        .split('\n')
         .map((s) => s.trim())
         .filter(Boolean);
       const techStack = form.techStackText
-        .split(",")
+        .split(',')
         .map((s) => s.trim())
         .filter(Boolean);
 
@@ -164,7 +162,7 @@ export function ExperienceManager({
         sortOrder: form.sortOrder,
       };
 
-      const isCreate = editingId === "new";
+      const isCreate = editingId === 'new';
       const result = await adminFetch<{
         experience?: AdminExperienceItem;
         revision?: {
@@ -172,36 +170,27 @@ export function ExperienceManager({
           liveRevision: number;
           hasUnpublished: boolean;
         };
-      }>(
-        isCreate
-          ? "/api/admin/experience"
-          : `/api/admin/experience/${editingId}`,
-        {
-          method: isCreate ? "POST" : "PATCH",
-          body: payload,
-        }
-      );
+      }>(isCreate ? '/api/admin/experience' : `/api/admin/experience/${editingId}`, {
+        method: isCreate ? 'POST' : 'PATCH',
+        body: payload,
+      });
 
       if (!result.ok || !result.data.experience) {
-        notify(
-          "error",
-          result.ok ? "Failed to save experience entry." : result.error
-        );
+        notify('error', result.ok ? 'Failed to save experience entry.' : result.error);
         return;
       }
 
       const saved = result.data.experience;
       setExperiences((prev) =>
-        (isCreate
-          ? [...prev, saved]
-          : prev.map((e) => (e.id === saved.id ? saved : e))
-        ).sort((a, b) => a.sortOrder - b.sortOrder)
+        (isCreate ? [...prev, saved] : prev.map((e) => (e.id === saved.id ? saved : e))).sort(
+          (a, b) => a.sortOrder - b.sortOrder,
+        ),
       );
       selectExperience(saved);
       if (result.data.revision) applyRevisionUpdate(result.data.revision);
-      notify("success", `Saved role "${saved.role}" (${saved.periodLabel}).`);
+      notify('success', `Saved role "${saved.role}" (${saved.periodLabel}).`);
     } catch {
-      notify("error", "Unexpected error saving experience entry.");
+      notify('error', 'Unexpected error saving experience entry.');
     } finally {
       setSaving(false);
     }
@@ -218,19 +207,19 @@ export function ExperienceManager({
           hasUnpublished: boolean;
         };
       }>(`/api/admin/experience/${exp.id}`, {
-        method: "DELETE",
+        method: 'DELETE',
       });
       if (!result.ok) {
-        notify("error", result.error);
+        notify('error', result.error);
         return;
       }
       const remaining = experiences.filter((e) => e.id !== exp.id);
       setExperiences(remaining);
       if (editingId === exp.id) selectExperience(remaining[0] ?? null);
       if (result.data.revision) applyRevisionUpdate(result.data.revision);
-      notify("success", `Removed experience entry for ${exp.organization}.`);
+      notify('success', `Removed experience entry for ${exp.organization}.`);
     } catch {
-      notify("error", "Unexpected error deleting experience entry.");
+      notify('error', 'Unexpected error deleting experience entry.');
     } finally {
       setDeletingId(null);
     }
@@ -264,10 +253,10 @@ export function ExperienceManager({
               <div
                 key={exp.id}
                 className={cn(
-                  "rounded-sm border p-3.5 transition-colors",
+                  'rounded-xs border p-3.5 transition-colors',
                   active
-                    ? "border-primary-line bg-primary-soft"
-                    : "border-line bg-(--cms-well) hover:border-line-strong"
+                    ? 'border-primary-line bg-primary-soft'
+                    : 'border-line bg-(--cms-well) hover:border-line-strong',
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -279,12 +268,8 @@ export function ExperienceManager({
                     <div className="font-mono text-[10px] text-accent tabular-nums">
                       #{exp.sortOrder} · {exp.periodLabel}
                     </div>
-                    <div className="mt-1 text-sm font-semibold text-text-primary">
-                      {exp.role}
-                    </div>
-                    <div className="text-xs text-text-secondary">
-                      {exp.organization}
-                    </div>
+                    <div className="mt-1 text-sm font-semibold text-text-primary">{exp.role}</div>
+                    <div className="text-xs text-text-secondary">{exp.organization}</div>
                   </button>
 
                   <button
@@ -310,9 +295,7 @@ export function ExperienceManager({
           <form onSubmit={handleSave} className="space-y-4">
             <div className="flex items-center justify-between border-b border-border-subtle pb-3">
               <h2 className="text-sm font-semibold text-text-primary">
-                {editingId === "new"
-                  ? "Add Experience Role"
-                  : `Editing: ${form.organization}`}
+                {editingId === 'new' ? 'Add Experience Role' : `Editing: ${form.organization}`}
               </h2>
               <Button type="submit" size="sm" disabled={saving}>
                 {saving ? (
@@ -320,7 +303,7 @@ export function ExperienceManager({
                 ) : (
                   <Save className="size-3.5" />
                 )}
-                <span>{saving ? "Saving..." : "Save Role"}</span>
+                <span>{saving ? 'Saving...' : 'Save Role'}</span>
               </Button>
             </div>
 
@@ -330,12 +313,8 @@ export function ExperienceManager({
               required
               valueEn={form.organization}
               valueBn={form.organizationBn}
-              onChangeEn={(v) =>
-                setForm((prev) => ({ ...prev, organization: v }))
-              }
-              onChangeBn={(v) =>
-                setForm((prev) => ({ ...prev, organizationBn: v }))
-              }
+              onChangeEn={(v) => setForm((prev) => ({ ...prev, organization: v }))}
+              onChangeBn={(v) => setForm((prev) => ({ ...prev, organizationBn: v }))}
             />
 
             <BilingualInput
@@ -355,12 +334,8 @@ export function ExperienceManager({
               required
               valueEn={form.periodLabel}
               valueBn={form.periodLabelBn}
-              onChangeEn={(v) =>
-                setForm((prev) => ({ ...prev, periodLabel: v }))
-              }
-              onChangeBn={(v) =>
-                setForm((prev) => ({ ...prev, periodLabelBn: v }))
-              }
+              onChangeEn={(v) => setForm((prev) => ({ ...prev, periodLabel: v }))}
+              onChangeBn={(v) => setForm((prev) => ({ ...prev, periodLabelBn: v }))}
             />
 
             <BilingualInput
@@ -369,9 +344,7 @@ export function ExperienceManager({
               valueEn={form.location}
               valueBn={form.locationBn}
               onChangeEn={(v) => setForm((prev) => ({ ...prev, location: v }))}
-              onChangeBn={(v) =>
-                setForm((prev) => ({ ...prev, locationBn: v }))
-              }
+              onChangeBn={(v) => setForm((prev) => ({ ...prev, locationBn: v }))}
             />
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -393,11 +366,7 @@ export function ExperienceManager({
               </div>
 
               <div className="sm:col-span-2">
-                <AdminFieldLabel
-                  htmlFor="exp-stack"
-                  label="Technologies"
-                  hint="Comma-separated"
-                />
+                <AdminFieldLabel htmlFor="exp-stack" label="Technologies" hint="Comma-separated" />
                 <Input
                   id="exp-stack"
                   value={form.techStackText}
@@ -430,12 +399,8 @@ export function ExperienceManager({
               rows={4}
               valueEn={form.highlightsText}
               valueBn={form.highlightsBnText}
-              onChangeEn={(v) =>
-                setForm((prev) => ({ ...prev, highlightsText: v }))
-              }
-              onChangeBn={(v) =>
-                setForm((prev) => ({ ...prev, highlightsBnText: v }))
-              }
+              onChangeEn={(v) => setForm((prev) => ({ ...prev, highlightsText: v }))}
+              onChangeBn={(v) => setForm((prev) => ({ ...prev, highlightsBnText: v }))}
             />
 
             <div>
@@ -449,10 +414,10 @@ export function ExperienceManager({
                       type="button"
                       onClick={() => toggleLayer(layer)}
                       className={cn(
-                        "rounded-xs border px-3 py-1 font-mono text-[11px] transition-colors",
+                        'rounded-xs border px-3 py-1 font-mono text-[11px] transition-colors',
                         active
-                          ? "border-primary-line bg-primary-soft text-foreground"
-                          : "border-line bg-(--cms-well) text-ink-soft hover:text-foreground"
+                          ? 'border-primary-line bg-primary-soft text-foreground'
+                          : 'border-line bg-(--cms-well) text-ink-soft hover:text-foreground',
                       )}
                     >
                       {layer}
@@ -463,7 +428,7 @@ export function ExperienceManager({
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="flex items-center justify-between rounded-sm border border-line bg-(--cms-well) px-3.5 py-2.5">
+              <div className="flex items-center justify-between rounded-xs border border-line bg-(--cms-well) px-3.5 py-2.5">
                 <span className="text-xs font-medium text-foreground">
                   Current Role (Active badge)
                 </span>
@@ -475,10 +440,8 @@ export function ExperienceManager({
                 />
               </div>
 
-              <div className="flex items-center justify-between rounded-sm border border-line bg-(--cms-well) px-3.5 py-2.5">
-                <span className="text-xs font-medium text-foreground">
-                  Include on /resume
-                </span>
+              <div className="flex items-center justify-between rounded-xs border border-line bg-(--cms-well) px-3.5 py-2.5">
+                <span className="text-xs font-medium text-foreground">Include on /resume</span>
                 <Switch
                   checked={form.showOnResume}
                   onCheckedChange={(checked) =>

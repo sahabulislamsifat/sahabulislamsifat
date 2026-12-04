@@ -21,7 +21,7 @@ export default function ResumeLoading() {
         {Array.from({ length: 3 }).map((_, i) => (
           <div
             key={i}
-            className="h-32 animate-pulse rounded-sm border border-line bg-surface-solid/50"
+            className="h-32 animate-pulse rounded-xs border border-line bg-surface-solid/50"
           />
         ))}
       </div>
@@ -31,7 +31,7 @@ export default function ResumeLoading() {
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="h-36 animate-pulse rounded-sm border border-line bg-surface-solid/50"
+            className="h-36 animate-pulse rounded-xs border border-line bg-surface-solid/50"
           />
         ))}
       </div>

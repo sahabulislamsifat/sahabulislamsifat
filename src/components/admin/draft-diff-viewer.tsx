@@ -1,34 +1,26 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { useRouter } from "next/navigation";
-import { ArrowUp, CheckCircle2, Loader2, RotateCcw } from "lucide-react";
-import {
-  AdminFrostedCard,
-  AdminWorkspaceHeader,
-} from "@/components/admin/admin-ui";
-import { useAdminWorkspace } from "@/components/admin/admin-workspace-context";
-import { Button } from "@/components/ui/button";
-import type { AdminChangesPayload } from "@/lib/admin-data";
-import { adminFetch } from "@/lib/admin-fetch";
+import * as React from 'react';
+import { useRouter } from 'next/navigation';
+import { ArrowUp, CheckCircle2, Loader2, RotateCcw } from 'lucide-react';
+import { AdminFrostedCard, AdminWorkspaceHeader } from '@/components/admin/admin-ui';
+import { useAdminWorkspace } from '@/components/admin/admin-workspace-context';
+import { Button } from '@/components/ui/button';
+import type { AdminChangesPayload } from '@/lib/admin-data';
+import { adminFetch } from '@/lib/admin-fetch';
 
-const FMT_TIME = new Intl.DateTimeFormat("en-US", {
-  timeZone: "Asia/Dhaka",
-  month: "short",
-  day: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
+const FMT_TIME = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Dhaka',
+  month: 'short',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
   hour12: false,
 });
 
-export function DraftDiffViewer({
-  initialChanges,
-}: {
-  initialChanges: AdminChangesPayload;
-}) {
+export function DraftDiffViewer({ initialChanges }: { initialChanges: AdminChangesPayload }) {
   const router = useRouter();
-  const { applyRevisionUpdate, isPublishing, notify, publishLive, revision } =
-    useAdminWorkspace();
+  const { applyRevisionUpdate, isPublishing, notify, publishLive, revision } = useAdminWorkspace();
   const [changes, setChanges] = React.useState(initialChanges);
   const [discarding, setDiscarding] = React.useState(false);
 
@@ -40,11 +32,11 @@ export function DraftDiffViewer({
         liveRevision?: number;
         hasUnpublished?: boolean;
         publishedAt?: string;
-      }>("/api/admin/site-config/discard", {
-        method: "POST",
+      }>('/api/admin/site-config/discard', {
+        method: 'POST',
       });
       if (!result.ok) {
-        notify("error", result.error);
+        notify('error', result.error);
         return;
       }
 
@@ -60,10 +52,10 @@ export function DraftDiffViewer({
         siteConfigDiffs: [],
         hasUnpublished: Boolean(data.hasUnpublished),
       }));
-      notify("success", "Reset SiteConfig draftPayload back to live state.");
+      notify('success', 'Reset SiteConfig draftPayload back to live state.');
       router.refresh();
     } catch {
-      notify("error", "Unexpected error resetting SiteConfig draft.");
+      notify('error', 'Unexpected error resetting SiteConfig draft.');
     } finally {
       setDiscarding(false);
     }
@@ -108,9 +100,7 @@ export function DraftDiffViewer({
                 ) : (
                   <RotateCcw className="size-3.5" />
                 )}
-                <span>
-                  {discarding ? "Resetting..." : "Discard draft changes"}
-                </span>
+                <span>{discarding ? 'Resetting...' : 'Discard draft changes'}</span>
               </Button>
             )}
 
@@ -126,9 +116,7 @@ export function DraftDiffViewer({
               ) : (
                 <ArrowUp className="size-3.5" />
               )}
-              <span>
-                {isPublishing ? "Publishing..." : "Publish changes live"}
-              </span>
+              <span>{isPublishing ? 'Publishing...' : 'Publish changes live'}</span>
             </Button>
           </>
         }
@@ -154,7 +142,8 @@ export function DraftDiffViewer({
                   SiteConfig Field Differences ({changes.siteConfigDiffs.length})
                 </h2>
                 <p className="font-mono text-[11px] text-text-muted">
-                  Public pages continue reading livePayload (r{revision.liveRevision}) until Publish.
+                  Public pages continue reading livePayload (r{revision.liveRevision}) until
+                  Publish.
                 </p>
               </div>
             </div>
@@ -166,10 +155,7 @@ export function DraftDiffViewer({
             ) : (
               <div className="space-y-3">
                 {changes.siteConfigDiffs.map((diff) => (
-                  <div
-                    key={diff.field}
-                    className="cms-nested p-4"
-                  >
+                  <div key={diff.field} className="cms-nested p-4">
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <span className="font-mono text-[10px] tracking-[0.12em] text-primary-text uppercase">
                         {diff.section} · {diff.label}
@@ -180,22 +166,18 @@ export function DraftDiffViewer({
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                      <div className="rounded-sm border border-line bg-surface-solid/75 p-3">
+                      <div className="rounded-xs border border-line bg-surface-solid/75 p-3">
                         <div className="mb-1 font-mono text-[10px] text-muted-foreground uppercase">
                           Live (r{revision.liveRevision})
                         </div>
-                        <div className="text-xs break-words text-ink-soft">
-                          {diff.liveValue}
-                        </div>
+                        <div className="text-xs break-words text-ink-soft">{diff.liveValue}</div>
                       </div>
 
-                      <div className="rounded-sm border border-primary-line bg-primary-soft p-3">
+                      <div className="rounded-xs border border-primary-line bg-primary-soft p-3">
                         <div className="mb-1 font-mono text-[10px] text-primary-text uppercase">
                           Draft (r{revision.draftRevision})
                         </div>
-                        <div className="text-xs break-words text-foreground">
-                          {diff.draftValue}
-                        </div>
+                        <div className="text-xs break-words text-foreground">{diff.draftValue}</div>
                       </div>
                     </div>
                   </div>
@@ -211,7 +193,8 @@ export function DraftDiffViewer({
                 Mutations Recorded Since Last Publish ({changes.pendingEntityChanges.length})
               </h2>
               <p className="font-mono text-[11px] text-text-muted">
-                Clicking Publish flushes `revalidateTag(&quot;portfolio&quot;, &#123; expire: 0 &#125;)` across Vercel &amp; Edge Network.
+                Clicking Publish flushes `revalidateTag(&quot;portfolio&quot;, &#123; expire: 0
+                &#125;)` across Vercel &amp; Edge Network.
               </p>
             </div>
 
@@ -230,12 +213,8 @@ export function DraftDiffViewer({
                       <span className="mr-2 rounded-xs border border-line bg-(--cms-well) px-2 py-0.5 font-mono text-[10px] text-foreground">
                         {entry.action}
                       </span>
-                      <span className="text-xs font-medium text-text-primary">
-                        {entry.target}
-                      </span>
-                      <div className="mt-0.5 text-xs text-text-secondary">
-                        {entry.summary}
-                      </div>
+                      <span className="text-xs font-medium text-text-primary">{entry.target}</span>
+                      <div className="mt-0.5 text-xs text-text-secondary">{entry.summary}</div>
                     </div>
 
                     <span className="shrink-0 font-mono text-[11px] text-text-muted tabular-nums">

@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -11,25 +11,22 @@ import {
   Plus,
   Save,
   Trash2,
-} from "lucide-react";
+} from 'lucide-react';
 import {
   ADMIN_SELECT_CLASS,
   AdminFieldLabel,
   AdminFrostedCard,
   AdminWorkspaceHeader,
-} from "@/components/admin/admin-ui";
-import { useAdminWorkspace } from "@/components/admin/admin-workspace-context";
-import {
-  BilingualInput,
-  BilingualTextarea,
-} from "@/components/admin/bilingual-field";
-import type { MediaOption } from "@/components/admin/site-config-editors";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { adminFetch } from "@/lib/admin-fetch";
-import { extractGoogleDriveFileId } from "@/lib/drive";
-import { cn } from "@/lib/utils";
+} from '@/components/admin/admin-ui';
+import { useAdminWorkspace } from '@/components/admin/admin-workspace-context';
+import { BilingualInput, BilingualTextarea } from '@/components/admin/bilingual-field';
+import type { MediaOption } from '@/components/admin/site-config-editors';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { adminFetch } from '@/lib/admin-fetch';
+import { extractGoogleDriveFileId } from '@/lib/drive';
+import { cn } from '@/lib/utils';
 
 export interface AdminCertificateItem {
   id: string;
@@ -50,26 +47,26 @@ export interface AdminCertificateItem {
 }
 
 const CERTIFICATE_CATEGORIES = [
-  "Academic",
-  "Software & AI",
-  "Digital Skills",
-  "Competition",
-  "Volunteer & Leadership",
+  'Academic',
+  'Software & AI',
+  'Digital Skills',
+  'Competition',
+  'Volunteer & Leadership',
 ];
 
 function emptyCertificateForm(sortOrder: number) {
   return {
-    title: "",
-    titleBn: "",
-    issuer: "",
-    issuerBn: "",
+    title: '',
+    titleBn: '',
+    issuer: '',
+    issuerBn: '',
     issuedLabel: String(new Date().getFullYear()),
-    issuedLabelBn: "",
-    category: "Academic",
-    driveUrl: "",
-    previewMediaId: "",
-    summary: "",
-    summaryBn: "",
+    issuedLabelBn: '',
+    category: 'Academic',
+    driveUrl: '',
+    previewMediaId: '',
+    summary: '',
+    summaryBn: '',
     sortOrder,
     isVisible: true,
   };
@@ -78,16 +75,16 @@ function emptyCertificateForm(sortOrder: number) {
 function toCertificateForm(cert: AdminCertificateItem) {
   return {
     title: cert.title,
-    titleBn: cert.titleBn ?? "",
+    titleBn: cert.titleBn ?? '',
     issuer: cert.issuer,
-    issuerBn: cert.issuerBn ?? "",
+    issuerBn: cert.issuerBn ?? '',
     issuedLabel: cert.issuedLabel,
-    issuedLabelBn: cert.issuedLabelBn ?? "",
+    issuedLabelBn: cert.issuedLabelBn ?? '',
     category: cert.category,
     driveUrl: cert.driveUrl,
-    previewMediaId: cert.previewMediaId ?? "",
-    summary: cert.summary ?? "",
-    summaryBn: cert.summaryBn ?? "",
+    previewMediaId: cert.previewMediaId ?? '',
+    summary: cert.summary ?? '',
+    summaryBn: cert.summaryBn ?? '',
     sortOrder: cert.sortOrder,
     isVisible: cert.isVisible,
   };
@@ -111,20 +108,18 @@ export function CertificatesManager({
 }) {
   const { applyRevisionUpdate, notify } = useAdminWorkspace();
   const [certificates, setCertificates] = React.useState(initialCertificates);
-  const [editingId, setEditingId] = React.useState<string | "new">(
-    initialCertificates[0]?.id ?? "new"
+  const [editingId, setEditingId] = React.useState<string | 'new'>(
+    initialCertificates[0]?.id ?? 'new',
   );
   const [form, setForm] = React.useState(() =>
-    initialCertificates[0]
-      ? toCertificateForm(initialCertificates[0])
-      : emptyCertificateForm(1)
+    initialCertificates[0] ? toCertificateForm(initialCertificates[0]) : emptyCertificateForm(1),
   );
   const [saving, setSaving] = React.useState(false);
   const [busyId, setBusyId] = React.useState<string | null>(null);
 
   function selectCertificate(cert: AdminCertificateItem | null) {
     if (!cert) {
-      setEditingId("new");
+      setEditingId('new');
       setForm(emptyCertificateForm(certificates.length + 1));
       return;
     }
@@ -134,7 +129,7 @@ export function CertificatesManager({
 
   const parsedDrivePreviewId = React.useMemo(
     () => extractGoogleDriveFileId(form.driveUrl),
-    [form.driveUrl]
+    [form.driveUrl],
   );
 
   async function handleSave(event: React.FormEvent) {
@@ -155,37 +150,29 @@ export function CertificatesManager({
         previewMediaId: form.previewMediaId.trim() || null,
         summary: form.summary.trim() || null,
         summaryBn: form.summaryBn.trim() || null,
-        sortOrder: Number.isFinite(form.sortOrder)
-          ? Math.max(0, Math.min(999, form.sortOrder))
-          : 0,
+        sortOrder: Number.isFinite(form.sortOrder) ? Math.max(0, Math.min(999, form.sortOrder)) : 0,
         isVisible: form.isVisible,
       };
 
-      const isCreate = editingId === "new";
+      const isCreate = editingId === 'new';
       const result = await adminFetch<CertMutationResponse>(
-        isCreate
-          ? "/api/admin/certificates"
-          : `/api/admin/certificates/${editingId}`,
+        isCreate ? '/api/admin/certificates' : `/api/admin/certificates/${editingId}`,
         {
-          method: isCreate ? "POST" : "PATCH",
+          method: isCreate ? 'POST' : 'PATCH',
           body: payload,
-        }
+        },
       );
 
       if (!result.ok || !result.data.certificate) {
-        notify(
-          "error",
-          result.ok ? "Failed to save certificate." : result.error
-        );
+        notify('error', result.ok ? 'Failed to save certificate.' : result.error);
         return;
       }
 
       const saved = result.data.certificate;
       setCertificates((prev) =>
-        (isCreate
-          ? [...prev, saved]
-          : prev.map((c) => (c.id === saved.id ? saved : c))
-        ).sort((a, b) => a.sortOrder - b.sortOrder)
+        (isCreate ? [...prev, saved] : prev.map((c) => (c.id === saved.id ? saved : c))).sort(
+          (a, b) => a.sortOrder - b.sortOrder,
+        ),
       );
       setEditingId(saved.id);
       setForm(toCertificateForm(saved));
@@ -193,13 +180,11 @@ export function CertificatesManager({
         applyRevisionUpdate(result.data.revision);
       }
       notify(
-        "success",
-        isCreate
-          ? `Added certificate "${saved.title}".`
-          : `Saved certificate "${saved.title}".`
+        'success',
+        isCreate ? `Added certificate "${saved.title}".` : `Saved certificate "${saved.title}".`,
       );
     } catch {
-      notify("error", "Unexpected error saving certificate.");
+      notify('error', 'Unexpected error saving certificate.');
     } finally {
       setSaving(false);
     }
@@ -210,18 +195,12 @@ export function CertificatesManager({
     const nextOrder = Math.max(0, Math.min(999, cert.sortOrder + delta));
     setBusyId(cert.id);
     try {
-      const result = await adminFetch<CertMutationResponse>(
-        `/api/admin/certificates/${cert.id}`,
-        {
-          method: "PATCH",
-          body: { sortOrder: nextOrder },
-        }
-      );
+      const result = await adminFetch<CertMutationResponse>(`/api/admin/certificates/${cert.id}`, {
+        method: 'PATCH',
+        body: { sortOrder: nextOrder },
+      });
       if (!result.ok || !result.data.certificate) {
-        notify(
-          "error",
-          result.ok ? "Unable to reorder certificate." : result.error
-        );
+        notify('error', result.ok ? 'Unable to reorder certificate.' : result.error);
         return;
       }
 
@@ -229,14 +208,14 @@ export function CertificatesManager({
       setCertificates((prev) =>
         prev
           .map((item) => (item.id === saved.id ? saved : item))
-          .sort((a, b) => a.sortOrder - b.sortOrder)
+          .sort((a, b) => a.sortOrder - b.sortOrder),
       );
       if (result.data.revision) {
         applyRevisionUpdate(result.data.revision);
       }
-      notify("info", `Updated sort order for "${saved.title}" (#${saved.sortOrder}).`);
+      notify('info', `Updated sort order for "${saved.title}" (#${saved.sortOrder}).`);
     } catch {
-      notify("error", "Unexpected error reordering certificate.");
+      notify('error', 'Unexpected error reordering certificate.');
     } finally {
       setBusyId(null);
     }
@@ -246,25 +225,17 @@ export function CertificatesManager({
     if (busyId) return;
     setBusyId(cert.id);
     try {
-      const result = await adminFetch<CertMutationResponse>(
-        `/api/admin/certificates/${cert.id}`,
-        {
-          method: "PATCH",
-          body: { isVisible: !cert.isVisible },
-        }
-      );
+      const result = await adminFetch<CertMutationResponse>(`/api/admin/certificates/${cert.id}`, {
+        method: 'PATCH',
+        body: { isVisible: !cert.isVisible },
+      });
       if (!result.ok || !result.data.certificate) {
-        notify(
-          "error",
-          result.ok ? "Unable to toggle certificate visibility." : result.error
-        );
+        notify('error', result.ok ? 'Unable to toggle certificate visibility.' : result.error);
         return;
       }
 
       const saved = result.data.certificate;
-      setCertificates((prev) =>
-        prev.map((item) => (item.id === saved.id ? saved : item))
-      );
+      setCertificates((prev) => prev.map((item) => (item.id === saved.id ? saved : item)));
       if (editingId === saved.id) {
         setForm((prev) => ({ ...prev, isVisible: saved.isVisible }));
       }
@@ -272,11 +243,11 @@ export function CertificatesManager({
         applyRevisionUpdate(result.data.revision);
       }
       notify(
-        "success",
-        `"${saved.title}" is now ${saved.isVisible ? "visible" : "hidden"} on public pages.`
+        'success',
+        `"${saved.title}" is now ${saved.isVisible ? 'visible' : 'hidden'} on public pages.`,
       );
     } catch {
-      notify("error", "Unexpected error updating certificate visibility.");
+      notify('error', 'Unexpected error updating certificate visibility.');
     } finally {
       setBusyId(null);
     }
@@ -286,14 +257,11 @@ export function CertificatesManager({
     if (busyId) return;
     setBusyId(cert.id);
     try {
-      const result = await adminFetch<CertMutationResponse>(
-        `/api/admin/certificates/${cert.id}`,
-        {
-          method: "DELETE",
-        }
-      );
+      const result = await adminFetch<CertMutationResponse>(`/api/admin/certificates/${cert.id}`, {
+        method: 'DELETE',
+      });
       if (!result.ok) {
-        notify("error", result.error);
+        notify('error', result.error);
         return;
       }
 
@@ -305,9 +273,9 @@ export function CertificatesManager({
       if (result.data.revision) {
         applyRevisionUpdate(result.data.revision);
       }
-      notify("success", `Deleted certificate "${cert.title}".`);
+      notify('success', `Deleted certificate "${cert.title}".`);
     } catch {
-      notify("error", "Unexpected error removing certificate.");
+      notify('error', 'Unexpected error removing certificate.');
     } finally {
       setBusyId(null);
     }
@@ -353,10 +321,10 @@ export function CertificatesManager({
                 <div
                   key={cert.id}
                   className={cn(
-                    "rounded-sm border p-3.5 transition-colors",
+                    'rounded-xs border p-3.5 transition-colors',
                     active
-                      ? "border-primary-line bg-primary-soft"
-                      : "border-line bg-(--cms-well) hover:border-line-strong"
+                      ? 'border-primary-line bg-primary-soft'
+                      : 'border-line bg-(--cms-well) hover:border-line-strong',
                   )}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -425,11 +393,11 @@ export function CertificatesManager({
                       <span>
                         {cert.driveFileId
                           ? `Drive ID: ${cert.driveFileId.slice(0, 10)}...`
-                          : "External HTTPS"}
+                          : 'External HTTPS'}
                       </span>
                     </span>
                     <label className="flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
-                      <span>{cert.isVisible ? "Visible" : "Hidden"}</span>
+                      <span>{cert.isVisible ? 'Visible' : 'Hidden'}</span>
                       <Switch
                         checked={cert.isVisible}
                         disabled={Boolean(busyId)}
@@ -448,9 +416,9 @@ export function CertificatesManager({
           <form onSubmit={handleSave} className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
               <h2 className="text-sm font-semibold text-foreground">
-                {editingId === "new"
-                  ? "Add Certificate"
-                  : `Editing: ${form.title || "Certificate"}`}
+                {editingId === 'new'
+                  ? 'Add Certificate'
+                  : `Editing: ${form.title || 'Certificate'}`}
               </h2>
               <Button type="submit" size="sm" disabled={saving}>
                 {saving ? (
@@ -458,7 +426,7 @@ export function CertificatesManager({
                 ) : (
                   <Save className="size-3.5" />
                 )}
-                <span>{saving ? "Saving..." : "Save Certificate"}</span>
+                <span>{saving ? 'Saving...' : 'Save Certificate'}</span>
               </Button>
             </div>
 
@@ -489,12 +457,8 @@ export function CertificatesManager({
               enPlaceholder="2026 or Nov 2025"
               valueEn={form.issuedLabel}
               valueBn={form.issuedLabelBn}
-              onChangeEn={(v) =>
-                setForm((prev) => ({ ...prev, issuedLabel: v }))
-              }
-              onChangeBn={(v) =>
-                setForm((prev) => ({ ...prev, issuedLabelBn: v }))
-              }
+              onChangeEn={(v) => setForm((prev) => ({ ...prev, issuedLabel: v }))}
+              onChangeBn={(v) => setForm((prev) => ({ ...prev, issuedLabelBn: v }))}
             />
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -503,9 +467,7 @@ export function CertificatesManager({
                 <Input
                   id="cert-cat"
                   value={form.category}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, category: e.target.value }))
-                  }
+                  onChange={(e) => setForm((prev) => ({ ...prev, category: e.target.value }))}
                   required
                 />
                 <div className="mt-1.5 flex flex-wrap gap-1">
@@ -513,14 +475,12 @@ export function CertificatesManager({
                     <button
                       key={cat}
                       type="button"
-                      onClick={() =>
-                        setForm((prev) => ({ ...prev, category: cat }))
-                      }
+                      onClick={() => setForm((prev) => ({ ...prev, category: cat }))}
                       className={cn(
-                        "rounded-xs border px-1.5 py-0.5 font-mono text-[10px] transition-colors",
+                        'rounded-xs border px-1.5 py-0.5 font-mono text-[10px] transition-colors',
                         form.category === cat
-                          ? "border-primary-line bg-primary-soft text-primary-text"
-                          : "border-line bg-(--cms-well) text-muted-foreground hover:text-foreground"
+                          ? 'border-primary-line bg-primary-soft text-primary-text'
+                          : 'border-line bg-(--cms-well) text-muted-foreground hover:text-foreground',
                       )}
                     >
                       {cat}
@@ -558,9 +518,7 @@ export function CertificatesManager({
                 type="url"
                 value={form.driveUrl}
                 placeholder="https://drive.google.com/file/d/.../view"
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, driveUrl: e.target.value }))
-                }
+                onChange={(e) => setForm((prev) => ({ ...prev, driveUrl: e.target.value }))}
                 required
               />
               {form.driveUrl.trim().length > 0 ? (
@@ -568,7 +526,7 @@ export function CertificatesManager({
                   <span>
                     {parsedDrivePreviewId
                       ? `Detected Google Drive File ID: ${parsedDrivePreviewId}`
-                      : "External certificate URL (opens directly in new tab)"}
+                      : 'External certificate URL (opens directly in new tab)'}
                   </span>
                   <a
                     href={form.driveUrl}
@@ -584,10 +542,7 @@ export function CertificatesManager({
             </div>
 
             <div>
-              <AdminFieldLabel
-                htmlFor="cert-media"
-                label="Custom R2 Thumbnail (optional)"
-              />
+              <AdminFieldLabel htmlFor="cert-media" label="Custom R2 Thumbnail (optional)" />
               <select
                 id="cert-media"
                 value={form.previewMediaId}
@@ -623,9 +578,7 @@ export function CertificatesManager({
               <span>Visible on public /resume &amp; /story credential drawer</span>
               <Switch
                 checked={form.isVisible}
-                onCheckedChange={(checked) =>
-                  setForm((prev) => ({ ...prev, isVisible: checked }))
-                }
+                onCheckedChange={(checked) => setForm((prev) => ({ ...prev, isVisible: checked }))}
               />
             </label>
           </form>

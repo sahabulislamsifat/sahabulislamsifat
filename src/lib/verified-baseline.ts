@@ -45,7 +45,7 @@ export const VERIFIED_SITE_CONFIG: SiteConfigPayload =
         "Full-stack architecture built for [reliability at production scale.]",
       subheadline:
         "Partner & Technical Development Lead engineering TypeScript, Next.js, Express, Prisma, PostgreSQL, 60fps Three.js web systems, and AI-assisted full-stack applications from schema boundaries to production.",
-      primaryCtaLabel: "Explore Production Systems",
+      primaryCtaLabel: "View My Work",
       secondaryCtaLabel: "Copy Email",
       metrics: [
         {

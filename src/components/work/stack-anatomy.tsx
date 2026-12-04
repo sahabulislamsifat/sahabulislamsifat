@@ -1,20 +1,15 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { Layers } from "lucide-react";
-import { TechBrandIcon } from "@/components/chrome/chrome-icons";
-import { LayerMini } from "@/components/home/layer-minis";
-import {
-  MINI_ANIMATION_CSS,
-  resolveLayerVisualId,
-} from "@/components/home/stack-trace-data";
-import { SpotlightCard } from "@/components/motion/home-motion";
-import { useLocale } from "@/components/providers/locale-provider";
-import {
-  MonoLabel,
-} from "@/components/ui/portfolio-primitives";
-import { ARCHITECTURE_LAYERS } from "@/lib/project-meta";
-import { cn } from "@/lib/utils";
+import * as React from 'react';
+import { Layers } from 'lucide-react';
+import { TechBrandIcon } from '@/components/chrome/chrome-icons';
+import { LayerMini } from '@/components/home/layer-minis';
+import { MINI_ANIMATION_CSS, resolveLayerVisualId } from '@/components/home/stack-trace-data';
+import { SpotlightCard } from '@/components/motion/home-motion';
+import { useLocale } from '@/components/providers/locale-provider';
+import { MonoLabel } from '@/components/ui/portfolio-primitives';
+import { ARCHITECTURE_LAYERS } from '@/lib/project-meta';
+import { cn } from '@/lib/utils';
 
 interface StackAnatomyProps {
   projectTitle: string;
@@ -32,66 +27,54 @@ const LAYER_META: Record<
   }
 > = {
   Interface: {
-    labelBn: "ইন্টারফেস",
-    subtitle: "Design system tokens, routing boundaries, and responsive UI.",
-    subtitleBn: "ডিজাইন সিস্টেম টোকেন, রাউটিং সীমা এবং রেসপনসিভ UI।",
-    keywords: [
-      "next",
-      "react",
-      "typescript",
-      "tailwind",
-      "shadcn",
-      "css",
-      "html",
-    ],
+    labelBn: 'ইন্টারফেস',
+    subtitle: 'Design system tokens, routing boundaries, and responsive UI.',
+    subtitleBn: 'ডিজাইন সিস্টেম টোকেন, রাউটিং সীমা এবং রেসপনসিভ UI।',
+    keywords: ['next', 'react', 'typescript', 'tailwind', 'shadcn', 'css', 'html'],
   },
-  "Motion & 3D": {
-    labelBn: "মোশন ও 3D",
-    subtitle: "GPU-composited transitions, scroll choreography, and WebGL scenes.",
-    subtitleBn: "GPU-কম্পোজিটেড ট্রানজিশন, স্ক্রল কোরিওগ্রাফি ও WebGL সিন।",
-    keywords: ["three", "fiber", "drei", "gsap", "framer", "motion", "gltf", "webgl"],
+  'Motion & 3D': {
+    labelBn: 'মোশন ও 3D',
+    subtitle: 'GPU-composited transitions, scroll choreography, and WebGL scenes.',
+    subtitleBn: 'GPU-কম্পোজিটেড ট্রানজিশন, স্ক্রল কোরিওগ্রাফি ও WebGL সিন।',
+    keywords: ['three', 'fiber', 'drei', 'gsap', 'framer', 'motion', 'gltf', 'webgl'],
   },
   API: {
-    labelBn: "এপিআই",
-    subtitle: "Request validation, Express/Route handlers, and webhooks.",
-    subtitleBn: "রিকোয়েস্ট ভ্যালিডেশন, রাউট হ্যান্ডলার এবং ওয়েবহুক ভেরিফিকেশন।",
-    keywords: ["node", "express", "rest", "api", "zod", "sslcommerz", "stripe", "webhook"],
+    labelBn: 'এপিআই',
+    subtitle: 'Request validation, Express/Route handlers, and webhooks.',
+    subtitleBn: 'রিকোয়েস্ট ভ্যালিডেশন, রাউট হ্যান্ডলার এবং ওয়েবহুক ভেরিফিকেশন।',
+    keywords: ['node', 'express', 'rest', 'api', 'zod', 'sslcommerz', 'stripe', 'webhook'],
   },
   Access: {
-    labelBn: "অ্যাক্সেস",
-    subtitle: "Session boundaries, OAuth providers, RBAC roles, and MFA gates.",
-    subtitleBn: "সেশন সীমা, OAuth প্রোভাইডার, RBAC রোল ও MFA নিরাপত্তা।",
-    keywords: ["auth", "oauth", "rbac", "totp", "mfa", "session", "jwt", "security"],
+    labelBn: 'অ্যাক্সেস',
+    subtitle: 'Session boundaries, OAuth providers, RBAC roles, and MFA gates.',
+    subtitleBn: 'সেশন সীমা, OAuth প্রোভাইডার, RBAC রোল ও MFA নিরাপত্তা।',
+    keywords: ['auth', 'oauth', 'rbac', 'totp', 'mfa', 'session', 'jwt', 'security'],
   },
   Data: {
-    labelBn: "ডেটা",
-    subtitle: "Relational schema constraints, migrations, and query persistence.",
-    subtitleBn: "রিলেশনাল স্কিমা সীমাবদ্ধতা, মাইগ্রেশন এবং ডেটা পার্সিস্টেন্স।",
-    keywords: ["prisma", "postgres", "postgresql", "mongodb", "sql", "database"],
+    labelBn: 'ডেটা',
+    subtitle: 'Relational schema constraints, migrations, and query persistence.',
+    subtitleBn: 'রিলেশনাল স্কিমা সীমাবদ্ধতা, মাইগ্রেশন এবং ডেটা পার্সিস্টেন্স।',
+    keywords: ['prisma', 'postgres', 'postgresql', 'mongodb', 'sql', 'database'],
   },
   Release: {
-    labelBn: "রিলিজ",
-    subtitle: "Edge deployment, cache revalidation, and media pipeline delivery.",
-    subtitleBn: "এজ ডিপ্লয়মেন্ট, ক্যাশ রিভ্যালিডেশন এবং মিডিয়া ডেলিভারি পাইপলাইন।",
-    keywords: ["vercel", "netlify", "cloudflare", "r2", "isr", "edge", "cdn", "git"],
+    labelBn: 'রিলিজ',
+    subtitle: 'Edge deployment, cache revalidation, and media pipeline delivery.',
+    subtitleBn: 'এজ ডিপ্লয়মেন্ট, ক্যাশ রিভ্যালিডেশন এবং মিডিয়া ডেলিভারি পাইপলাইন।',
+    keywords: ['vercel', 'netlify', 'cloudflare', 'r2', 'isr', 'edge', 'cdn', 'git'],
   },
 };
 
-export function StackAnatomy({
-  projectTitle,
-  layersTouched,
-  techStack,
-}: StackAnatomyProps) {
+export function StackAnatomy({ projectTitle, layersTouched, techStack }: StackAnatomyProps) {
   const { locale, messages } = useLocale();
-  const isBn = locale === "bn";
+  const isBn = locale === 'bn';
   const normalizedTouched = React.useMemo(
     () => new Set(layersTouched.map((item) => item.trim().toLowerCase())),
-    [layersTouched]
+    [layersTouched],
   );
 
   const firstTouchedIndex = React.useMemo(() => {
     const idx = ARCHITECTURE_LAYERS.findIndex((layer) =>
-      normalizedTouched.has(layer.toLowerCase())
+      normalizedTouched.has(layer.toLowerCase()),
     );
     return idx >= 0 ? idx : 0;
   }, [normalizedTouched]);
@@ -100,8 +83,7 @@ export function StackAnatomy({
   const [manualIndex, setManualIndex] = React.useState<number | null>(null);
   const selectedIndex = manualIndex ?? firstTouchedIndex;
 
-  const activeLayer =
-    ARCHITECTURE_LAYERS[selectedIndex] ?? ARCHITECTURE_LAYERS[0];
+  const activeLayer = ARCHITECTURE_LAYERS[selectedIndex] ?? ARCHITECTURE_LAYERS[0];
   const activeVisualId = resolveLayerVisualId(activeLayer, selectedIndex);
   const activeIsTouched = normalizedTouched.has(activeLayer.toLowerCase());
   const meta = LAYER_META[activeLayer];
@@ -112,11 +94,11 @@ export function StackAnatomy({
         const lower = tech.toLowerCase();
         return meta.keywords.some((kw) => lower.includes(kw));
       }),
-    [meta.keywords, techStack]
+    [meta.keywords, techStack],
   );
 
   const touchedCount = ARCHITECTURE_LAYERS.filter((layer) =>
-    normalizedTouched.has(layer.toLowerCase())
+    normalizedTouched.has(layer.toLowerCase()),
   ).length;
 
   return (
@@ -139,8 +121,7 @@ export function StackAnatomy({
         </div>
 
         <MonoLabel tone="accent" data-numeric="">
-          {String(touchedCount).padStart(2, "0")} / 06{" "}
-          {messages.workPage.stackAnatomyLayersActive}
+          {String(touchedCount).padStart(2, '0')} / 06 {messages.workPage.stackAnatomyLayersActive}
         </MonoLabel>
       </div>
 
@@ -170,29 +151,27 @@ export function StackAnatomy({
                 aria-controls={`${anatomyId}-panel`}
                 onClick={() => setManualIndex(index)}
                 className={cn(
-                  "flex items-center justify-between gap-3 rounded-sm border px-3.5 py-2.5 text-left transition-all duration-200 ease-trace",
+                  'flex items-center justify-between gap-3 rounded-xs border px-3.5 py-2.5 text-left transition-all duration-200 ease-trace',
                   isSelected
-                    ? "border-primary-text/45 bg-surface-solid shadow-raised"
+                    ? 'border-primary-text/45 bg-surface-solid shadow-raised'
                     : isTouched
-                      ? "border-line bg-surface-raised/60 hover:border-line-strong hover:bg-surface-solid"
-                      : "border-dashed border-line bg-transparent hover:border-line-strong hover:bg-surface-raised/60"
+                      ? 'border-line bg-surface-raised/60 hover:border-line-strong hover:bg-surface-solid'
+                      : 'border-dashed border-line bg-transparent hover:border-line-strong hover:bg-surface-raised/60',
                 )}
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span
                     className={cn(
-                      "font-mono text-[10.5px] tabular-nums",
-                      isSelected ? "text-primary-text" : "text-muted-foreground"
+                      'font-mono text-[10.5px] tabular-nums',
+                      isSelected ? 'text-primary-text' : 'text-muted-foreground',
                     )}
                   >
                     0{index + 1}
                   </span>
                   <span
                     className={cn(
-                      "truncate text-[13.5px] font-medium",
-                      isTouched || isSelected
-                        ? "text-foreground"
-                        : "text-muted-foreground"
+                      'truncate text-[13.5px] font-medium',
+                      isTouched || isSelected ? 'text-foreground' : 'text-muted-foreground',
                     )}
                   >
                     {layerLabel}
@@ -203,17 +182,17 @@ export function StackAnatomy({
                   aria-label={
                     isTouched
                       ? isBn
-                        ? "স্তর যুক্ত আছে"
-                        : "Layer included"
+                        ? 'স্তর যুক্ত আছে'
+                        : 'Layer included'
                       : isBn
-                        ? "স্তর যুক্ত নয়"
-                        : "Layer bypassed"
+                        ? 'স্তর যুক্ত নয়'
+                        : 'Layer bypassed'
                   }
                   className={cn(
-                    "size-2 shrink-0 rounded-full",
+                    'size-2 shrink-0 rounded-full',
                     isTouched
-                      ? "bg-primary shadow-[0_0_8px_var(--theme-accent)]"
-                      : "border border-line-strong bg-transparent"
+                      ? 'bg-primary shadow-[0_0_8px_var(--theme-accent)]'
+                      : 'border border-line-strong bg-transparent',
                   )}
                 />
               </button>
@@ -231,14 +210,13 @@ export function StackAnatomy({
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <MonoLabel tone="accent" data-numeric="">
-                {isBn ? "স্তর" : "Layer"} 0{selectedIndex + 1} ·{" "}
-                {isBn ? meta.labelBn : activeLayer}
+                {isBn ? 'স্তর' : 'Layer'} 0{selectedIndex + 1} · {isBn ? meta.labelBn : activeLayer}
               </MonoLabel>
             </div>
 
             <div
               data-active=""
-              className="mi-stage flex h-32 items-center justify-center overflow-hidden rounded-sm border border-line bg-surface-raised p-4"
+              className="mi-stage flex h-32 items-center justify-center overflow-hidden rounded-xs border border-line bg-surface-raised p-4"
             >
               <style dangerouslySetInnerHTML={{ __html: MINI_ANIMATION_CSS }} />
               <svg
@@ -263,7 +241,7 @@ export function StackAnatomy({
               matchingTech.length > 0 ? (
                 <div className="space-y-2">
                   <MonoLabel tone="muted">
-                    {isBn ? "ব্যবহৃত প্রযুক্তি" : "Verified technologies"}
+                    {isBn ? 'ব্যবহৃত প্রযুক্তি' : 'Verified technologies'}
                   </MonoLabel>
                   <div className="flex flex-wrap gap-1.5">
                     {matchingTech.map((tool) => (

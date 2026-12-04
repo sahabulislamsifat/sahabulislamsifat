@@ -141,7 +141,7 @@ export function ResumeClient({
           <div className="flex min-w-0 flex-col gap-0.5 font-mono text-[12px] text-ink-soft lg:items-end lg:text-right print:gap-1 print:text-[8.5pt] print:text-neutral-700">
             <a
               href={`mailto:${siteConfig.contact.email}`}
-              className="inline-flex min-h-11 items-center [overflow-wrap:anywhere] transition-colors hover:text-primary-text lg:min-h-6 print:min-h-0 print:text-black"
+              className="inline-flex min-h-9 items-center [overflow-wrap:anywhere] transition-colors hover:text-primary-text lg:min-h-6 print:min-h-0 print:text-black"
             >
               {siteConfig.contact.email}
             </a>
@@ -149,7 +149,7 @@ export function ResumeClient({
               href={siteConfig.seo.siteUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center [overflow-wrap:anywhere] transition-colors hover:text-primary-text lg:min-h-6 print:min-h-0 print:text-neutral-800"
+              className="inline-flex min-h-9 items-center [overflow-wrap:anywhere] transition-colors hover:text-primary-text lg:min-h-6 print:min-h-0 print:text-neutral-800"
             >
               {siteHost}
             </a>
@@ -158,7 +158,7 @@ export function ResumeClient({
                 href={githubLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-0.5 transition-colors hover:text-primary-text lg:min-h-6 print:min-h-0 print:text-neutral-800"
+                className="inline-flex min-h-9 items-center gap-0.5 transition-colors hover:text-primary-text lg:min-h-6 print:min-h-0 print:text-neutral-800"
               >
                 <span>GitHub</span>
                 <ArrowUpRight className="size-3 no-print" aria-hidden="true" />
@@ -170,7 +170,7 @@ export function ResumeClient({
                 href={linkedinLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-0.5 transition-colors hover:text-primary-text lg:min-h-6 print:min-h-0 print:text-neutral-800"
+                className="inline-flex min-h-9 items-center gap-0.5 transition-colors hover:text-primary-text lg:min-h-6 print:min-h-0 print:text-neutral-800"
               >
                 <span>LinkedIn</span>
                 <ArrowUpRight className="size-3 no-print" aria-hidden="true" />
@@ -182,7 +182,7 @@ export function ResumeClient({
                 href={siteConfig.contact.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1 transition-colors hover:text-primary-text lg:min-h-6 print:min-h-0 print:text-neutral-800"
+                className="inline-flex min-h-9 items-center gap-1 transition-colors hover:text-primary-text lg:min-h-6 print:min-h-0 print:text-neutral-800"
               >
                 <WhatsAppIcon className="size-3.5" />
                 <span>{messages.contact.whatsappLabel}</span>
@@ -223,7 +223,7 @@ export function ResumeClient({
         {/* Summary */}
         <section
           aria-labelledby="resume-summary-heading"
-          className="border-b border-line py-6 print:border-neutral-300 print:py-3.5"
+          className="border-b border-line py-4 lg:py-6 print:border-neutral-300 print:py-3.5"
         >
           <h2
             id="resume-summary-heading"
@@ -378,7 +378,7 @@ export function ResumeClient({
                       href={edu.institutionUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-0.5 text-foreground no-underline hover:text-primary-text print:min-h-0 print:text-black"
+                      className="inline-flex min-h-9 items-center gap-0.5 text-foreground no-underline hover:text-primary-text lg:min-h-11 print:min-h-0 print:text-black"
                     >
                       <span>
                         {pickLocalizedText(

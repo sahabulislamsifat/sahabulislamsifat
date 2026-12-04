@@ -1,26 +1,23 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { Loader2, Plus, Save, Trash2 } from "lucide-react";
+import * as React from 'react';
+import { Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import {
   ADMIN_SELECT_CLASS,
   AdminFieldLabel,
   AdminFrostedCard,
   AdminWorkspaceHeader,
-} from "@/components/admin/admin-ui";
-import { useAdminWorkspace } from "@/components/admin/admin-workspace-context";
-import {
-  BilingualInput,
-  BilingualTextarea,
-} from "@/components/admin/bilingual-field";
-import { BiographyEditorCard } from "@/components/admin/biography-editor";
-import { MarkdownProse } from "@/components/shared/markdown-prose";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { adminFetch } from "@/lib/admin-fetch";
-import { cn } from "@/lib/utils";
-import type { SiteConfigPayload } from "@/lib/validations";
+} from '@/components/admin/admin-ui';
+import { useAdminWorkspace } from '@/components/admin/admin-workspace-context';
+import { BilingualInput, BilingualTextarea } from '@/components/admin/bilingual-field';
+import { BiographyEditorCard } from '@/components/admin/biography-editor';
+import { MarkdownProse } from '@/components/shared/markdown-prose';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { adminFetch } from '@/lib/admin-fetch';
+import { cn } from '@/lib/utils';
+import type { SiteConfigPayload } from '@/lib/validations';
 
 export interface AdminStoryChapterItem {
   id: string;
@@ -39,7 +36,7 @@ export interface AdminStoryChapterItem {
 
 export interface AdminNowEntryItem {
   id: string;
-  bucket: "Building" | "Exploring" | "Growing";
+  bucket: 'Building' | 'Exploring' | 'Growing';
   title: string;
   titleBn: string | null;
   detail: string;
@@ -53,29 +50,29 @@ function toChapterForm(ch: AdminStoryChapterItem | null, count: number) {
     return {
       chapterNumber: nextNum,
       eyebrow: `0${nextNum} / CHAPTER`,
-      eyebrowBn: "",
-      title: "",
-      titleBn: "",
-      bodyMd: "",
-      bodyMdBn: "",
-      takeawayLabel: "What stayed with me",
-      takeawayLabelBn: "",
-      takeawayQuote: "",
-      takeawayQuoteBn: "",
+      eyebrowBn: '',
+      title: '',
+      titleBn: '',
+      bodyMd: '',
+      bodyMdBn: '',
+      takeawayLabel: 'What stayed with me',
+      takeawayLabelBn: '',
+      takeawayQuote: '',
+      takeawayQuoteBn: '',
     };
   }
   return {
     chapterNumber: ch.chapterNumber,
     eyebrow: ch.eyebrow,
-    eyebrowBn: ch.eyebrowBn ?? "",
+    eyebrowBn: ch.eyebrowBn ?? '',
     title: ch.title,
-    titleBn: ch.titleBn ?? "",
+    titleBn: ch.titleBn ?? '',
     bodyMd: ch.bodyMd,
-    bodyMdBn: ch.bodyMdBn ?? "",
+    bodyMdBn: ch.bodyMdBn ?? '',
     takeawayLabel: ch.takeawayLabel,
-    takeawayLabelBn: ch.takeawayLabelBn ?? "",
+    takeawayLabelBn: ch.takeawayLabelBn ?? '',
     takeawayQuote: ch.takeawayQuote,
-    takeawayQuoteBn: ch.takeawayQuoteBn ?? "",
+    takeawayQuoteBn: ch.takeawayQuoteBn ?? '',
   };
 }
 
@@ -84,7 +81,7 @@ export function StoryNowManager({
   initialChapters,
   initialNowEntries,
 }: {
-  initialBiography: SiteConfigPayload["biography"];
+  initialBiography: SiteConfigPayload['biography'];
   initialChapters: AdminStoryChapterItem[];
   initialNowEntries: AdminNowEntryItem[];
 }) {
@@ -92,20 +89,17 @@ export function StoryNowManager({
   const [chapters, setChapters] = React.useState(initialChapters);
   const [nowEntries, setNowEntries] = React.useState(initialNowEntries);
 
-  const [selectedChapterId, setSelectedChapterId] = React.useState(
-    initialChapters[0]?.id ?? "new"
-  );
-  const activeChapter =
-    chapters.find((c) => c.id === selectedChapterId) ?? null;
+  const [selectedChapterId, setSelectedChapterId] = React.useState(initialChapters[0]?.id ?? 'new');
+  const activeChapter = chapters.find((c) => c.id === selectedChapterId) ?? null;
 
   const [chapterForm, setChapterForm] = React.useState(() =>
-    toChapterForm(activeChapter, chapters.length)
+    toChapterForm(activeChapter, chapters.length),
   );
   const [savingChapter, setSavingChapter] = React.useState(false);
 
-  function selectChapter(id: string | "new") {
+  function selectChapter(id: string | 'new') {
     setSelectedChapterId(id);
-    if (id === "new") {
+    if (id === 'new') {
       setChapterForm(toChapterForm(null, chapters.length));
       return;
     }
@@ -118,10 +112,8 @@ export function StoryNowManager({
     if (savingChapter) return;
     setSavingChapter(true);
     try {
-      const isCreate = selectedChapterId === "new";
-      const url = isCreate
-        ? "/api/admin/story"
-        : `/api/admin/story/${selectedChapterId}`;
+      const isCreate = selectedChapterId === 'new';
+      const url = isCreate ? '/api/admin/story' : `/api/admin/story/${selectedChapterId}`;
 
       const result = await adminFetch<{
         chapter?: AdminStoryChapterItem;
@@ -131,7 +123,7 @@ export function StoryNowManager({
           hasUnpublished: boolean;
         };
       }>(url, {
-        method: isCreate ? "POST" : "PATCH",
+        method: isCreate ? 'POST' : 'PATCH',
         body: {
           chapterNumber: chapterForm.chapterNumber,
           eyebrow: chapterForm.eyebrow.trim(),
@@ -148,45 +140,40 @@ export function StoryNowManager({
       });
 
       if (!result.ok || !result.data.chapter) {
-        notify(
-          "error",
-          result.ok ? "Failed to save story chapter." : result.error
-        );
+        notify('error', result.ok ? 'Failed to save story chapter.' : result.error);
         return;
       }
 
       const saved = result.data.chapter;
       setChapters((prev) => {
-        const next = isCreate
-          ? [...prev, saved]
-          : prev.map((c) => (c.id === saved.id ? saved : c));
+        const next = isCreate ? [...prev, saved] : prev.map((c) => (c.id === saved.id ? saved : c));
         return next.sort((a, b) => a.chapterNumber - b.chapterNumber);
       });
       setSelectedChapterId(saved.id);
       setChapterForm(toChapterForm(saved, chapters.length));
       if (result.data.revision) applyRevisionUpdate(result.data.revision);
-      notify("success", `Saved Story Chapter 0${saved.chapterNumber}.`);
+      notify('success', `Saved Story Chapter 0${saved.chapterNumber}.`);
     } catch {
-      notify("error", "Unexpected error saving story chapter.");
+      notify('error', 'Unexpected error saving story chapter.');
     } finally {
       setSavingChapter(false);
     }
   }
 
-  const [editingNowId, setEditingNowId] = React.useState<string | "new">("new");
+  const [editingNowId, setEditingNowId] = React.useState<string | 'new'>('new');
   const [nowForm, setNowForm] = React.useState<{
-    bucket: "Building" | "Exploring" | "Growing";
+    bucket: 'Building' | 'Exploring' | 'Growing';
     title: string;
     titleBn: string;
     detail: string;
     detailBn: string;
     sortOrder: number;
   }>({
-    bucket: "Building",
-    title: "",
-    titleBn: "",
-    detail: "",
-    detailBn: "",
+    bucket: 'Building',
+    title: '',
+    titleBn: '',
+    detail: '',
+    detailBn: '',
     sortOrder: initialNowEntries.length + 1,
   });
   const [savingNow, setSavingNow] = React.useState(false);
@@ -194,13 +181,13 @@ export function StoryNowManager({
 
   function loadNowForm(entry: AdminNowEntryItem | null) {
     if (!entry) {
-      setEditingNowId("new");
+      setEditingNowId('new');
       setNowForm({
-        bucket: "Building",
-        title: "",
-        titleBn: "",
-        detail: "",
-        detailBn: "",
+        bucket: 'Building',
+        title: '',
+        titleBn: '',
+        detail: '',
+        detailBn: '',
         sortOrder: nowEntries.length + 1,
       });
       return;
@@ -209,9 +196,9 @@ export function StoryNowManager({
     setNowForm({
       bucket: entry.bucket,
       title: entry.title,
-      titleBn: entry.titleBn ?? "",
+      titleBn: entry.titleBn ?? '',
       detail: entry.detail,
-      detailBn: entry.detailBn ?? "",
+      detailBn: entry.detailBn ?? '',
       sortOrder: entry.sortOrder,
     });
   }
@@ -221,7 +208,7 @@ export function StoryNowManager({
     if (savingNow) return;
     setSavingNow(true);
     try {
-      const isCreate = editingNowId === "new";
+      const isCreate = editingNowId === 'new';
       const result = await adminFetch<{
         entry?: AdminNowEntryItem;
         revision?: {
@@ -229,8 +216,8 @@ export function StoryNowManager({
           liveRevision: number;
           hasUnpublished: boolean;
         };
-      }>(isCreate ? "/api/admin/now" : `/api/admin/now/${editingNowId}`, {
-        method: isCreate ? "POST" : "PATCH",
+      }>(isCreate ? '/api/admin/now' : `/api/admin/now/${editingNowId}`, {
+        method: isCreate ? 'POST' : 'PATCH',
         body: {
           bucket: nowForm.bucket,
           title: nowForm.title.trim(),
@@ -242,22 +229,20 @@ export function StoryNowManager({
       });
 
       if (!result.ok || !result.data.entry) {
-        notify("error", result.ok ? "Failed to save /now entry." : result.error);
+        notify('error', result.ok ? 'Failed to save /now entry.' : result.error);
         return;
       }
 
       const saved = result.data.entry;
       setNowEntries((prev) => {
-        const next = isCreate
-          ? [...prev, saved]
-          : prev.map((e) => (e.id === saved.id ? saved : e));
+        const next = isCreate ? [...prev, saved] : prev.map((e) => (e.id === saved.id ? saved : e));
         return next.sort((a, b) => a.sortOrder - b.sortOrder);
       });
       loadNowForm(null);
       if (result.data.revision) applyRevisionUpdate(result.data.revision);
-      notify("success", `Saved /now focus entry "${saved.title}".`);
+      notify('success', `Saved /now focus entry "${saved.title}".`);
     } catch {
-      notify("error", "Unexpected error saving /now entry.");
+      notify('error', 'Unexpected error saving /now entry.');
     } finally {
       setSavingNow(false);
     }
@@ -273,18 +258,18 @@ export function StoryNowManager({
           liveRevision: number;
           hasUnpublished: boolean;
         };
-      }>(`/api/admin/now/${id}`, { method: "DELETE" });
+      }>(`/api/admin/now/${id}`, { method: 'DELETE' });
 
       if (!result.ok) {
-        notify("error", result.error);
+        notify('error', result.error);
         return;
       }
       setNowEntries((prev) => prev.filter((e) => e.id !== id));
       if (editingNowId === id) loadNowForm(null);
       if (result.data.revision) applyRevisionUpdate(result.data.revision);
-      notify("success", "Removed /now entry.");
+      notify('success', 'Removed /now entry.');
     } catch {
-      notify("error", "Unexpected error removing /now entry.");
+      notify('error', 'Unexpected error removing /now entry.');
     } finally {
       setDeletingNowId(null);
     }
@@ -323,7 +308,7 @@ export function StoryNowManager({
                     type="button"
                     size="sm"
                     variant="outline"
-                    onClick={() => selectChapter("new")}
+                    onClick={() => selectChapter('new')}
                     className="h-7 font-mono text-[11px]"
                   >
                     <Plus className="size-3" />
@@ -338,18 +323,16 @@ export function StoryNowManager({
                   type="button"
                   onClick={() => selectChapter(chapter.id)}
                   className={cn(
-                    "w-full rounded-sm border px-3 py-2.5 text-left transition-colors",
+                    'w-full rounded-xs border px-3 py-2.5 text-left transition-colors',
                     selectedChapterId === chapter.id
-                      ? "border-primary-line bg-primary-soft text-foreground"
-                      : "border-transparent bg-(--cms-well) text-ink-soft hover:border-line hover:text-foreground"
+                      ? 'border-primary-line bg-primary-soft text-foreground'
+                      : 'border-transparent bg-(--cms-well) text-ink-soft hover:border-line hover:text-foreground',
                   )}
                 >
                   <div className="font-mono text-[10px] text-accent uppercase">
                     {chapter.eyebrow}
                   </div>
-                  <div className="mt-0.5 text-sm font-medium">
-                    {chapter.title}
-                  </div>
+                  <div className="mt-0.5 text-sm font-medium">{chapter.title}</div>
                 </button>
               ))}
             </AdminFrostedCard>
@@ -382,12 +365,8 @@ export function StoryNowManager({
                       required
                       valueEn={chapterForm.eyebrow}
                       valueBn={chapterForm.eyebrowBn}
-                      onChangeEn={(v) =>
-                        setChapterForm((prev) => ({ ...prev, eyebrow: v }))
-                      }
-                      onChangeBn={(v) =>
-                        setChapterForm((prev) => ({ ...prev, eyebrowBn: v }))
-                      }
+                      onChangeEn={(v) => setChapterForm((prev) => ({ ...prev, eyebrow: v }))}
+                      onChangeBn={(v) => setChapterForm((prev) => ({ ...prev, eyebrowBn: v }))}
                     />
                   </div>
                 </div>
@@ -398,12 +377,8 @@ export function StoryNowManager({
                   required
                   valueEn={chapterForm.title}
                   valueBn={chapterForm.titleBn}
-                  onChangeEn={(v) =>
-                    setChapterForm((prev) => ({ ...prev, title: v }))
-                  }
-                  onChangeBn={(v) =>
-                    setChapterForm((prev) => ({ ...prev, titleBn: v }))
-                  }
+                  onChangeEn={(v) => setChapterForm((prev) => ({ ...prev, title: v }))}
+                  onChangeBn={(v) => setChapterForm((prev) => ({ ...prev, titleBn: v }))}
                 />
 
                 <div>
@@ -433,12 +408,8 @@ export function StoryNowManager({
                         monoEn
                         valueEn={chapterForm.bodyMd}
                         valueBn={chapterForm.bodyMdBn}
-                        onChangeEn={(v) =>
-                          setChapterForm((prev) => ({ ...prev, bodyMd: v }))
-                        }
-                        onChangeBn={(v) =>
-                          setChapterForm((prev) => ({ ...prev, bodyMdBn: v }))
-                        }
+                        onChangeEn={(v) => setChapterForm((prev) => ({ ...prev, bodyMd: v }))}
+                        onChangeBn={(v) => setChapterForm((prev) => ({ ...prev, bodyMdBn: v }))}
                       />
                     </TabsContent>
                     <TabsContent value="preview-en">
@@ -448,9 +419,7 @@ export function StoryNowManager({
                     </TabsContent>
                     <TabsContent value="preview-bn">
                       <div className="cms-nested min-h-40 p-4 font-bengali">
-                        <MarkdownProse
-                          content={chapterForm.bodyMdBn || chapterForm.bodyMd}
-                        />
+                        <MarkdownProse content={chapterForm.bodyMdBn || chapterForm.bodyMd} />
                       </div>
                     </TabsContent>
                   </Tabs>
@@ -462,12 +431,8 @@ export function StoryNowManager({
                   required
                   valueEn={chapterForm.takeawayLabel}
                   valueBn={chapterForm.takeawayLabelBn}
-                  onChangeEn={(v) =>
-                    setChapterForm((prev) => ({ ...prev, takeawayLabel: v }))
-                  }
-                  onChangeBn={(v) =>
-                    setChapterForm((prev) => ({ ...prev, takeawayLabelBn: v }))
-                  }
+                  onChangeEn={(v) => setChapterForm((prev) => ({ ...prev, takeawayLabel: v }))}
+                  onChangeBn={(v) => setChapterForm((prev) => ({ ...prev, takeawayLabelBn: v }))}
                 />
 
                 <BilingualInput
@@ -476,12 +441,8 @@ export function StoryNowManager({
                   required
                   valueEn={chapterForm.takeawayQuote}
                   valueBn={chapterForm.takeawayQuoteBn}
-                  onChangeEn={(v) =>
-                    setChapterForm((prev) => ({ ...prev, takeawayQuote: v }))
-                  }
-                  onChangeBn={(v) =>
-                    setChapterForm((prev) => ({ ...prev, takeawayQuoteBn: v }))
-                  }
+                  onChangeEn={(v) => setChapterForm((prev) => ({ ...prev, takeawayQuote: v }))}
+                  onChangeBn={(v) => setChapterForm((prev) => ({ ...prev, takeawayQuoteBn: v }))}
                 />
 
                 <div className="flex justify-end pt-2">
@@ -491,7 +452,7 @@ export function StoryNowManager({
                     ) : (
                       <Save className="size-3.5" />
                     )}
-                    <span>{savingChapter ? "Saving..." : "Save Chapter"}</span>
+                    <span>{savingChapter ? 'Saving...' : 'Save Chapter'}</span>
                   </Button>
                 </div>
               </form>
@@ -551,9 +512,9 @@ export function StoryNowManager({
             <AdminFrostedCard className="lg:col-span-6">
               <div className="mb-4 flex items-center justify-between border-b border-border-subtle pb-3">
                 <h2 className="text-sm font-semibold text-text-primary">
-                  {editingNowId === "new" ? "Add /now Entry" : "Edit /now Entry"}
+                  {editingNowId === 'new' ? 'Add /now Entry' : 'Edit /now Entry'}
                 </h2>
-                {editingNowId !== "new" ? (
+                {editingNowId !== 'new' ? (
                   <Button
                     type="button"
                     size="sm"
@@ -576,7 +537,7 @@ export function StoryNowManager({
                       onChange={(e) =>
                         setNowForm((prev) => ({
                           ...prev,
-                          bucket: e.target.value as AdminNowEntryItem["bucket"],
+                          bucket: e.target.value as AdminNowEntryItem['bucket'],
                         }))
                       }
                       className={ADMIN_SELECT_CLASS}
@@ -611,12 +572,8 @@ export function StoryNowManager({
                   required
                   valueEn={nowForm.title}
                   valueBn={nowForm.titleBn}
-                  onChangeEn={(v) =>
-                    setNowForm((prev) => ({ ...prev, title: v }))
-                  }
-                  onChangeBn={(v) =>
-                    setNowForm((prev) => ({ ...prev, titleBn: v }))
-                  }
+                  onChangeEn={(v) => setNowForm((prev) => ({ ...prev, title: v }))}
+                  onChangeBn={(v) => setNowForm((prev) => ({ ...prev, titleBn: v }))}
                 />
 
                 <BilingualTextarea
@@ -626,20 +583,11 @@ export function StoryNowManager({
                   rows={3}
                   valueEn={nowForm.detail}
                   valueBn={nowForm.detailBn}
-                  onChangeEn={(v) =>
-                    setNowForm((prev) => ({ ...prev, detail: v }))
-                  }
-                  onChangeBn={(v) =>
-                    setNowForm((prev) => ({ ...prev, detailBn: v }))
-                  }
+                  onChangeEn={(v) => setNowForm((prev) => ({ ...prev, detail: v }))}
+                  onChangeBn={(v) => setNowForm((prev) => ({ ...prev, detailBn: v }))}
                 />
 
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={savingNow}
-                  className="w-full"
-                >
+                <Button type="submit" size="sm" disabled={savingNow} className="w-full">
                   {savingNow ? (
                     <Loader2 className="size-3.5 animate-spin" />
                   ) : (
@@ -647,10 +595,10 @@ export function StoryNowManager({
                   )}
                   <span>
                     {savingNow
-                      ? "Saving..."
-                      : editingNowId === "new"
-                        ? "Add /now Entry"
-                        : "Save Changes"}
+                      ? 'Saving...'
+                      : editingNowId === 'new'
+                        ? 'Add /now Entry'
+                        : 'Save Changes'}
                   </span>
                 </Button>
               </form>
@@ -659,10 +607,7 @@ export function StoryNowManager({
         </TabsContent>
 
         <TabsContent value="biography">
-          <BiographyEditorCard
-            initialBiography={initialBiography}
-            defaultTab="community"
-          />
+          <BiographyEditorCard initialBiography={initialBiography} defaultTab="community" />
         </TabsContent>
       </Tabs>
     </div>
