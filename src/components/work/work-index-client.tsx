@@ -57,6 +57,21 @@ function getLayerDisplayLabel(layer: string, isBn: boolean): string {
   );
 }
 
+function getProjectYear(project: PublicProject): string | null {
+  const fields = project as unknown as Record<string, unknown>;
+  for (const key of ["year", "releaseYear", "publishedAt", "createdAt"]) {
+    const value = fields[key];
+    if (typeof value === "number" && value >= 1900 && value <= 2100) {
+      return String(Math.trunc(value));
+    }
+    if (typeof value === "string") {
+      const year = /\b(?:19|20)\d{2}\b/u.exec(value)?.[0];
+      if (year) return year;
+    }
+  }
+  return null;
+}
+
 export function WorkIndexClient({
   projects,
   repoStatsBySlug = {},
@@ -137,7 +152,7 @@ export function WorkIndexClient({
                 ? "ক্যাটাগরি অনুযায়ী প্রজেক্ট ফিল্টার"
                 : "Filter projects by category"
             }
-            className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-sm border border-line bg-surface-translucent p-1 shadow-raised backdrop-blur-xl"
+            className="flex min-w-0 max-w-full flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-sm border border-line bg-surface-translucent p-1 shadow-raised backdrop-blur-xl"
           >
             {CATEGORY_VALUES.map((value) => {
               const active = selectedCategory === value;
@@ -149,7 +164,7 @@ export function WorkIndexClient({
                   aria-selected={active}
                   onClick={() => setSelectedCategory(value)}
                   className={cn(
-                    "relative inline-flex h-8 cursor-pointer items-center rounded-xs px-3 font-mono text-[10.5px] uppercase tracking-[0.1em] transition-colors",
+                    "relative inline-flex h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-xs px-3 font-mono text-[10.5px] uppercase tracking-[0.1em] transition-colors",
                     active
                       ? "text-background"
                       : "text-muted-foreground hover:text-foreground"
@@ -186,8 +201,8 @@ export function WorkIndexClient({
 
         {/* Architecture Layer & Product Type Chips */}
         <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <MonoLabel tone="muted" className="mr-1">
+          <div className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <MonoLabel tone="muted" className="mr-1 shrink-0">
               {messages.workPage.layerLabel}
             </MonoLabel>
             {ARCHITECTURE_LAYERS.map((layer) => {
@@ -203,7 +218,7 @@ export function WorkIndexClient({
                     )
                   }
                   className={cn(
-                    "inline-flex h-7 cursor-pointer items-center rounded-xs border px-2.5 font-mono text-[10.5px] transition-colors duration-150",
+                    "inline-flex h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-xs border px-2.5 font-mono text-[10.5px] transition-colors duration-150",
                     active
                       ? "border-primary-text/45 bg-accent-soft text-primary-text"
                       : "border-line bg-surface-raised text-ink-soft hover:border-line-strong hover:text-foreground"
@@ -222,7 +237,7 @@ export function WorkIndexClient({
                   setSelectedLayer(null);
                   setSelectedProductType(null);
                 }}
-                className="ml-1 inline-flex h-7 cursor-pointer items-center font-mono text-[11px] text-primary-text underline underline-offset-4 hover:text-foreground"
+                className="ml-1 inline-flex h-11 shrink-0 cursor-pointer items-center whitespace-nowrap font-mono text-[11px] text-primary-text underline underline-offset-4 hover:text-foreground"
               >
                 {messages.workPage.clearFilters}
               </button>
@@ -230,8 +245,8 @@ export function WorkIndexClient({
           </div>
 
           {productTypes.length > 1 ? (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <MonoLabel tone="muted" className="mr-1">
+            <div className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              <MonoLabel tone="muted" className="mr-1 shrink-0">
                 {messages.workPage.productLabel}
               </MonoLabel>
               {productTypes.map(({ en, bn }) => {
@@ -247,7 +262,7 @@ export function WorkIndexClient({
                       )
                     }
                     className={cn(
-                      "inline-flex h-7 cursor-pointer items-center rounded-xs border px-2 font-mono text-[10px] transition-colors duration-150",
+                      "inline-flex h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-xs border px-2 font-mono text-[10px] transition-colors duration-150",
                       active
                         ? "border-primary-text/45 bg-accent-soft text-primary-text"
                         : "border-line bg-surface-raised/70 text-muted-foreground hover:border-line-strong hover:text-foreground"
@@ -307,6 +322,7 @@ export function WorkIndexClient({
             const repoStats = project.repoUrl
               ? repoStatsBySlug[project.slug]
               : undefined;
+            const projectYear = getProjectYear(project);
 
             return (
               <motion.div
@@ -321,7 +337,7 @@ export function WorkIndexClient({
                   delegatedSpotlight
                   className="group relative grid grid-cols-1 gap-6 rounded-sm border border-line bg-surface-solid p-5 shadow-raised transition-[box-shadow,border-color] duration-300 hover:border-primary/45 sm:p-7 lg:grid-cols-12 lg:items-center lg:gap-8"
                 >
-                <div className="lg:col-span-5">
+                <div className="relative aspect-[16/10] min-w-0 overflow-hidden rounded-xs opacity-100 lg:col-span-5 lg:aspect-auto">
                   <ProjectVisualFrame project={project} priority={index < 2} />
                 </div>
 
@@ -336,6 +352,11 @@ export function WorkIndexClient({
                         <span className="rounded-xs border border-line bg-surface-solid px-2 py-0.5 font-mono text-[9.5px] text-ink-soft">
                           {productType}
                         </span>
+                        {projectYear ? (
+                          <span className="rounded-xs border border-line bg-surface-raised px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                            {projectYear}
+                          </span>
+                        ) : null}
                         <StatusBadge
                           data-slot="project-status"
                           tone={project.liveUrl ? "success" : "neutral"}
@@ -358,7 +379,7 @@ export function WorkIndexClient({
                       {role}
                     </p>
 
-                    <p className="mt-3 max-w-[62ch] text-[15px] leading-[1.66] text-ink-soft">
+                    <p className="mt-3 max-w-[62ch] text-[15px] leading-[1.66] text-ink-soft max-md:line-clamp-2 md:line-clamp-none">
                       {overview}
                     </p>
 
@@ -378,7 +399,10 @@ export function WorkIndexClient({
                       </div>
                     ) : null}
 
-                    <TagList items={project.techStack} className="mt-3" />
+                    <TagList
+                      items={project.techStack}
+                      className="mt-3 max-md:flex-nowrap max-md:overflow-x-auto max-md:no-scrollbar max-md:[&>*]:shrink-0"
+                    />
 
                     {repoStats ? (
                       <p className="mt-2.5 mb-0 font-mono text-[11px] text-primary-text tabular-nums">
@@ -388,7 +412,9 @@ export function WorkIndexClient({
                     ) : null}
                   </div>
 
-                  <ProjectActionRow project={project} />
+                  <div className="max-md:[&_a]:min-h-11 max-md:[&_button]:min-h-11">
+                    <ProjectActionRow project={project} />
+                  </div>
                 </div>
                 </SpotlightCard>
               </motion.div>

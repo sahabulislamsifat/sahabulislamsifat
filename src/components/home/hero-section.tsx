@@ -104,31 +104,31 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
     <section
       aria-labelledby="hero-title"
       data-slot="home-hero"
-      className="relative min-w-0 overflow-x-clip pt-[clamp(16px,3vw,40px)] pb-[calc(var(--section-space)/2)] lg:flex lg:min-h-[min(calc(100svh-var(--dock-space-top)),980px)] lg:flex-col lg:justify-center lg:pb-[clamp(72px,8vw,112px)]"
+      className="relative min-w-0 overflow-x-clip pt-4 pb-8 lg:flex lg:min-h-[min(calc(100svh-var(--dock-space-top)),980px)] lg:flex-col lg:justify-center lg:pt-[clamp(16px,3vw,40px)] lg:pb-[clamp(72px,8vw,112px)]"
     >
-      <div className="grid min-w-0 items-center gap-x-[clamp(32px,5vw,68px)] gap-y-10 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)]">
+      <div className="grid min-w-0 items-center gap-x-[clamp(32px,5vw,68px)] gap-y-6 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:gap-y-10">
         <div className="min-w-0">
           {/* Top Architectural Identity Strip */}
-          <div className="flex min-w-0 flex-wrap items-center gap-3.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 lg:gap-3.5">
             <Monogram
               monogram={identity.monogram}
               avatarUrl={identity.avatarUrl}
               alt={identity.fullName}
               showDot={false}
-              className="size-12 rounded-xs text-[14px]"
+              className="size-10 rounded-xs text-[13px] sm:size-12 sm:text-[14px]"
             />
             <div className="grid min-w-0 gap-0.5 leading-tight">
-              <MonoLabel tone="accent" className="text-[10.5px] leading-snug tracking-[0.12em] sm:truncate sm:tracking-[0.14em]">
+              <MonoLabel tone="accent" className="text-[9px] leading-snug tracking-[0.1em] sm:truncate sm:text-[10.5px] sm:tracking-[0.14em]">
                 {isBn
                   ? bilingualOverrides?.heroEyebrowBn?.trim() ||
                     messages.hero.eyebrow
                   : "00 // " + identity.fullName.toUpperCase() + " · " + messages.chrome.dhakaCity.toUpperCase()}
               </MonoLabel>
-              <span className="text-[13.5px] leading-snug font-medium text-foreground sm:truncate sm:text-[14px]">
+              <span className="text-[12.5px] leading-snug font-medium text-foreground sm:truncate sm:text-[14px]">
                 {displayTitle}
               </span>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-xs border border-line bg-surface-translucent px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-soft sm:ml-auto">
+            <span className="inline-flex items-center gap-1.5 rounded-xs border border-line bg-surface-translucent px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-soft sm:ml-auto sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.1em]">
               <StatusDot />
               <span>{displayStatus}</span>
             </span>
@@ -136,22 +136,22 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
 
           <h1
             id="hero-title"
-            className="mt-6 mb-0 min-w-0 text-[clamp(2.5rem,5.2vw,4.65rem)] leading-[0.98] font-[630] tracking-[-0.045em] text-foreground"
+            className="mt-5 mb-0 min-w-0 text-[clamp(2.125rem,8.7vw,3.75rem)] leading-[1.06] font-[630] tracking-[-0.045em] text-foreground lg:mt-6 lg:text-[clamp(2.5rem,5.2vw,4.65rem)] lg:leading-[0.98]"
           >
             <Headline title={displayHeadline} />
           </h1>
 
-          <p className="mt-6 mb-0 max-w-[54ch] text-lead text-ink-soft">
+          <p className="mt-4 mb-0 max-w-[54ch] text-[15px] leading-[1.6] text-ink-soft lg:mt-6 lg:text-lead">
             {displaySubheadline}
           </p>
 
-          <div className="mt-8 flex min-w-0 flex-wrap items-center gap-3">
-            <Magnetic className="max-sm:w-full">
+          <div className="mt-6 grid min-w-0 grid-cols-2 items-center gap-2 lg:mt-8 lg:flex lg:flex-wrap lg:gap-3">
+            <Magnetic className="max-lg:w-full">
               <Link
                 href="#work"
                 className={cn(
                   buttonVariants({ variant: "default", size: "lg" }),
-                  "gap-2 max-sm:w-full"
+                  "min-h-11 gap-2 max-lg:w-full max-lg:justify-center max-lg:px-2 max-lg:text-[12px]"
                 )}
               >
                 <span>{displayPrimaryCta}</span>
@@ -167,7 +167,7 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
               size="lg"
               onClick={handleCopyEmail}
               className={cn(
-                "gap-2 max-sm:w-full",
+                "min-h-11 gap-2 max-lg:w-full max-lg:justify-center max-lg:px-2 max-lg:text-[12px]",
                 copiedEmail && "border-primary text-foreground"
               )}
             >
@@ -185,7 +185,7 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
 
             <Link
               href="/story"
-              className="inline-flex h-10 items-center gap-1.5 px-2 font-mono text-[11px] uppercase tracking-[0.11em] text-muted-foreground no-underline transition-colors hover:text-foreground"
+              className="hidden h-10 items-center gap-1.5 px-2 font-mono text-[11px] uppercase tracking-[0.11em] text-muted-foreground no-underline transition-colors hover:text-foreground lg:inline-flex"
             >
               <span>{messages.hero.storyLink}</span>
               <span aria-hidden="true">↗</span>
@@ -193,7 +193,7 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
           </div>
 
           {/* Dynamic Verified Engineering Metric Strip */}
-          <dl className="mt-8 grid grid-cols-1 overflow-hidden rounded-sm border border-line bg-surface-translucent sm:grid-cols-3">
+          <dl className="mt-6 grid grid-cols-2 overflow-hidden rounded-sm border border-line bg-surface-translucent sm:grid-cols-3 lg:mt-8">
             {hero.metrics.slice(0, 3).map((metric, idx, list) => {
               const localizedLabel = pickLocalizedText(
                 locale,
@@ -242,7 +242,7 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
           </dl>
         </div>
 
-        <div className="min-w-0 w-full max-lg:mx-auto max-lg:max-w-[580px]">
+        <div className="hidden min-w-0 w-full max-lg:mx-auto max-lg:max-w-[580px] lg:block">
           <DeferredHeroStack layers={stackLayers} />
         </div>
       </div>

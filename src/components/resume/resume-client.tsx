@@ -86,7 +86,7 @@ export function ResumeClient({
     <>
       <ResumeDeskShell email={siteConfig.contact.email}>
         {/* Header — strict zero PII (no phone / WhatsApp / street address / DOB) */}
-        <header className="flex flex-col gap-6 border-b border-line pb-7 sm:flex-row sm:items-start sm:justify-between print:border-neutral-300 print:pb-4">
+        <header className="flex flex-col gap-6 border-b border-line pb-7 lg:flex-row lg:items-start lg:justify-between print:flex-row print:items-start print:justify-between print:border-neutral-300 print:pb-4">
           <div className="flex items-start gap-4">
             {avatarUrl ? (
               isOptimizableImageSrc(avatarUrl) ? (
@@ -138,10 +138,10 @@ export function ResumeClient({
             </div>
           </div>
 
-          <div className="flex flex-col gap-0.5 font-mono text-[12px] text-ink-soft sm:items-end sm:text-right print:gap-1 print:text-[8.5pt] print:text-neutral-700">
+          <div className="flex min-w-0 flex-col gap-0.5 font-mono text-[12px] text-ink-soft lg:items-end lg:text-right print:gap-1 print:text-[8.5pt] print:text-neutral-700">
             <a
               href={`mailto:${siteConfig.contact.email}`}
-              className="inline-flex min-h-6 items-center transition-colors hover:text-primary-text print:min-h-0 print:text-black"
+              className="inline-flex min-h-11 items-center [overflow-wrap:anywhere] transition-colors hover:text-primary-text lg:min-h-6 print:min-h-0 print:text-black"
             >
               {siteConfig.contact.email}
             </a>
@@ -149,7 +149,7 @@ export function ResumeClient({
               href={siteConfig.seo.siteUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-6 items-center transition-colors hover:text-primary-text print:min-h-0 print:text-neutral-800"
+              className="inline-flex min-h-11 items-center [overflow-wrap:anywhere] transition-colors hover:text-primary-text lg:min-h-6 print:min-h-0 print:text-neutral-800"
             >
               {siteHost}
             </a>
@@ -158,7 +158,7 @@ export function ResumeClient({
                 href={githubLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-6 items-center gap-0.5 transition-colors hover:text-primary-text print:min-h-0 print:text-neutral-800"
+                className="inline-flex min-h-11 items-center gap-0.5 transition-colors hover:text-primary-text lg:min-h-6 print:min-h-0 print:text-neutral-800"
               >
                 <span>GitHub</span>
                 <ArrowUpRight className="size-3 no-print" aria-hidden="true" />
@@ -170,7 +170,7 @@ export function ResumeClient({
                 href={linkedinLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-6 items-center gap-0.5 transition-colors hover:text-primary-text print:min-h-0 print:text-neutral-800"
+                className="inline-flex min-h-11 items-center gap-0.5 transition-colors hover:text-primary-text lg:min-h-6 print:min-h-0 print:text-neutral-800"
               >
                 <span>LinkedIn</span>
                 <ArrowUpRight className="size-3 no-print" aria-hidden="true" />
@@ -182,7 +182,7 @@ export function ResumeClient({
                 href={siteConfig.contact.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-6 items-center gap-1 transition-colors hover:text-primary-text print:min-h-0 print:text-neutral-800"
+                className="inline-flex min-h-11 items-center gap-1 transition-colors hover:text-primary-text lg:min-h-6 print:min-h-0 print:text-neutral-800"
               >
                 <WhatsAppIcon className="size-3.5" />
                 <span>{messages.contact.whatsappLabel}</span>
@@ -193,7 +193,7 @@ export function ResumeClient({
         </header>
 
         {/* Glance Strip */}
-        <dl className="grid grid-cols-1 gap-4 border-b border-line py-5 sm:grid-cols-3 print:grid-cols-3 print:border-neutral-300 print:py-3">
+        <dl className="grid grid-cols-1 gap-4 border-b border-line py-5 lg:grid-cols-3 print:grid-cols-3 print:border-neutral-300 print:py-3">
           <div>
             <dt className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground print:text-[7.5pt] print:text-neutral-500">
               {messages.resumePage.glanceSince}
@@ -297,8 +297,8 @@ export function ResumeClient({
                   data-slot="resume-entry"
                   className="space-y-2 print:space-y-1"
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <div className="min-w-0">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 print:flex-row">
+                    <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <h3 className="inline text-[15.5px] font-semibold tracking-[-0.015em] text-foreground print:text-[10pt] print:text-black">
                         {role}
                       </h3>
@@ -307,7 +307,7 @@ export function ResumeClient({
                         — {org}
                       </span>
                     </div>
-                    <div className="font-mono text-[11.5px] tabular-nums text-muted-foreground print:text-[8.5pt] print:text-neutral-600">
+                    <div className="max-w-full font-mono text-[11.5px] tabular-nums text-muted-foreground [overflow-wrap:anywhere] lg:text-right print:text-[8.5pt] print:text-neutral-600">
                       {period}
                       {loc ? ` · ${loc}` : ""}
                     </div>
@@ -363,7 +363,7 @@ export function ResumeClient({
             </MonoLabel>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3 print:mt-2.5 print:grid-cols-3 print:gap-3">
+          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3 print:mt-2.5 print:grid-cols-3 print:gap-3">
             {orderedEducation.map((edu) => (
               <div key={edu.id} data-slot="resume-entry" className="space-y-1">
                 <p className="m-0 font-mono text-[11px] text-primary-text print:text-[8pt] print:text-neutral-600">
@@ -378,7 +378,7 @@ export function ResumeClient({
                       href={edu.institutionUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-0.5 text-foreground no-underline hover:text-primary-text print:text-black"
+                      className="inline-flex min-h-11 items-center gap-0.5 text-foreground no-underline hover:text-primary-text print:min-h-0 print:text-black"
                     >
                       <span>
                         {pickLocalizedText(
@@ -417,7 +417,7 @@ export function ResumeClient({
             {messages.resumePage.teachingCommunityHeading}
           </h2>
 
-          <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-3 print:mt-2.5 print:grid-cols-3 print:gap-3">
+          <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-3 print:mt-2.5 print:grid-cols-3 print:gap-3">
             <div data-slot="resume-entry" className="space-y-1">
               <p className="m-0 font-mono text-[11px] text-primary-text print:text-[8pt] print:text-neutral-600">
                 {pickLocalizedText(
@@ -616,7 +616,7 @@ export function ResumeClient({
           </h2>
 
           {skillTracks.length > 0 ? (
-            <div className="mt-4 grid grid-cols-1 gap-4 border-b border-line pb-5 sm:grid-cols-2 print:mt-2.5 print:grid-cols-2 print:border-neutral-300 print:pb-3">
+            <div className="mt-4 grid grid-cols-1 gap-4 border-b border-line pb-5 lg:grid-cols-2 print:mt-2.5 print:grid-cols-2 print:border-neutral-300 print:pb-3">
               {skillTracks.map((track) => (
                 <div key={track.id} className="space-y-1">
                   <h3 className="m-0 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground print:text-[8.25pt] print:text-black">
@@ -638,7 +638,7 @@ export function ResumeClient({
             </div>
           ) : null}
 
-          <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3 print:mt-3 print:grid-cols-3 print:gap-4">
+          <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-3 print:mt-3 print:grid-cols-3 print:gap-4">
             {SKILL_TIER_ORDER.map((tierKey) => {
               const meta = SKILL_TIER_META[tierKey];
               const items = capabilities.filter((cap) => cap.tier === tierKey);
@@ -655,7 +655,7 @@ export function ResumeClient({
                   <h3 className="font-mono text-[11px] uppercase tracking-[0.11em] text-foreground print:text-[8.25pt] print:text-black">
                     {isBn ? SKILL_TIER_TITLES_BN[tierKey] : meta.title}
                   </h3>
-                  <TagList items={localizedItems} className="gap-1.5 print:hidden" />
+                  <TagList items={localizedItems} className="gap-1.5 max-md:flex-nowrap max-md:overflow-x-auto max-md:no-scrollbar max-md:[&>*]:shrink-0 print:hidden" />
                   <p className="hidden font-mono text-[8pt] leading-[1.45] text-neutral-700 print:block">
                     {localizedItems.join(" · ")}
                   </p>

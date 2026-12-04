@@ -8,6 +8,7 @@ import {
 } from "@/components/motion/home-motion";
 import { useLocale } from "@/components/providers/locale-provider";
 import {
+  MonoLabel,
   Section,
   SectionHeading,
   TagList,
@@ -155,6 +156,7 @@ export function ArchitecturePillarsDemo({
   const reducedMotion = usePrefersReducedMotion();
   const pointerFine = usePointerFine();
   const [removedIds, setRemovedIds] = useState<string[]>([]);
+  const [mobilePillarIndex, setMobilePillarIndex] = useState(0);
   const [hovered, setHovered] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>("standing");
   const [buildPlaced, setBuildPlaced] = useState(0);
@@ -228,6 +230,7 @@ export function ArchitecturePillarsDemo({
     : -1;
   const activeOut = activeOutIndex >= 0 ? supports[activeOutIndex] : null;
   const broken = removedIndices.length > 0;
+  const mobilePillar = supports[mobilePillarIndex] ?? supports[0];
 
   const takeOver = () => {
     setBuildSkipped(phase !== "standing");
@@ -300,6 +303,7 @@ export function ArchitecturePillarsDemo({
 
         <div
           className="hw-readouts grid min-w-0"
+          data-desktop-only=""
           aria-live={announce ? "polite" : "off"}
           aria-atomic="true"
         >
@@ -374,9 +378,61 @@ export function ArchitecturePillarsDemo({
           })}
         </div>
 
+        <div className="mt-5 grid min-w-0 gap-3 lg:hidden" data-slot="mobile-pillar-inspector">
+          <div
+            role="group"
+            aria-label={messages.resilience.eyebrow}
+            className="flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pb-1"
+          >
+            {supports.map((support, index) => {
+              const active = index === mobilePillarIndex;
+              const number = new Intl.NumberFormat(
+                locale === "bn" ? "bn-BD" : "en-US",
+                { minimumIntegerDigits: 2 }
+              ).format(index + 1);
+              return (
+                <button
+                  key={support.id}
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={`${number} ${support.label}`}
+                  onClick={() => setMobilePillarIndex(index)}
+                  className={cn(
+                    "pressable inline-flex min-h-11 min-w-[76px] shrink-0 snap-start items-center justify-center gap-2 rounded-xs border px-3 text-[12px] font-medium transition-colors",
+                    active
+                      ? "border-primary-text/35 bg-accent-soft text-primary-text"
+                      : "border-line bg-surface-raised text-ink-soft"
+                  )}
+                >
+                  <span className="font-mono text-[10px] text-muted-foreground">
+                    {number}
+                  </span>
+                  <span>{support.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {mobilePillar ? (
+            <article className="min-w-0 rounded-sm border border-line bg-surface-raised/70 p-4">
+              <MonoLabel tone="accent">{mobilePillar.label}</MonoLabel>
+              <h3 className="mt-2 mb-0 text-[17px] leading-snug font-semibold tracking-tight text-foreground">
+                {mobilePillar.title}
+              </h3>
+              <p className="mt-2 mb-0 text-[14px] leading-[1.6] text-ink-soft">
+                {mobilePillar.description}
+              </p>
+              {mobilePillar.tools.length > 0 ? (
+                <TagList items={mobilePillar.tools} className="mt-3" />
+              ) : null}
+            </article>
+          ) : null}
+        </div>
+
         {/* Overhead plate & 3D cylindrical support columns */}
         <div
           ref={sceneRef}
+          data-desktop-only=""
           aria-hidden="true"
           className="hw-scene mt-[clamp(28px,4vw,44px)]"
         >
@@ -438,6 +494,7 @@ export function ArchitecturePillarsDemo({
         {/* Controls aligned beneath their respective columns */}
         <div
           role="group"
+          data-desktop-only=""
           aria-labelledby={`${baseId}-controls`}
           className="hw-controls mt-4 grid min-w-0 gap-2"
         >
@@ -491,7 +548,7 @@ export function ArchitecturePillarsDemo({
           })}
         </div>
 
-        <div className="mt-5 flex min-h-9 items-center justify-center">
+        <div className="mt-5 flex min-h-9 items-center justify-center" data-desktop-only="">
           <button
             type="button"
             onClick={restoreAll}

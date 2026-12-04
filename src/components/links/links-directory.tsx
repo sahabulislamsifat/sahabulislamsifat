@@ -373,7 +373,7 @@ export function LinksDirectory({
                 <h2 className="m-0 text-title font-semibold tracking-[-0.025em] text-foreground">
                   {identity.fullName}
                 </h2>
-                <p className="mt-1 font-mono text-[12px] text-primary-text">
+                <p className="mt-1 font-mono text-[12px] text-primary-text [overflow-wrap:anywhere]">
                   {identity.handle}
                 </p>
                 <p className="mt-3 text-[14px] leading-[1.6] text-ink-soft">
@@ -418,7 +418,7 @@ export function LinksDirectory({
                   <dt className="text-muted-foreground">
                     {isBn ? "বর্তমান ব্যস্ততা" : "Focus"}
                   </dt>
-                  <dd className="truncate text-right text-ink-soft">
+                  <dd className="min-w-0 text-right text-ink-soft [overflow-wrap:anywhere]">
                     {pickLocalizedText(
                       locale,
                       identity.statusLabel,
@@ -429,7 +429,7 @@ export function LinksDirectory({
                 </div>
               </dl>
 
-              <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <div className="mt-6 flex flex-wrap items-center gap-2.5 [&_button]:max-lg:min-h-11">
                 <CopyButton
                   value={contact.email}
                   label={messages.linksPage.copyEmail}
@@ -443,7 +443,7 @@ export function LinksDirectory({
                 <button
                   type="button"
                   onClick={() => void handleShareHub()}
-                  className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                  className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-lg:min-h-11")}
                 >
                   <Share2 className="size-3.5" aria-hidden="true" />
                   <span>{messages.linksPage.shareCard}</span>
@@ -481,7 +481,7 @@ export function LinksDirectory({
                 data-slot="links-filter-bar"
                 role="tablist"
                 aria-label="Filter links by category"
-                className="inline-flex flex-wrap items-center gap-1 rounded-sm border border-line bg-surface-translucent p-1 shadow-raised backdrop-blur-xl"
+                className="flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-sm border border-line bg-surface-translucent p-1 shadow-raised backdrop-blur-xl"
               >
                 {categories.map((category) => {
                   const active = selectedCategory === category;
@@ -493,7 +493,7 @@ export function LinksDirectory({
                       aria-selected={active}
                       onClick={() => setSelectedCategory(category)}
                       className={cn(
-                        "relative rounded-xs px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.11em] transition-colors",
+                        "relative inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-xs px-3.5 font-mono text-[11px] uppercase tracking-[0.11em] transition-colors",
                         active
                           ? "text-primary-foreground"
                           : "text-muted-foreground hover:text-foreground"
@@ -587,10 +587,10 @@ export function LinksDirectory({
                         </span>
                       </div>
 
-                      <p className="mt-0.5 truncate font-mono text-[12px] text-primary-text">
+                      <p className="mt-0.5 font-mono text-[12px] text-primary-text [overflow-wrap:anywhere]">
                         {link.handle}
                       </p>
-                      <p className="mt-1 line-clamp-1 text-[13px] text-muted-foreground">
+                      <p className="mt-1 text-[13px] text-muted-foreground [overflow-wrap:anywhere]">
                         {description}
                       </p>
                     </div>
@@ -608,7 +608,7 @@ export function LinksDirectory({
                         }
                         className={cn(
                           buttonVariants({ variant: "ghost", size: "icon-sm" }),
-                          "text-muted-foreground hover:text-foreground"
+                          "min-h-11 min-w-11 text-muted-foreground hover:text-foreground"
                         )}
                       >
                         {isCopied ? (

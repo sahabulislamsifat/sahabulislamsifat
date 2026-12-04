@@ -47,13 +47,13 @@ export function NoteDetailClient({ note }: { note: PublicFieldNote }) {
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
         <Link
           href="/notes"
-          className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex min-h-11 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
           <span>{messages.nav.notes}</span>
         </Link>
 
-        <div className="flex items-center gap-3 font-mono text-[11px] text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground [overflow-wrap:anywhere]">
           <span>{dateLabel}</span>
           <span aria-hidden="true">·</span>
           <span data-numeric="">
@@ -76,14 +76,14 @@ export function NoteDetailClient({ note }: { note: PublicFieldNote }) {
         ) : null}
       </PageHeader>
 
-      <article className="border-t border-line pt-8">
+      <article className="border-t border-line pt-8 [overflow-wrap:anywhere] [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:overscroll-x-contain [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_a]:[overflow-wrap:anywhere] [&_code]:[overflow-wrap:anywhere]">
         <MarkdownProse content={bodyMd} />
       </article>
 
       <footer className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-8">
         <Link
           href="/notes"
-          className="inline-flex items-center gap-2 font-mono text-[12px] text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex min-h-11 items-center gap-2 font-mono text-[12px] text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
           <span>{messages.notesPage.backToNotes}</span>
@@ -92,7 +92,7 @@ export function NoteDetailClient({ note }: { note: PublicFieldNote }) {
         <MonoLabel tone="accent">
           <Link
             href="/work"
-            className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+            className="inline-flex min-h-11 items-center gap-1.5 transition-colors hover:text-foreground"
           >
             <span>{messages.notesPage.exploreWork}</span>
             <ArrowRight className="size-3.5" aria-hidden="true" />

@@ -946,7 +946,7 @@ export function CommandPalette({
           }}
           className={cn(
             "glass fixed z-(--z-palette) flex flex-col overflow-hidden bg-[color-mix(in_srgb,var(--theme-surface-solid)_86%,transparent)]! text-foreground outline-hidden",
-            "inset-x-0 bottom-0 max-h-[min(86dvh,680px)] rounded-t-sm pb-[env(safe-area-inset-bottom)]",
+            "inset-x-0 bottom-0 max-h-[min(82dvh,680px)] rounded-t-sm pb-[env(safe-area-inset-bottom)]",
             "md:inset-x-auto md:bottom-auto md:top-[max(12vh,88px)] md:left-[calc(50%-min(320px,50vw-16px))] md:max-h-[min(560px,76vh)] md:w-[min(640px,calc(100vw-32px))] md:rounded-sm md:pb-0"
           )}
         >
@@ -1020,9 +1020,9 @@ export function CommandPalette({
                 else onSearchKeyDown(event);
               }}
               className={cn(
-                "h-14 min-w-0 flex-1 border-0 bg-transparent text-[17px] text-foreground outline-hidden placeholder:text-muted-foreground",
+                "h-14 min-w-0 flex-1 border-0 bg-transparent text-base text-foreground outline-hidden placeholder:text-muted-foreground sm:text-sm",
                 terminal
-                  ? "font-mono text-[16px] caret-[var(--theme-accent-line)] md:text-[15px]"
+                  ? "font-mono caret-[var(--theme-accent-line)]"
                   : "tracking-[-0.01em]"
               )}
             />

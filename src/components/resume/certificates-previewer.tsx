@@ -101,7 +101,7 @@ export function CertificatesPreviewer({
               key={cert.id}
               data-interactive-surface=""
               data-reveal=""
-              className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between print:py-2"
+              className="flex flex-col gap-3 py-3.5 lg:flex-row lg:items-center lg:justify-between print:flex-row print:items-center print:justify-between print:py-2"
             >
               <div className="flex min-w-0 items-start gap-3">
                 {preview.kind === "image" ? (
@@ -152,7 +152,7 @@ export function CertificatesPreviewer({
                     variant="outline"
                     size="sm"
                     onClick={() => setSelectedCert(cert)}
-                    className="h-8 gap-1.5 rounded-xs px-3 text-[12px]"
+                    className="min-h-11 gap-1.5 rounded-xs px-3 text-[12px]"
                   >
                     <Eye className="size-3.5" aria-hidden="true" />
                     <span>{messages.certificates.preview}</span>
@@ -163,7 +163,7 @@ export function CertificatesPreviewer({
                   href={cert.driveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-xs border border-line bg-surface-raised px-3 font-mono text-[11.5px] font-medium text-primary-text no-underline transition-colors hover:border-line-strong hover:text-foreground"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xs border border-line bg-surface-raised px-3 font-mono text-[11.5px] font-medium text-primary-text no-underline transition-colors hover:border-line-strong hover:text-foreground"
                 >
                   <span>{messages.certificates.openOriginalShort}</span>
                   <ExternalLink className="size-3" aria-hidden="true" />
@@ -182,7 +182,7 @@ export function CertificatesPreviewer({
       >
         <DialogContent
           showCloseButton={false}
-          className="flex w-[min(92vw,880px)] max-w-[880px] max-h-[88dvh] flex-col gap-0 overflow-hidden rounded-sm border border-line bg-surface-solid p-0 sm:max-w-[880px]"
+          className="flex w-[min(92vw,880px)] max-w-[880px] max-h-[90dvh] flex-col gap-0 overflow-hidden rounded-sm border border-line bg-surface-solid p-0 sm:max-w-[880px]"
         >
           {selectedCert ? (
             <>
@@ -214,7 +214,7 @@ export function CertificatesPreviewer({
                     variant="ghost"
                     size="icon-sm"
                     aria-label={locale === "bn" ? "প্রিভিউ বন্ধ করুন" : "Close certificate preview"}
-                    className="h-8 w-8 shrink-0 rounded-xs text-foreground"
+                    className="min-h-11 min-w-11 shrink-0 rounded-xs text-foreground"
                   >
                     <X className="size-4" aria-hidden="true" />
                   </Button>
@@ -244,8 +244,8 @@ export function CertificatesPreviewer({
                 ) : null}
               </div>
 
-              <div className="shrink-0 flex items-center justify-between gap-3 border-t border-line px-4 py-3">
-                <span className="min-w-0 truncate font-mono text-[11px] text-muted-foreground">
+              <div className="flex shrink-0 flex-col items-stretch justify-between gap-2 border-t border-line px-4 py-3 md:flex-row md:items-center md:gap-3">
+                <span className="min-w-0 font-mono text-[11px] text-muted-foreground [overflow-wrap:anywhere]">
                   {pickLocalizedText(
                     locale,
                     selectedCert.issuer,
@@ -257,7 +257,7 @@ export function CertificatesPreviewer({
                   href={selectedCert.driveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xs bg-primary px-3 font-mono text-[11px] font-medium text-primary-foreground no-underline transition-opacity hover:opacity-90"
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xs bg-primary px-3 font-mono text-[11px] font-medium text-primary-foreground no-underline transition-opacity hover:opacity-90"
                 >
                   <span>{messages.certificates.viewOriginal}</span>
                   <ExternalLink className="size-3.5" aria-hidden="true" />

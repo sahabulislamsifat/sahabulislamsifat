@@ -398,6 +398,32 @@ export function PathTimeline({
                         }
                       }}
                     >
+                      <div className="mb-3 flex min-w-0 items-center gap-3 lg:hidden">
+                        <div
+                          role="img"
+                          aria-label={
+                            locale === "bn"
+                              ? `${new Intl.NumberFormat("bn-BD").format(litIndices.length)} / ${new Intl.NumberFormat("bn-BD").format(stackLayers.length)} স্তর সক্রিয়`
+                              : `${litIndices.length} of ${stackLayers.length} layers active`
+                          }
+                          className="flex min-w-0 flex-1 items-center gap-1"
+                        >
+                          {stackLayers.map((layer, layerIndex) => (
+                            <span
+                              key={layer.index}
+                              className={cn(
+                                "h-1.5 min-w-0 flex-1 rounded-xs",
+                                litIndices.includes(layerIndex)
+                                  ? "bg-primary-line"
+                                  : "bg-line"
+                              )}
+                            />
+                          ))}
+                        </div>
+                        <span className="mono-label shrink-0 text-muted-foreground">
+                          {new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-US").format(litIndices.length)} / {new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-US").format(stackLayers.length)}
+                        </span>
+                      </div>
                       <SmoothDetails
                         group={accordionId}
                         defaultOpen={isDefaultOpen}

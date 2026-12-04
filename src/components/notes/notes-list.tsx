@@ -71,7 +71,7 @@ export function NotesList({ notes }: { notes: PublicFieldNoteSummary[] }) {
       </div>
 
       <div className="fn-toolbar">
-        <label className="fn-search" htmlFor="notes-search">
+        <label className="fn-search min-w-0" htmlFor="notes-search">
           <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <span className="sr-only">{isBn ? "নোট খুঁজুন" : "Search notes"}</span>
           <input
@@ -80,17 +80,17 @@ export function NotesList({ notes }: { notes: PublicFieldNoteSummary[] }) {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={isBn ? "নোট খুঁজুন…" : "Search notes…"}
-            className="h-9 min-w-0 flex-1 bg-transparent font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground"
+            className="min-h-11 min-w-0 flex-1 bg-transparent font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground"
           />
         </label>
 
         {tags.length > 0 ? (
-          <div className="fn-filters" aria-label={isBn ? "ট্যাগ দিয়ে ফিল্টার" : "Filter by tag"}>
+          <div className="fn-filters max-w-full flex-nowrap overflow-x-auto no-scrollbar" aria-label={isBn ? "ট্যাগ দিয়ে ফিল্টার" : "Filter by tag"}>
             <button
               type="button"
               aria-pressed={selectedTag === null}
               onClick={() => setSelectedTag(null)}
-              className="fn-filter"
+              className="fn-filter min-h-11 shrink-0 whitespace-nowrap"
             >
               {isBn ? "সব" : "All"}
             </button>
@@ -100,7 +100,7 @@ export function NotesList({ notes }: { notes: PublicFieldNoteSummary[] }) {
                 type="button"
                 aria-pressed={selectedTag === tag}
                 onClick={() => setSelectedTag(tag)}
-                className="fn-filter"
+                className="fn-filter min-h-11 shrink-0 whitespace-nowrap"
               >
                 {tag}
               </button>
@@ -128,7 +128,7 @@ export function NotesList({ notes }: { notes: PublicFieldNoteSummary[] }) {
             return (
               <article
                 key={note.slug}
-                className="fn-note-card group"
+                className="fn-note-card group min-w-0 max-sm:p-4"
                 data-interactive-surface=""
               >
                 {note.coverImageUrl ? (
@@ -144,8 +144,8 @@ export function NotesList({ notes }: { notes: PublicFieldNoteSummary[] }) {
                   </div>
                 ) : null}
 
-                <div className="fn-note-card-body">
-                  <div className="fn-note-card-meta">
+                <div className="fn-note-card-body min-w-0">
+                  <div className="fn-note-card-meta min-w-0 flex-wrap">
                     <MonoLabel tone="muted">{date}</MonoLabel>
                     <span aria-hidden="true" className="text-line-strong">·</span>
                     <MonoLabel tone="muted" data-numeric="">
@@ -153,15 +153,15 @@ export function NotesList({ notes }: { notes: PublicFieldNoteSummary[] }) {
                     </MonoLabel>
                   </div>
                   <h3 className="fn-note-card-title">
-                    <Link href={`/notes/${note.slug}`}>
+                    <Link href={`/notes/${note.slug}`} className="[overflow-wrap:anywhere]">
                       {title}
                     </Link>
                   </h3>
-                  <p className="fn-note-card-summary">{summary}</p>
+                  <p className="fn-note-card-summary [overflow-wrap:anywhere]">{summary}</p>
                   {note.tags.length > 0 ? (
                     <TagList items={note.tags} className="fn-note-card-tags" />
                   ) : null}
-                  <Link href={`/notes/${note.slug}`} className="fn-note-card-link">
+                  <Link href={`/notes/${note.slug}`} className="fn-note-card-link min-h-11 [overflow-wrap:anywhere]">
                     <span>{messages.notesPage.readNote}</span>
                     <ArrowRight className="size-3.5" aria-hidden="true" />
                   </Link>
