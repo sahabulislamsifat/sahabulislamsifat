@@ -28,7 +28,7 @@ export default function PublicHomeLoading() {
           </div>
         </div>
 
-        <div className="h-[380px] animate-pulse rounded-sm border border-line bg-surface-solid/60 lg:col-span-5" />
+        <div className="h-[380px] animate-pulse rounded-xs border border-line bg-surface-solid/60 lg:col-span-5" />
       </section>
 
       {/* Bento Overview Skeleton */}
@@ -36,7 +36,7 @@ export default function PublicHomeLoading() {
         {Array.from({ length: 3 }).map((_, i) => (
           <div
             key={i}
-            className="h-72 animate-pulse rounded-sm border border-line bg-surface-solid/55"
+            className="h-72 animate-pulse rounded-xs border border-line bg-surface-solid/55"
           />
         ))}
       </section>
@@ -48,7 +48,7 @@ export default function PublicHomeLoading() {
           {Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
-              className="h-44 animate-pulse rounded-sm border border-line bg-surface-solid/55"
+              className="h-44 animate-pulse rounded-xs border border-line bg-surface-solid/55"
             />
           ))}
         </div>

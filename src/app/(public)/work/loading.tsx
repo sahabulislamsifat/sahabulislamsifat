@@ -24,10 +24,7 @@ export default function WorkIndexLoading() {
       {/* 2-Column Project Card Grid Skeleton */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div
-            key={i}
-            className="space-y-4 rounded-sm border border-line bg-surface-solid/45 p-5"
-          >
+          <div key={i} className="space-y-4 rounded-xs border border-line bg-surface-solid/45 p-5">
             <div className="aspect-video w-full animate-pulse rounded-xs bg-surface-solid/75" />
             <div className="h-6 w-2/3 animate-pulse rounded-xs bg-surface-solid/75" />
             <div className="h-12 w-full animate-pulse rounded-xs bg-surface-solid/55" />

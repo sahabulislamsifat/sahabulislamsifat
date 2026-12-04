@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Layers, Terminal } from "lucide-react";
-import { useHydratedLocale } from "@/components/providers/locale-provider";
-import { buttonVariants } from "@/components/ui/button";
-import { ArchitecturalCorners, MonoLabel } from "@/components/ui/portfolio-primitives";
-import { pickLocalizedText } from "@/lib/i18n/localize";
-import type { SiteConfigPayload } from "@/lib/validations";
-import { cn } from "@/lib/utils";
+import Link from 'next/link';
+import { ArrowRight, ArrowUpRight, Layers, Terminal } from 'lucide-react';
+import { useHydratedLocale } from '@/components/providers/locale-provider';
+import { buttonVariants } from '@/components/ui/button';
+import { ArchitecturalCorners, MonoLabel } from '@/components/ui/portfolio-primitives';
+import { pickLocalizedText } from '@/lib/i18n/localize';
+import type { SiteConfigPayload } from '@/lib/validations';
+import { cn } from '@/lib/utils';
 
-type VentureEmblem = SiteConfigPayload["ventures"][number]["emblem"];
+type VentureEmblem = SiteConfigPayload['ventures'][number]['emblem'];
 
 function FlyWithSafetyEmblem() {
   return (
@@ -115,33 +115,29 @@ function IndependentPracticeEmblem() {
 
 function VentureEmblemIcon({ emblem }: { emblem: VentureEmblem }) {
   switch (emblem) {
-    case "travel":
+    case 'travel':
       return <FlyWithSafetyEmblem />;
-    case "agency":
+    case 'agency':
       return <DeSitudioEmblem />;
-    case "product":
+    case 'product':
       return (
-        <span className="grid size-9 shrink-0 place-items-center rounded-sm border border-primary-line/40 bg-accent-soft text-primary-text">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xs border border-primary-line/40 bg-accent-soft text-primary-text">
           <Layers className="size-4" aria-hidden="true" />
         </span>
       );
-    case "software":
+    case 'software':
       return (
-        <span className="grid size-9 shrink-0 place-items-center rounded-sm border border-primary-line/40 bg-accent-soft text-primary-text">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xs border border-primary-line/40 bg-accent-soft text-primary-text">
           <Terminal className="size-4" aria-hidden="true" />
         </span>
       );
-    case "independent":
+    case 'independent':
     default:
       return <IndependentPracticeEmblem />;
   }
 }
 
-export function VenturesSpotlight({
-  ventures,
-}: {
-  ventures: SiteConfigPayload["ventures"];
-}) {
+export function VenturesSpotlight({ ventures }: { ventures: SiteConfigPayload['ventures'] }) {
   const { locale, messages } = useHydratedLocale();
   const ordered = [...ventures].sort((a, b) => a.sortOrder - b.sortOrder);
 
@@ -149,23 +145,15 @@ export function VenturesSpotlight({
     <div
       data-reveal-stagger=""
       className={cn(
-        "grid min-w-0 grid-cols-1 gap-3 sm:gap-4",
-        ordered.length >= 3 ? "lg:grid-cols-3" : "lg:grid-cols-2"
+        'grid min-w-0 grid-cols-1 gap-3 sm:gap-4',
+        ordered.length >= 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2',
       )}
     >
       {ordered.map((card) => {
         const displayName = pickLocalizedText(locale, card.name, card.nameBn);
         const displayRole = pickLocalizedText(locale, card.role, card.roleBn);
-        const displayPeriod = pickLocalizedText(
-          locale,
-          card.period,
-          card.periodBn
-        );
-        const displayUrlLabel = pickLocalizedText(
-          locale,
-          card.urlLabel,
-          card.urlLabelBn
-        );
+        const displayPeriod = pickLocalizedText(locale, card.period, card.periodBn);
+        const displayUrlLabel = pickLocalizedText(locale, card.urlLabel, card.urlLabelBn);
 
         return (
           <article
@@ -173,7 +161,7 @@ export function VenturesSpotlight({
             data-interactive-surface=""
             data-spotlight=""
             data-reveal=""
-            className="group/venture relative flex min-w-0 flex-col justify-between overflow-hidden rounded-sm border border-line bg-surface-solid p-5 shadow-raised transition-colors duration-200 hover:border-line-strong sm:p-6"
+            className="group/venture relative flex min-w-0 flex-col justify-between overflow-hidden rounded-xs border border-line bg-surface-solid p-5 shadow-raised transition-colors duration-200 hover:border-line-strong sm:p-6"
           >
             <ArchitecturalCorners />
 
@@ -193,7 +181,6 @@ export function VenturesSpotlight({
               <p className="mt-0.5 min-w-0 font-mono text-[11px] text-primary-text [overflow-wrap:anywhere]">
                 {displayRole}
               </p>
-
             </div>
 
             <div className="mt-5 flex min-w-0 items-center justify-between gap-2 border-t border-line pt-4">
@@ -203,8 +190,8 @@ export function VenturesSpotlight({
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
-                    buttonVariants({ variant: "outline", size: "default" }),
-                    "w-full min-w-0 justify-between no-underline"
+                    buttonVariants({ variant: 'outline', size: 'default' }),
+                    'w-full min-w-0 justify-between no-underline',
                   )}
                 >
                   <span className="min-w-0 flex-1 break-words whitespace-normal font-mono text-[11.5px] [overflow-wrap:anywhere]">
@@ -216,12 +203,12 @@ export function VenturesSpotlight({
                 <Link
                   href="/now"
                   className={cn(
-                    buttonVariants({ variant: "outline", size: "default" }),
-                    "w-full min-w-0 justify-between no-underline"
+                    buttonVariants({ variant: 'outline', size: 'default' }),
+                    'w-full min-w-0 justify-between no-underline',
                   )}
                 >
                   <span className="min-w-0 flex-1 break-words whitespace-normal font-mono text-[11.5px] [overflow-wrap:anywhere]">
-                    {locale === "bn"
+                    {locale === 'bn'
                       ? card.urlLabelBn?.trim() || messages.ventures.exploreNow
                       : card.urlLabel}
                   </span>

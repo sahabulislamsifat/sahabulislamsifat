@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 import {
   Activity,
   Cpu,
@@ -15,52 +15,48 @@ import {
   Server,
   Smartphone,
   UploadCloud,
-} from "lucide-react";
+} from 'lucide-react';
 import {
   formatAdminBytes,
   formatAdminRelativeTime,
   formatAdminTimestamp,
-} from "@/components/admin/admin-formatters";
+} from '@/components/admin/admin-formatters';
 import {
   AdminChartViewSwitch,
   AdminRangeSwitch,
   AdminRankedBarList,
-} from "@/components/admin/admin-segmented-controls";
+} from '@/components/admin/admin-segmented-controls';
 import {
   AdminFrostedCard,
   AdminNestedWell,
   AdminWorkspaceHeader,
-} from "@/components/admin/admin-ui";
-import { AnimatedNumber } from "@/components/ui/animated-number";
-import { useAdminWorkspace } from "@/components/admin/admin-workspace-context";
-import { TechBrandIcon } from "@/components/chrome/chrome-icons";
-import { TrafficAreaChart } from "@/components/admin/traffic-area-chart";
-import { useLocale } from "@/components/providers/locale-provider";
-import type { TrafficRange } from "@/lib/admin-analytics";
-import type { AdminTelemetryPayload } from "@/lib/admin-data";
-import { adminFetch } from "@/lib/admin-fetch";
-import { cn } from "@/lib/utils";
+} from '@/components/admin/admin-ui';
+import { AnimatedNumber } from '@/components/ui/animated-number';
+import { useAdminWorkspace } from '@/components/admin/admin-workspace-context';
+import { TechBrandIcon } from '@/components/chrome/chrome-icons';
+import { TrafficAreaChart } from '@/components/admin/traffic-area-chart';
+import { useLocale } from '@/components/providers/locale-provider';
+import type { TrafficRange } from '@/lib/admin-analytics';
+import type { AdminTelemetryPayload } from '@/lib/admin-data';
+import { adminFetch } from '@/lib/admin-fetch';
+import { cn } from '@/lib/utils';
 
-function formatRuntimeUptime(seconds: number, locale: "en" | "bn"): string {
+function formatRuntimeUptime(seconds: number, locale: 'en' | 'bn'): string {
   const days = Math.floor(seconds / 86_400);
   const hours = Math.floor((seconds % 86_400) / 3_600);
   const minutes = Math.floor((seconds % 3_600) / 60);
-  const format = new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-US");
+  const format = new Intl.NumberFormat(locale === 'bn' ? 'bn-BD' : 'en-US');
   return `${format.format(days)}d ${format.format(hours)}h ${format.format(minutes)}m`;
 }
 
-export function TelemetryDashboard({
-  initialData,
-}: {
-  initialData: AdminTelemetryPayload;
-}) {
+export function TelemetryDashboard({ initialData }: { initialData: AdminTelemetryPayload }) {
   const { notify } = useAdminWorkspace();
   const { locale, messages } = useLocale();
-  const numberLocale = locale === "bn" ? "bn-BD" : "en-US";
+  const numberLocale = locale === 'bn' ? 'bn-BD' : 'en-US';
   const text = messages.admin.systemAnalytics;
   const [data, setData] = React.useState(initialData);
   const [range, setRange] = React.useState<TrafficRange>(initialData.range);
-  const [viewMode, setViewMode] = React.useState<"chart" | "table">("chart");
+  const [viewMode, setViewMode] = React.useState<'chart' | 'table'>('chart');
   const [loading, setLoading] = React.useState(false);
   const [syncingGithub, setSyncingGithub] = React.useState(false);
 
@@ -69,45 +65,42 @@ export function TelemetryDashboard({
     try {
       const result = await adminFetch<{
         synced: boolean;
-        snapshot: AdminTelemetryPayload["github"];
-      }>("/api/admin/github/sync", {
-        method: "POST",
+        snapshot: AdminTelemetryPayload['github'];
+      }>('/api/admin/github/sync', {
+        method: 'POST',
         timeoutMs: 35_000,
       });
       if (!result.ok) {
         notify(
-          "error",
+          'error',
           result.status === 503
             ? messages.github.syncError
-            : result.error || messages.github.syncError
+            : result.error || messages.github.syncError,
         );
         return;
       }
       setData((prev) => ({ ...prev, github: result.data.snapshot }));
-      if (result.data.snapshot.status === "live") {
-        notify("success", messages.github.syncSuccess);
-      } else if (result.data.snapshot.status === "cached_fallback") {
+      if (result.data.snapshot.status === 'live') {
+        notify('success', messages.github.syncSuccess);
+      } else if (result.data.snapshot.status === 'cached_fallback') {
         const syncedAt = result.data.snapshot.lastSyncedAt
-          ? new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-US", {
-              timeZone: "Asia/Dhaka",
-              dateStyle: "medium",
-              timeStyle: "medium",
-            }).format(new Date(result.data.snapshot.lastSyncedAt)) + " GMT+6"
+          ? new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-US', {
+              timeZone: 'Asia/Dhaka',
+              dateStyle: 'medium',
+              timeStyle: 'medium',
+            }).format(new Date(result.data.snapshot.lastSyncedAt)) + ' GMT+6'
           : messages.github.statusCachedFallback;
-        const reason = messages.github.fallbackReasons[
-          result.data.snapshot.fallbackReason ?? "unavailable"
-        ];
+        const reason =
+          messages.github.fallbackReasons[result.data.snapshot.fallbackReason ?? 'unavailable'];
         notify(
-          "info",
-          messages.github.syncFallback
-            .replace("{reason}", reason)
-            .replace("{time}", syncedAt)
+          'info',
+          messages.github.syncFallback.replace('{reason}', reason).replace('{time}', syncedAt),
         );
       } else {
-        notify("error", messages.github.syncError);
+        notify('error', messages.github.syncError);
       }
     } catch {
-      notify("error", messages.github.syncError);
+      notify('error', messages.github.syncError);
     } finally {
       setSyncingGithub(false);
     }
@@ -118,22 +111,22 @@ export function TelemetryDashboard({
     setLoading(true);
     try {
       const result = await adminFetch<AdminTelemetryPayload>(
-        `/api/admin/telemetry?range=${nextRange}`
+        `/api/admin/telemetry?range=${nextRange}`,
       );
       if (!result.ok) {
-        notify("error", result.error);
+        notify('error', result.error);
         return;
       }
       setData(result.data);
     } catch {
-      notify("error", text.loadError);
+      notify('error', text.loadError);
     } finally {
       setLoading(false);
     }
   }
 
-  const desktopRow = data.devices.find((d) => d.device === "desktop");
-  const mobileRow = data.devices.find((d) => d.device === "mobile");
+  const desktopRow = data.devices.find((d) => d.device === 'desktop');
+  const mobileRow = data.devices.find((d) => d.device === 'mobile');
 
   return (
     <div className="space-y-6">
@@ -154,7 +147,7 @@ export function TelemetryDashboard({
               loading={loading}
               layoutId="telemetry-range"
               ariaLabel={text.rangeLabel}
-              labels={{ "24h": text.range24h, "7d": text.range7d, "30d": text.range30d }}
+              labels={{ '24h': text.range24h, '7d': text.range7d, '30d': text.range30d }}
               onSelectRange={(r) => void handleRangeChange(r)}
             />
           </div>
@@ -168,24 +161,28 @@ export function TelemetryDashboard({
       >
         <AdminFrostedCard className="p-4 sm:p-5">
           <div className="text-xs font-medium text-muted-foreground">
-            {text.pageViews.replace("{range}", range)}
+            {text.pageViews.replace('{range}', range)}
           </div>
           <div className="mt-2 text-[28px] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums">
             <AnimatedNumber value={data.totalViews} locale={numberLocale} />
           </div>
           <div className="mt-2 font-mono text-[11.5px] text-ink-soft tabular-nums">
-            {text.hitsAndPaths.replace("{hits}", String(data.hitsToday)).replace("{paths}", String(data.uniquePaths))}
+            {text.hitsAndPaths
+              .replace('{hits}', String(data.hitsToday))
+              .replace('{paths}', String(data.uniquePaths))}
           </div>
         </AdminFrostedCard>
 
         <AdminFrostedCard className="p-4 sm:p-5">
-          <div className="text-xs font-medium text-muted-foreground">
-            {text.deviceSplit}
-          </div>
+          <div className="text-xs font-medium text-muted-foreground">{text.deviceSplit}</div>
           <div className="mt-2 flex items-baseline gap-2 text-[26px] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums">
-            <span><AnimatedNumber value={desktopRow?.sharePct ?? 0} locale={numberLocale} suffix="%" /></span>
+            <span>
+              <AnimatedNumber value={desktopRow?.sharePct ?? 0} locale={numberLocale} suffix="%" />
+            </span>
             <span className="text-base font-normal text-muted-foreground">/</span>
-            <span><AnimatedNumber value={mobileRow?.sharePct ?? 0} locale={numberLocale} suffix="%" /></span>
+            <span>
+              <AnimatedNumber value={mobileRow?.sharePct ?? 0} locale={numberLocale} suffix="%" />
+            </span>
           </div>
           <div className="mt-2 flex items-center gap-3 font-mono text-[11.5px] text-ink-soft tabular-nums">
             <span className="inline-flex items-center gap-1">
@@ -212,7 +209,9 @@ export function TelemetryDashboard({
             />
           </div>
           <div className="mt-2 font-mono text-[11.5px] text-ink-soft tabular-nums">
-            {text.totalRecords.replace("{rows}", String(data.databaseStats.totalRows)).replace("{tables}", "13")}
+            {text.totalRecords
+              .replace('{rows}', String(data.databaseStats.totalRows))
+              .replace('{tables}', '13')}
           </div>
         </AdminFrostedCard>
 
@@ -228,7 +227,9 @@ export function TelemetryDashboard({
             />
           </div>
           <div className="mt-2 font-mono text-[11.5px] text-ink-soft tabular-nums">
-            {text.objectsStatus.replace("{objects}", String(data.mediaStats.totalObjects)).replace("{status}", data.mediaStats.configured ? text.r2Active : text.unconfigured)}
+            {text.objectsStatus
+              .replace('{objects}', String(data.mediaStats.totalObjects))
+              .replace('{status}', data.mediaStats.configured ? text.r2Active : text.unconfigured)}
           </div>
         </AdminFrostedCard>
       </section>
@@ -236,9 +237,7 @@ export function TelemetryDashboard({
       <AdminFrostedCard className="p-4 sm:p-5">
         <div className="flex items-center gap-2 border-b border-line pb-3">
           <Cpu className="size-4 text-primary-text" aria-hidden="true" />
-          <h2 className="text-[15px] font-semibold text-foreground">
-            {text.cpuTitle}
-          </h2>
+          <h2 className="text-[15px] font-semibold text-foreground">{text.cpuTitle}</h2>
         </div>
         <dl className="m-0 mt-4 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 xl:grid-cols-4">
           <div className="min-w-0">
@@ -258,7 +257,7 @@ export function TelemetryDashboard({
           </div>
           <div>
             <dt className="text-muted-foreground">
-              {data.runtimeHealth.cpuLoadSource === "windows-sample"
+              {data.runtimeHealth.cpuLoadSource === 'windows-sample'
                 ? text.cpuSampleWindows
                 : text.cpuLoadAvg}
             </dt>
@@ -269,19 +268,22 @@ export function TelemetryDashboard({
           <div>
             <dt className="text-muted-foreground">{text.loadAverages}</dt>
             <dd className="m-0 mt-1 font-mono text-foreground">
-              {data.runtimeHealth.loadAverages.join(" / ")}
+              {data.runtimeHealth.loadAverages.join(' / ')}
             </dd>
           </div>
           <div className="min-w-0">
             <dt className="text-muted-foreground">{text.processMemory}</dt>
             <dd className="m-0 mt-1 break-words font-mono text-foreground">
-              {text.rss} {formatAdminBytes(data.runtimeHealth.processRssBytes)} · {text.heap} {formatAdminBytes(data.runtimeHealth.heapUsedBytes)} / {formatAdminBytes(data.runtimeHealth.heapTotalBytes)}
+              {text.rss} {formatAdminBytes(data.runtimeHealth.processRssBytes)} · {text.heap}{' '}
+              {formatAdminBytes(data.runtimeHealth.heapUsedBytes)} /{' '}
+              {formatAdminBytes(data.runtimeHealth.heapTotalBytes)}
             </dd>
           </div>
           <div>
             <dt className="text-muted-foreground">{text.hostRam}</dt>
             <dd className="m-0 mt-1 font-mono text-foreground">
-              {formatAdminBytes(data.runtimeHealth.hostFreeMemoryBytes)} / {formatAdminBytes(data.runtimeHealth.hostTotalMemoryBytes)}
+              {formatAdminBytes(data.runtimeHealth.hostFreeMemoryBytes)} /{' '}
+              {formatAdminBytes(data.runtimeHealth.hostTotalMemoryBytes)}
             </dd>
           </div>
           <div>
@@ -293,7 +295,8 @@ export function TelemetryDashboard({
           <div className="min-w-0">
             <dt className="text-muted-foreground">{text.platform}</dt>
             <dd className="m-0 mt-1 truncate font-mono text-foreground">
-              {data.runtimeHealth.platform} / {data.runtimeHealth.architecture} · {data.runtimeHealth.nodeVersion}
+              {data.runtimeHealth.platform} / {data.runtimeHealth.architecture} ·{' '}
+              {data.runtimeHealth.nodeVersion}
             </dd>
           </div>
           <div>
@@ -319,9 +322,7 @@ export function TelemetryDashboard({
               {text.requestTraffic}
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {range === "24h"
-                ? text.hourlyBuckets
-                : text.dailyBuckets.replace("{range}", range)}
+              {range === '24h' ? text.hourlyBuckets : text.dailyBuckets.replace('{range}', range)}
             </p>
           </div>
 
@@ -354,7 +355,7 @@ export function TelemetryDashboard({
             <div className="flex items-center gap-2">
               <Route className="size-4 text-primary-text" />
               <h2 className="min-w-0 break-words text-[15px] font-semibold text-foreground">
-                {text.topRoutes.replace("{range}", range)}
+                {text.topRoutes.replace('{range}', range)}
               </h2>
             </div>
             <span className="font-mono text-[11px] text-muted-foreground">
@@ -367,23 +368,17 @@ export function TelemetryDashboard({
               {text.noRouteHits}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-sm border border-line bg-(--cms-well)">
+            <div className="overflow-x-auto rounded-xs border border-line bg-(--cms-well)">
               <table className="w-full border-collapse text-left text-xs tabular-nums">
                 <thead className="border-b border-line bg-surface-solid font-mono text-[10.5px] uppercase text-muted-foreground">
                   <tr>
                     <th scope="col" className="px-3.5 py-2.5 font-medium">
                       {text.route}
                     </th>
-                    <th
-                      scope="col"
-                      className="px-3.5 py-2.5 text-right font-medium"
-                    >
+                    <th scope="col" className="px-3.5 py-2.5 text-right font-medium">
                       {text.views}
                     </th>
-                    <th
-                      scope="col"
-                      className="px-3.5 py-2.5 text-right font-medium"
-                    >
+                    <th scope="col" className="px-3.5 py-2.5 text-right font-medium">
                       {text.share}
                     </th>
                     <th scope="col" className="w-32 px-3.5 py-2.5 font-medium">
@@ -393,10 +388,7 @@ export function TelemetryDashboard({
                 </thead>
                 <tbody className="divide-y divide-line">
                   {data.topRoutes.map((route) => {
-                    const maxViews = Math.max(
-                      1,
-                      ...data.topRoutes.map((r) => r.views)
-                    );
+                    const maxViews = Math.max(1, ...data.topRoutes.map((r) => r.views));
                     const ratio = Math.max(0.04, route.views / maxViews);
                     return (
                       <tr
@@ -419,7 +411,7 @@ export function TelemetryDashboard({
                           <span aria-hidden="true" className="cms-bar-track">
                             <span
                               className="cms-bar-fill"
-                              style={{ "--cms-bar": ratio } as React.CSSProperties}
+                              style={{ '--cms-bar': ratio } as React.CSSProperties}
                             />
                           </span>
                         </td>
@@ -437,13 +429,9 @@ export function TelemetryDashboard({
             <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2">
                 <Globe className="size-4 text-primary-text" />
-                <h2 className="text-[15px] font-semibold text-foreground">
-                  {text.referrerHosts}
-                </h2>
+                <h2 className="text-[15px] font-semibold text-foreground">{text.referrerHosts}</h2>
               </div>
-              <span className="font-mono text-[11px] text-muted-foreground">
-                {text.hostOnly}
-              </span>
+              <span className="font-mono text-[11px] text-muted-foreground">{text.hostOnly}</span>
             </div>
 
             <AdminRankedBarList
@@ -467,7 +455,7 @@ export function TelemetryDashboard({
                 </h2>
               </div>
               <span className="rounded-xs border border-line bg-(--cms-well) px-2 py-0.5 font-mono text-[10.5px] text-foreground">
-                {text.liveRevision.replace("{revision}", String(data.runtime.liveRevision))}
+                {text.liveRevision.replace('{revision}', String(data.runtime.liveRevision))}
               </span>
             </div>
 
@@ -493,7 +481,7 @@ export function TelemetryDashboard({
               <div>
                 <dt className="text-[11px] text-muted-foreground">{text.canonicalHost}</dt>
                 <dd className="m-0 mt-0.5 truncate font-mono font-medium text-foreground">
-                  {data.runtime.canonicalOrigin.replace(/^https?:\/\//i, "")}
+                  {data.runtime.canonicalOrigin.replace(/^https?:\/\//i, '')}
                 </dd>
               </div>
             </dl>
@@ -505,16 +493,11 @@ export function TelemetryDashboard({
               </div>
 
               {data.recentPublishes.length === 0 ? (
-                <p className="text-xs text-muted-foreground">
-                  {text.noPublishOperations}
-                </p>
+                <p className="text-xs text-muted-foreground">{text.noPublishOperations}</p>
               ) : (
                 <ul className="m-0 grid list-none gap-2 p-0">
                   {data.recentPublishes.map((pub) => (
-                    <li
-                      key={pub.id}
-                      className="flex items-start justify-between gap-2 text-xs"
-                    >
+                    <li key={pub.id} className="flex items-start justify-between gap-2 text-xs">
                       <span
                         title={pub.target}
                         className="min-w-0 flex-1 text-foreground wrap-anywhere"
@@ -539,9 +522,7 @@ export function TelemetryDashboard({
           <div className="flex items-center justify-between gap-2 border-b border-line pb-3.5">
             <div className="flex items-center gap-2">
               <Database className="size-4 text-primary-text" />
-              <h2 className="text-[15px] font-semibold text-foreground">
-                {text.databaseTables}
-              </h2>
+              <h2 className="text-[15px] font-semibold text-foreground">{text.databaseTables}</h2>
             </div>
             <span className="rounded-xs border border-success/25 bg-success/10 px-2 py-0.5 font-mono text-[11px] text-success tabular-nums">
               {data.databaseStats.latencyMs} ms
@@ -566,14 +547,9 @@ export function TelemetryDashboard({
                 [text.auditLogs, data.databaseStats.tables.activityLogs],
               ] as const
             ).map(([label, value]) => (
-              <div
-                key={label}
-                className="flex min-w-0 items-center justify-between gap-2"
-              >
+              <div key={label} className="flex min-w-0 items-center justify-between gap-2">
                 <span className="text-muted-foreground wrap-anywhere">{label}</span>
-                <span className="shrink-0 font-medium text-foreground tabular-nums">
-                  {value}
-                </span>
+                <span className="shrink-0 font-medium text-foreground tabular-nums">{value}</span>
               </div>
             ))}
           </AdminNestedWell>
@@ -585,16 +561,14 @@ export function TelemetryDashboard({
               <div className="flex items-center gap-2">
                 <HardDrive className="size-4 text-primary-text" />
                 <TechBrandIcon name="Cloudflare R2" size={15} />
-                <h2 className="text-[15px] font-semibold text-foreground">
-                  Cloudflare R2
-                </h2>
+                <h2 className="text-[15px] font-semibold text-foreground">Cloudflare R2</h2>
               </div>
               <span
                 className={cn(
-                  "rounded-xs border px-2 py-0.5 font-mono text-[11px]",
+                  'rounded-xs border px-2 py-0.5 font-mono text-[11px]',
                   data.mediaStats.configured
-                    ? "border-success/25 bg-success/10 text-success"
-                    : "border-destructive/30 bg-destructive/10 text-destructive"
+                    ? 'border-success/25 bg-success/10 text-success'
+                    : 'border-destructive/30 bg-destructive/10 text-destructive',
                 )}
               >
                 {data.mediaStats.configured ? text.active : text.unconfigured}
@@ -609,9 +583,7 @@ export function TelemetryDashboard({
                 </div>
               </AdminNestedWell>
               <AdminNestedWell className="p-3">
-                <div className="text-[11px] text-muted-foreground">
-                  {text.storedSize}
-                </div>
+                <div className="text-[11px] text-muted-foreground">{text.storedSize}</div>
                 <div className="mt-1 font-mono text-xl font-semibold text-foreground tabular-nums">
                   {formatAdminBytes(data.mediaStats.totalBytes)}
                 </div>
@@ -655,7 +627,9 @@ export function TelemetryDashboard({
                       {entry.target}
                     </div>
                     <div className="mt-0.5 font-mono text-[10.5px] text-muted-foreground wrap-anywhere">
-                      {messages.admin.activity.actionLabels[entry.action as keyof typeof messages.admin.activity.actionLabels] ?? entry.action.replaceAll("_", " ")}
+                      {messages.admin.activity.actionLabels[
+                        entry.action as keyof typeof messages.admin.activity.actionLabels
+                      ] ?? entry.action.replaceAll('_', ' ')}
                     </div>
                   </div>
                   <span className="shrink-0 font-mono text-[10.5px] whitespace-nowrap text-muted-foreground tabular-nums">
@@ -686,29 +660,28 @@ export function TelemetryDashboard({
           <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2.5">
             <span
               className={cn(
-                "rounded-xs border px-2 py-0.5 font-mono text-[11px]",
-                data.github.status === "live"
-                  ? "border-success/25 bg-success/10 text-success"
-                  : "border-line bg-(--cms-well) text-muted-foreground"
+                'rounded-xs border px-2 py-0.5 font-mono text-[11px]',
+                data.github.status === 'live'
+                  ? 'border-success/25 bg-success/10 text-success'
+                  : 'border-line bg-(--cms-well) text-muted-foreground',
               )}
             >
-              {data.github.status === "live"
+              {data.github.status === 'live'
                 ? messages.github.statusLive
-                : data.github.status === "cached_fallback"
+                : data.github.status === 'cached_fallback'
                   ? messages.github.statusCachedFallback
                   : messages.github.statusUnavailable}
             </span>
 
-            {data.github.status !== "unavailable" && data.github.lastSyncedAt ? (
+            {data.github.status !== 'unavailable' && data.github.lastSyncedAt ? (
               <span className="min-w-0 max-w-full text-right font-mono text-[10.5px] text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
-                {messages.github.lastSynced}: {new Intl.DateTimeFormat(
-                  locale === "bn" ? "bn-BD" : "en-US",
-                  {
-                    timeZone: "Asia/Dhaka",
-                    dateStyle: "medium",
-                    timeStyle: "medium",
-                  }
-                ).format(new Date(data.github.lastSyncedAt))} GMT+6
+                {messages.github.lastSynced}:{' '}
+                {new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-US', {
+                  timeZone: 'Asia/Dhaka',
+                  dateStyle: 'medium',
+                  timeStyle: 'medium',
+                }).format(new Date(data.github.lastSyncedAt))}{' '}
+                GMT+6
               </span>
             ) : null}
 
@@ -723,11 +696,7 @@ export function TelemetryDashboard({
               ) : (
                 <RefreshCw className="size-3.5" aria-hidden="true" />
               )}
-              <span>
-                {syncingGithub
-                  ? messages.github.syncing
-                  : messages.github.syncNow}
-              </span>
+              <span>{syncingGithub ? messages.github.syncing : messages.github.syncNow}</span>
             </button>
           </div>
         </div>
@@ -735,25 +704,19 @@ export function TelemetryDashboard({
         <div className="mt-4 grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="grid min-w-0 grid-cols-3 gap-3 lg:col-span-5">
             <AdminNestedWell className="p-3">
-              <div className="text-[11px] text-muted-foreground">
-                {messages.github.publicRepos}
-              </div>
+              <div className="text-[11px] text-muted-foreground">{messages.github.publicRepos}</div>
               <div className="mt-1 font-mono text-xl font-semibold text-foreground tabular-nums">
                 <AnimatedNumber value={data.github.publicRepos} locale={numberLocale} />
               </div>
             </AdminNestedWell>
             <AdminNestedWell className="p-3">
-              <div className="text-[11px] text-muted-foreground">
-                {messages.github.followers}
-              </div>
+              <div className="text-[11px] text-muted-foreground">{messages.github.followers}</div>
               <div className="mt-1 font-mono text-xl font-semibold text-foreground tabular-nums">
                 <AnimatedNumber value={data.github.followers} locale={numberLocale} />
               </div>
             </AdminNestedWell>
             <AdminNestedWell className="p-3">
-              <div className="text-[11px] text-muted-foreground">
-                {messages.github.following}
-              </div>
+              <div className="text-[11px] text-muted-foreground">{messages.github.following}</div>
               <div className="mt-1 font-mono text-xl font-semibold text-foreground tabular-nums">
                 <AnimatedNumber value={data.github.following} locale={numberLocale} />
               </div>
@@ -764,7 +727,7 @@ export function TelemetryDashboard({
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
               <span>{messages.github.activityTitle}</span>
               <span className="min-w-0 max-w-full text-right font-mono tabular-nums [overflow-wrap:anywhere]">
-                {messages.github.lastSynced}:{" "}
+                {messages.github.lastSynced}:{' '}
                 {formatAdminTimestamp(new Date(data.github.fetchedAt), locale)}
               </span>
             </div>

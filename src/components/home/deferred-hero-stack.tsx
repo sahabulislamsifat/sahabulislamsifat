@@ -16,7 +16,7 @@ export function DeferredHeroStack({
       data-slot="hero-stack-frame"
       role="group"
       aria-label={messages.hero.consoleTitle}
-      className="min-h-[1026px] lg:min-h-[855px]"
+      className="min-h-256.5 lg:min-h-213.75"
     >
       <HeroStackIsometric layers={layers} />
     </div>

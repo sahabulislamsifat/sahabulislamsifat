@@ -8,6 +8,7 @@ export function InteractiveSurfaceLayer() {
   React.useEffect(() => {
     const pointerSurface = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!pointerSurface.matches || reducedMotion.matches) return;
     let frame = 0;
     let latestPoint: { target: EventTarget | null; x: number; y: number } | null = null;
 

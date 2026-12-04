@@ -1,29 +1,26 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import Link from "next/link";
-import { ArrowUpRight, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import * as React from 'react';
+import Link from 'next/link';
+import { ArrowUpRight, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import {
   AdminFieldLabel,
   AdminFrostedCard,
   AdminNestedWell,
   AdminWorkspaceHeader,
-} from "@/components/admin/admin-ui";
-import { useAdminWorkspace } from "@/components/admin/admin-workspace-context";
-import {
-  BilingualInput,
-  BilingualTextarea,
-} from "@/components/admin/bilingual-field";
-import { MarkdownProse } from "@/components/shared/markdown-prose";
-import { R2ImageUploaderPicker } from "@/components/admin/r2-image-uploader-picker";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { adminFetch } from "@/lib/admin-fetch";
-import { useLocale } from "@/components/providers/locale-provider";
-import { getAdminCopy } from "@/lib/i18n/admin-copy";
-import { cn } from "@/lib/utils";
+} from '@/components/admin/admin-ui';
+import { useAdminWorkspace } from '@/components/admin/admin-workspace-context';
+import { BilingualInput, BilingualTextarea } from '@/components/admin/bilingual-field';
+import { MarkdownProse } from '@/components/shared/markdown-prose';
+import { R2ImageUploaderPicker } from '@/components/admin/r2-image-uploader-picker';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { adminFetch } from '@/lib/admin-fetch';
+import { useLocale } from '@/components/providers/locale-provider';
+import { getAdminCopy } from '@/lib/i18n/admin-copy';
+import { cn } from '@/lib/utils';
 
 export interface AdminFieldNoteItem {
   id: string;
@@ -43,16 +40,15 @@ export interface AdminFieldNoteItem {
 
 function emptyNoteForm() {
   return {
-    slug: "",
-    title: "",
-    titleBn: "",
-    summary: "",
-    summaryBn: "",
-    bodyMd:
-      "## Context\n\nDocument the architecture decision, trade-offs, and outcome.",
-    bodyMdBn: "",
-    coverImageUrl: "",
-    tagsText: "Architecture, Engineering",
+    slug: '',
+    title: '',
+    titleBn: '',
+    summary: '',
+    summaryBn: '',
+    bodyMd: '## Context\n\nDocument the architecture decision, trade-offs, and outcome.',
+    bodyMdBn: '',
+    coverImageUrl: '',
+    tagsText: 'Architecture, Engineering',
     isPublished: false,
   };
 }
@@ -61,13 +57,13 @@ function toNoteForm(note: AdminFieldNoteItem) {
   return {
     slug: note.slug,
     title: note.title,
-    titleBn: note.titleBn ?? "",
+    titleBn: note.titleBn ?? '',
     summary: note.summary,
-    summaryBn: note.summaryBn ?? "",
+    summaryBn: note.summaryBn ?? '',
     bodyMd: note.bodyMd,
-    bodyMdBn: note.bodyMdBn ?? "",
-    coverImageUrl: note.coverImageUrl ?? "",
-    tagsText: note.tags.join(", "),
+    bodyMdBn: note.bodyMdBn ?? '',
+    coverImageUrl: note.coverImageUrl ?? '',
+    tagsText: note.tags.join(', '),
     isPublished: note.isPublished,
   };
 }
@@ -76,56 +72,46 @@ function slugifyTitle(title: string): string {
   return title
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
     .slice(0, 80);
 }
 
-export function FieldNotesManager({
-  initialNotes,
-}: {
-  initialNotes: AdminFieldNoteItem[];
-}) {
+export function FieldNotesManager({ initialNotes }: { initialNotes: AdminFieldNoteItem[] }) {
   const { applyRevisionUpdate, notify } = useAdminWorkspace();
   const { locale } = useLocale();
   const copy = (text: string) => getAdminCopy(text, locale);
-  const isBn = locale === "bn";
+  const isBn = locale === 'bn';
   const [notes, setNotes] = React.useState(initialNotes);
-  const [selectedId, setSelectedId] = React.useState<string | "new">(
-    initialNotes[0]?.id ?? "new"
-  );
+  const [selectedId, setSelectedId] = React.useState<string | 'new'>(initialNotes[0]?.id ?? 'new');
   const [form, setForm] = React.useState(() =>
-    initialNotes[0] ? toNoteForm(initialNotes[0]) : emptyNoteForm()
+    initialNotes[0] ? toNoteForm(initialNotes[0]) : emptyNoteForm(),
   );
   const [slugTouched, setSlugTouched] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
-  const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(
-    null
-  );
+  const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(null);
   const [deleting, setDeleting] = React.useState(false);
-  const activeBodyLocale = React.useRef<"en" | "bn">("en");
+  const activeBodyLocale = React.useRef<'en' | 'bn'>('en');
 
   const selectedNote =
-    selectedId === "new"
-      ? null
-      : notes.find((note) => note.id === selectedId) ?? null;
+    selectedId === 'new' ? null : (notes.find((note) => note.id === selectedId) ?? null);
 
   function insertMarkdownImage(url: string) {
     const active = document.activeElement;
     const editor =
-      active instanceof HTMLTextAreaElement && active.id.startsWith("note-body-")
+      active instanceof HTMLTextAreaElement && active.id.startsWith('note-body-')
         ? active
-        : (document.getElementById(`note-body-${activeBodyLocale.current}`) as HTMLTextAreaElement | null);
-    const isBangla = editor
-      ? editor.id.endsWith("-bn")
-      : activeBodyLocale.current === "bn";
-    const field = isBangla ? "bodyMdBn" : "bodyMd";
+        : (document.getElementById(
+            `note-body-${activeBodyLocale.current}`,
+          ) as HTMLTextAreaElement | null);
+    const isBangla = editor ? editor.id.endsWith('-bn') : activeBodyLocale.current === 'bn';
+    const field = isBangla ? 'bodyMdBn' : 'bodyMd';
     const current = form[field];
     const start = editor?.selectionStart ?? current.length;
     const end = editor?.selectionEnd ?? current.length;
     const before = current.slice(0, start);
     const after = current.slice(end);
-    const separator = before && !before.endsWith("\n") ? "\n" : "";
+    const separator = before && !before.endsWith('\n') ? '\n' : '';
     const inserted = `![Image](${url})`;
     const next = `${before}${separator}${inserted}${after}`;
     const cursor = before.length + separator.length + inserted.length;
@@ -137,11 +123,11 @@ export function FieldNotesManager({
     });
   }
 
-  function selectNote(id: string | "new") {
+  function selectNote(id: string | 'new') {
     setSelectedId(id);
     setConfirmDeleteId(null);
-    setSlugTouched(id !== "new");
-    if (id === "new") {
+    setSlugTouched(id !== 'new');
+    if (id === 'new') {
       setForm(emptyNoteForm());
       return;
     }
@@ -157,7 +143,7 @@ export function FieldNotesManager({
     setSaving(true);
     try {
       const tags = form.tagsText
-        .split(",")
+        .split(',')
         .map((t) => t.trim())
         .filter(Boolean);
 
@@ -174,7 +160,7 @@ export function FieldNotesManager({
         isPublished: form.isPublished,
       };
 
-      const isCreate = selectedId === "new";
+      const isCreate = selectedId === 'new';
       const result = await adminFetch<{
         note?: AdminFieldNoteItem;
         revision?: {
@@ -182,21 +168,19 @@ export function FieldNotesManager({
           liveRevision: number;
           hasUnpublished: boolean;
         };
-      }>(isCreate ? "/api/admin/notes" : `/api/admin/notes/${selectedId}`, {
-        method: isCreate ? "POST" : "PATCH",
+      }>(isCreate ? '/api/admin/notes' : `/api/admin/notes/${selectedId}`, {
+        method: isCreate ? 'POST' : 'PATCH',
         body: payload,
       });
 
       if (!result.ok || !result.data.note) {
-        notify("error", result.ok ? "Failed to save field note." : result.error);
+        notify('error', result.ok ? 'Failed to save field note.' : result.error);
         return;
       }
 
       const saved = result.data.note;
       setNotes((prev) =>
-        isCreate
-          ? [saved, ...prev]
-          : prev.map((item) => (item.id === saved.id ? saved : item))
+        isCreate ? [saved, ...prev] : prev.map((item) => (item.id === saved.id ? saved : item)),
       );
       setSelectedId(saved.id);
       setForm(toNoteForm(saved));
@@ -205,13 +189,13 @@ export function FieldNotesManager({
         applyRevisionUpdate(result.data.revision);
       }
       notify(
-        "success",
+        'success',
         isCreate
           ? `Created field note "${saved.title}" pending publish.`
-          : `Saved "${saved.title}" (remember to Publish to refresh /notes).`
+          : `Saved "${saved.title}" (remember to Publish to refresh /notes).`,
       );
     } catch {
-      notify("error", "Unexpected error saving field note.");
+      notify('error', 'Unexpected error saving field note.');
     } finally {
       setSaving(false);
     }
@@ -228,10 +212,10 @@ export function FieldNotesManager({
           hasUnpublished: boolean;
         };
       }>(`/api/admin/notes/${id}`, {
-        method: "DELETE",
+        method: 'DELETE',
       });
       if (!result.ok) {
-        notify("error", result.error);
+        notify('error', result.error);
         return;
       }
 
@@ -241,14 +225,14 @@ export function FieldNotesManager({
       if (nextList[0]) {
         selectNote(nextList[0].id);
       } else {
-        selectNote("new");
+        selectNote('new');
       }
       if (result.data.revision) {
         applyRevisionUpdate(result.data.revision);
       }
-      notify("success", "Deleted field note.");
+      notify('success', 'Deleted field note.');
     } catch {
-      notify("error", "Unexpected error deleting field note.");
+      notify('error', 'Unexpected error deleting field note.');
     } finally {
       setDeleting(false);
     }
@@ -266,18 +250,14 @@ export function FieldNotesManager({
               href="/notes"
               target="_blank"
               rel="noopener noreferrer"
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+              className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
             >
-              <span>{copy("View /notes")}</span>
+              <span>{copy('View /notes')}</span>
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => selectNote("new")}
-            >
+            <Button type="button" size="sm" onClick={() => selectNote('new')}>
               <Plus className="size-3.5" />
-              <span>{copy("New note")}</span>
+              <span>{copy('New note')}</span>
             </Button>
           </div>
         }
@@ -287,7 +267,7 @@ export function FieldNotesManager({
         <AdminFrostedCard className="space-y-2 p-4">
           <div className="flex items-center justify-between border-b border-line pb-2.5">
             <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-              {copy("All notes")}
+              {copy('All notes')}
             </span>
             <span className="font-mono text-[11px] text-primary-text tabular-nums">
               {notes.length}
@@ -296,7 +276,7 @@ export function FieldNotesManager({
 
           {notes.length === 0 ? (
             <AdminNestedWell className="py-6 text-center text-xs text-muted-foreground">
-              {copy("No notes written yet. Create your first engineering note on the right.")}
+              {copy('No notes written yet. Create your first engineering note on the right.')}
             </AdminNestedWell>
           ) : (
             <ul className="m-0 grid list-none gap-1.5 p-0">
@@ -308,10 +288,10 @@ export function FieldNotesManager({
                       type="button"
                       onClick={() => selectNote(note.id)}
                       className={cn(
-                        "w-full min-w-0 overflow-hidden rounded-sm border px-3 py-2.5 text-left transition-colors",
+                        'w-full min-w-0 overflow-hidden rounded-xs border px-3 py-2.5 text-left transition-colors',
                         active
-                          ? "border-primary-line bg-primary-soft text-foreground"
-                          : "border-transparent bg-(--cms-well) text-ink-soft hover:border-line hover:text-foreground"
+                          ? 'border-primary-line bg-primary-soft text-foreground'
+                          : 'border-transparent bg-(--cms-well) text-ink-soft hover:border-line hover:text-foreground',
                       )}
                     >
                       <div className="flex min-w-0 items-center justify-between gap-2 overflow-hidden">
@@ -320,13 +300,13 @@ export function FieldNotesManager({
                         </span>
                         <span
                           className={cn(
-                            "shrink-0 rounded-xs px-2 py-0.5 font-mono text-[10px]",
+                            'shrink-0 rounded-xs px-2 py-0.5 font-mono text-[10px]',
                             note.isPublished
-                              ? "bg-success/15 text-success"
-                              : "bg-surface-solid text-muted-foreground"
+                              ? 'bg-success/15 text-success'
+                              : 'bg-surface-solid text-muted-foreground',
                           )}
                         >
-                          {copy(note.isPublished ? "Live" : "Draft")}
+                          {copy(note.isPublished ? 'Live' : 'Draft')}
                         </span>
                       </div>
                       <div className="mt-1 min-w-0 truncate font-mono text-[11px] text-muted-foreground">
@@ -346,25 +326,25 @@ export function FieldNotesManager({
               <div>
                 <h2 className="max-w-full truncate text-base font-semibold text-foreground">
                   {selectedNote
-                    ? copy(`Editing: ${isBn ? selectedNote.titleBn || selectedNote.title : selectedNote.title}`)
-                    : copy("Create field note")}
+                    ? copy(
+                        `Editing: ${isBn ? selectedNote.titleBn || selectedNote.title : selectedNote.title}`,
+                      )
+                    : copy('Create field note')}
                 </h2>
                 <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-                  {selectedNote
-                    ? `/notes/${selectedNote.slug}`
-                    : copy("Choose a unique URL slug")}
+                  {selectedNote ? `/notes/${selectedNote.slug}` : copy('Choose a unique URL slug')}
                 </p>
               </div>
 
               <div className="flex items-center gap-3">
-                <label className="flex cursor-pointer items-center gap-2 rounded-sm border border-line bg-(--cms-well) px-3 py-1.5 text-xs font-medium text-foreground">
+                <label className="flex cursor-pointer items-center gap-2 rounded-xs border border-line bg-(--cms-well) px-3 py-1.5 text-xs font-medium text-foreground">
                   <Switch
                     checked={form.isPublished}
                     onCheckedChange={(checked) =>
                       setForm((prev) => ({ ...prev, isPublished: checked }))
                     }
                   />
-                  <span>{copy(form.isPublished ? "Published" : "Draft only")}</span>
+                  <span>{copy(form.isPublished ? 'Published' : 'Draft only')}</span>
                 </label>
 
                 <Button type="submit" size="sm" disabled={saving}>
@@ -373,7 +353,7 @@ export function FieldNotesManager({
                   ) : (
                     <Save className="size-3.5" />
                   )}
-                  <span>{copy(saving ? "Saving..." : "Save note")}</span>
+                  <span>{copy(saving ? 'Saving...' : 'Save note')}</span>
                 </Button>
               </div>
             </div>
@@ -382,14 +362,14 @@ export function FieldNotesManager({
               id="note-title"
               label="Note Title"
               required
-              enPlaceholder={copy("Design-minded R2 media pipelines")}
+              enPlaceholder={copy('Design-minded R2 media pipelines')}
               valueEn={form.title}
               valueBn={form.titleBn}
               onChangeEn={(nextTitle) => {
                 setForm((prev) => ({
                   ...prev,
                   title: nextTitle,
-                  ...(selectedId === "new" && !slugTouched
+                  ...(selectedId === 'new' && !slugTouched
                     ? { slug: slugifyTitle(nextTitle) }
                     : {}),
                 }));
@@ -414,25 +394,19 @@ export function FieldNotesManager({
                       slug: e.target.value.toLowerCase(),
                     }));
                   }}
-                  placeholder={copy("r2-media-pipelines")}
+                  placeholder={copy('r2-media-pipelines')}
                   className="font-mono"
                   required
                 />
               </div>
 
               <div>
-                <AdminFieldLabel
-                  htmlFor="note-tags"
-                  label="Tags"
-                  hint="Comma-separated, max 10"
-                />
+                <AdminFieldLabel htmlFor="note-tags" label="Tags" hint="Comma-separated, max 10" />
                 <Input
                   id="note-tags"
                   value={form.tagsText}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, tagsText: e.target.value }))
-                  }
-                  placeholder={copy("Architecture, PostgreSQL, Next.js")}
+                  onChange={(e) => setForm((prev) => ({ ...prev, tagsText: e.target.value }))}
+                  placeholder={copy('Architecture, PostgreSQL, Next.js')}
                 />
               </div>
             </div>
@@ -443,7 +417,9 @@ export function FieldNotesManager({
               hint={`${form.summary.length} / 400`}
               required
               rows={2}
-              enPlaceholder={copy("One-sentence abstract displayed in /notes log and SEO meta description.")}
+              enPlaceholder={copy(
+                'One-sentence abstract displayed in /notes log and SEO meta description.',
+              )}
               valueEn={form.summary}
               valueBn={form.summaryBn}
               onChangeEn={(v) => setForm((prev) => ({ ...prev, summary: v }))}
@@ -462,10 +438,7 @@ export function FieldNotesManager({
             <div>
               <Tabs defaultValue="write" className="w-full">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <AdminFieldLabel
-                    htmlFor="note-body-en"
-                    label="Markdown body (EN + বাংলা)"
-                  />
+                  <AdminFieldLabel htmlFor="note-body-en" label="Markdown body (EN + বাংলা)" />
                   <div className="flex flex-wrap items-center gap-2">
                     <R2ImageUploaderPicker
                       id="note-body-image"
@@ -476,9 +449,9 @@ export function FieldNotesManager({
                       onPick={insertMarkdownImage}
                     />
                     <TabsList>
-                  <TabsTrigger value="write">{copy("Edit Markdown")}</TabsTrigger>
-                      <TabsTrigger value="preview-en">{copy("Preview EN")}</TabsTrigger>
-                      <TabsTrigger value="preview-bn">{copy("Preview বাংলা")}</TabsTrigger>
+                      <TabsTrigger value="write">{copy('Edit Markdown')}</TabsTrigger>
+                      <TabsTrigger value="preview-en">{copy('Preview EN')}</TabsTrigger>
+                      <TabsTrigger value="preview-bn">{copy('Preview বাংলা')}</TabsTrigger>
                     </TabsList>
                   </div>
                 </div>
@@ -487,10 +460,10 @@ export function FieldNotesManager({
                   value="write"
                   onFocusCapture={(event) => {
                     const target = event.target;
-                    if (target instanceof HTMLTextAreaElement && target.id.endsWith("-bn")) {
-                      activeBodyLocale.current = "bn";
-                    } else if (target instanceof HTMLTextAreaElement && target.id.endsWith("-en")) {
-                      activeBodyLocale.current = "en";
+                    if (target instanceof HTMLTextAreaElement && target.id.endsWith('-bn')) {
+                      activeBodyLocale.current = 'bn';
+                    } else if (target instanceof HTMLTextAreaElement && target.id.endsWith('-en')) {
+                      activeBodyLocale.current = 'en';
                     }
                   }}
                 >
@@ -502,12 +475,8 @@ export function FieldNotesManager({
                     monoEn
                     valueEn={form.bodyMd}
                     valueBn={form.bodyMdBn}
-                    onChangeEn={(v) =>
-                      setForm((prev) => ({ ...prev, bodyMd: v }))
-                    }
-                    onChangeBn={(v) =>
-                      setForm((prev) => ({ ...prev, bodyMdBn: v }))
-                    }
+                    onChangeEn={(v) => setForm((prev) => ({ ...prev, bodyMd: v }))}
+                    onChangeBn={(v) => setForm((prev) => ({ ...prev, bodyMdBn: v }))}
                   />
                 </TabsContent>
 
@@ -528,11 +497,11 @@ export function FieldNotesManager({
             {selectedNote ? (
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
                 <span className="font-mono text-[11px] text-muted-foreground">
-                  {copy("Updated")}{" "}
-                  {new Date(selectedNote.updatedAt).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
+                  {copy('Updated')}{' '}
+                  {new Date(selectedNote.updatedAt).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
                   })}
                 </span>
 
@@ -548,10 +517,10 @@ export function FieldNotesManager({
                       {deleting ? (
                         <>
                           <Loader2 className="size-3.5 animate-spin" />
-                          <span>{copy("Deleting...")}</span>
+                          <span>{copy('Deleting...')}</span>
                         </>
                       ) : (
-                        copy("Confirm delete")
+                        copy('Confirm delete')
                       )}
                     </Button>
                     <Button
@@ -560,7 +529,7 @@ export function FieldNotesManager({
                       variant="ghost"
                       onClick={() => setConfirmDeleteId(null)}
                     >
-                      {copy("Cancel")}
+                      {copy('Cancel')}
                     </Button>
                   </div>
                 ) : (
@@ -572,7 +541,7 @@ export function FieldNotesManager({
                     className="text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="size-3.5" />
-                    <span>{copy("Delete note")}</span>
+                    <span>{copy('Delete note')}</span>
                   </Button>
                 )}
               </div>

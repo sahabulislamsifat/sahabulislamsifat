@@ -1,11 +1,7 @@
-import Link from "next/link";
-import Image from "next/image";
-import {
-  parseMarkdownBlocks,
-  type InlineToken,
-  type MarkdownBlock,
-} from "@/lib/markdown";
-import { cn } from "@/lib/utils";
+import Link from 'next/link';
+import Image from 'next/image';
+import { parseMarkdownBlocks, type InlineToken, type MarkdownBlock } from '@/lib/markdown';
+import { cn } from '@/lib/utils';
 
 interface MarkdownProseProps {
   content: string;
@@ -16,21 +12,21 @@ function renderInlineTokens(tokens: InlineToken[], keyPrefix: string) {
   return tokens.map((token, index) => {
     const key = `${keyPrefix}-${index}`;
     switch (token.type) {
-      case "text":
+      case 'text':
         return <span key={key}>{token.text}</span>;
-      case "strong":
+      case 'strong':
         return (
           <strong key={key} className="font-semibold text-foreground">
             {token.text}
           </strong>
         );
-      case "em":
+      case 'em':
         return (
           <em key={key} className="italic text-foreground">
             {token.text}
           </em>
         );
-      case "code":
+      case 'code':
         return (
           <code
             key={key}
@@ -39,8 +35,8 @@ function renderInlineTokens(tokens: InlineToken[], keyPrefix: string) {
             {token.text}
           </code>
         );
-      case "link":
-        if (token.href.startsWith("/")) {
+      case 'link':
+        if (token.href.startsWith('/')) {
           return (
             <Link
               key={key}
@@ -62,7 +58,7 @@ function renderInlineTokens(tokens: InlineToken[], keyPrefix: string) {
             {token.label}
           </a>
         );
-      case "image":
+      case 'image':
         return (
           <Image
             key={key}
@@ -72,7 +68,7 @@ function renderInlineTokens(tokens: InlineToken[], keyPrefix: string) {
             height={1000}
             unoptimized
             sizes="(max-width: 768px) 100vw, 66ch"
-            className="my-5 block h-auto w-full max-w-full rounded-sm border border-line object-contain"
+            className="my-5 block h-auto w-full max-w-full rounded-xs border border-line object-contain"
           />
         );
     }
@@ -83,7 +79,7 @@ function renderBlock(block: MarkdownBlock, index: number) {
   const key = `md-block-${index}`;
 
   switch (block.type) {
-    case "heading": {
+    case 'heading': {
       if (block.level === 2) {
         return (
           <h2
@@ -113,18 +109,15 @@ function renderBlock(block: MarkdownBlock, index: number) {
         </h4>
       );
     }
-    case "paragraph":
+    case 'paragraph':
       return (
         <p key={key} className="text-ink-soft">
           {renderInlineTokens(block.tokens, key)}
         </p>
       );
-    case "unordered-list":
+    case 'unordered-list':
       return (
-        <ul
-          key={key}
-          className="list-disc space-y-2.5 pl-5 text-ink-soft marker:text-primary-text"
-        >
+        <ul key={key} className="list-disc space-y-2.5 pl-5 text-ink-soft marker:text-primary-text">
           {block.items.map((itemTokens, itemIndex) => (
             <li key={`${key}-li-${itemIndex}`} className="pl-1">
               {renderInlineTokens(itemTokens, `${key}-li-${itemIndex}`)}
@@ -132,7 +125,7 @@ function renderBlock(block: MarkdownBlock, index: number) {
           ))}
         </ul>
       );
-    case "ordered-list":
+    case 'ordered-list':
       return (
         <ol
           key={key}
@@ -145,7 +138,7 @@ function renderBlock(block: MarkdownBlock, index: number) {
           ))}
         </ol>
       );
-    case "blockquote":
+    case 'blockquote':
       return (
         <blockquote
           key={key}
@@ -154,7 +147,7 @@ function renderBlock(block: MarkdownBlock, index: number) {
           {renderInlineTokens(block.tokens, key)}
         </blockquote>
       );
-    case "code-block":
+    case 'code-block':
       return (
         <div
           key={key}
@@ -170,7 +163,7 @@ function renderBlock(block: MarkdownBlock, index: number) {
           </pre>
         </div>
       );
-    case "thematic-break":
+    case 'thematic-break':
       return <hr key={key} className="my-8 border-line" />;
   }
 }
@@ -181,8 +174,8 @@ export function MarkdownProse({ content, className }: MarkdownProseProps) {
   return (
     <div
       className={cn(
-        "max-w-[66ch] space-y-4 text-[15.5px] leading-[1.72] sm:text-[16.5px]",
-        className
+        'max-w-[66ch] space-y-4 text-[15.5px] leading-[1.72] sm:text-[16.5px]',
+        className,
       )}
     >
       {blocks.map((block, index) => renderBlock(block, index))}

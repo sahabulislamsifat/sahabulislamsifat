@@ -1,21 +1,21 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import Image from "next/image";
-import { Building2, Globe, Lock, ShieldCheck, Sparkles, Terminal } from "lucide-react";
-import { usePointerFine, usePrefersReducedMotion } from "@/components/motion/home-motion";
-import { useLocale } from "@/components/providers/locale-provider";
-import type { PreviewVariant } from "@/lib/project-meta";
-import { cn } from "@/lib/utils";
+import * as React from 'react';
+import Image from 'next/image';
+import { Building2, Globe, Lock, ShieldCheck, Sparkles, Terminal } from 'lucide-react';
+import { usePointerFine, usePrefersReducedMotion } from '@/components/motion/home-motion';
+import { useLocale } from '@/components/providers/locale-provider';
+import type { PreviewVariant } from '@/lib/project-meta';
+import { cn } from '@/lib/utils';
 
 const ANTICYBER_EDITIONS = [
-  { id: "EX-01", label: "Solar Stride", glow: "#f59e0b" },
-  { id: "EX-02", label: "Amethyst", glow: "#a855f7" },
-  { id: "EX-03", label: "Luminous", glow: "#38bdf8" },
-  { id: "EX-04", label: "Emerald", glow: "#10b981" },
+  { id: 'EX-01', label: 'Solar Stride', glow: '#f59e0b' },
+  { id: 'EX-02', label: 'Amethyst', glow: '#a855f7' },
+  { id: 'EX-03', label: 'Luminous', glow: '#38bdf8' },
+  { id: 'EX-04', label: 'Emerald', glow: '#10b981' },
 ] as const;
 
-type TenantRole = "Super Admin" | "Admin" | "Merchant";
+type TenantRole = 'Super Admin' | 'Admin' | 'Merchant';
 
 const TENANT_ROLE_VIEWS: Record<
   TenantRole,
@@ -36,87 +36,87 @@ const TENANT_ROLE_VIEWS: Record<
   }
 > = {
   Merchant: {
-    roleBn: "মার্চেন্ট",
-    host: "bids.dhakaestates.tld",
-    metricLabel: "Auction Lot #408",
-    metricLabelBn: "নিলাম লট #408",
-    metricValue: "$432,500",
+    roleBn: 'মার্চেন্ট',
+    host: 'bids.dhakaestates.tld',
+    metricLabel: 'Auction Lot #408',
+    metricLabelBn: 'নিলাম লট #408',
+    metricValue: '$432,500',
     items: [
       {
-        label: "Custom domain TLS + host routing",
-        labelBn: "কাস্টম ডোমেইন TLS + হোস্ট রাউটিং",
-        state: "Ready",
-        stateBn: "প্রস্তুত",
+        label: 'Custom domain TLS + host routing',
+        labelBn: 'কাস্টম ডোমেইন TLS + হোস্ট রাউটিং',
+        state: 'Ready',
+        stateBn: 'প্রস্তুত',
         accent: true,
       },
       {
-        label: "Bid stream (14 verified bidders)",
-        labelBn: "বিড স্ট্রিম (১৪ যাচাইকৃত বিডার)",
-        state: "00:18:42",
-        stateBn: "00:18:42",
+        label: 'Bid stream (14 verified bidders)',
+        labelBn: 'বিড স্ট্রিম (১৪ যাচাইকৃত বিডার)',
+        state: '00:18:42',
+        stateBn: '00:18:42',
       },
       {
-        label: "Tenant row-level isolation check",
-        labelBn: "টেন্যান্ট রো-লেভেল আইসোলেশন যাচাই",
-        state: "Scoped",
-        stateBn: "সুরক্ষিত",
+        label: 'Tenant row-level isolation check',
+        labelBn: 'টেন্যান্ট রো-লেভেল আইসোলেশন যাচাই',
+        state: 'Scoped',
+        stateBn: 'সুরক্ষিত',
       },
     ],
   },
   Admin: {
-    roleBn: "অ্যাডমিন",
-    host: "ops.auction-core.internal",
-    metricLabel: "Storefronts",
-    metricLabelBn: "স্টোরফ্রন্ট",
-    metricValue: "28 Tenants",
-    metricValueBn: "২৮ টেন্যান্ট",
+    roleBn: 'অ্যাডমিন',
+    host: 'ops.auction-core.internal',
+    metricLabel: 'Storefronts',
+    metricLabelBn: 'স্টোরফ্রন্ট',
+    metricValue: '28 Tenants',
+    metricValueBn: '২৮ টেন্যান্ট',
     items: [
       {
-        label: "Bidder KYC & reserve threshold",
-        labelBn: "বিডার KYC ও রিজার্ভ সীমা",
-        state: "Verified",
-        stateBn: "যাচাইকৃত",
+        label: 'Bidder KYC & reserve threshold',
+        labelBn: 'বিডার KYC ও রিজার্ভ সীমা',
+        state: 'Verified',
+        stateBn: 'যাচাইকৃত',
         accent: true,
       },
       {
-        label: "Scheduled settlement batch",
-        labelBn: "নির্ধারিত সেটেলমেন্ট ব্যাচ",
-        state: "Queued",
-        stateBn: "অপেক্ষমাণ",
+        label: 'Scheduled settlement batch',
+        labelBn: 'নির্ধারিত সেটেলমেন্ট ব্যাচ',
+        state: 'Queued',
+        stateBn: 'অপেক্ষমাণ',
       },
       {
-        label: "Cross-tenant read boundary",
-        labelBn: "ক্রস-টেন্যান্ট রিড সীমা",
-        state: "Locked",
-        stateBn: "লকড",
+        label: 'Cross-tenant read boundary',
+        labelBn: 'ক্রস-টেন্যান্ট রিড সীমা',
+        state: 'Locked',
+        stateBn: 'লকড',
       },
     ],
   },
-  "Super Admin": {
-    roleBn: "সুপার অ্যাডমিন",
-    host: "root.platform.internal",
-    metricLabel: "Cluster SLA",
-    metricLabelBn: "ক্লাস্টার SLA",
-    metricValue: "99.98%",
+  'Super Admin': {
+    roleBn: 'সুপার অ্যাডমিন',
+    host: 'root.platform.internal',
+    metricLabel: 'Cluster SLA',
+    metricLabelBn: 'ক্লাস্টার SLA',
+    metricValue: '99.98%',
     items: [
       {
-        label: "Subscription billing + plan entitlements",
-        labelBn: "সাবস্ক্রিপশন বিলিং ও প্ল্যান অ্যাক্সেস",
-        state: "Enforced",
-        stateBn: "কার্যকর",
+        label: 'Subscription billing + plan entitlements',
+        labelBn: 'সাবস্ক্রিপশন বিলিং ও প্ল্যান অ্যাক্সেস',
+        state: 'Enforced',
+        stateBn: 'কার্যকর',
         accent: true,
       },
       {
-        label: "Custom CNAME verification worker",
-        labelBn: "কাস্টম CNAME ভেরিফিকেশন ওয়ার্কার",
-        state: "Healthy",
-        stateBn: "সচল",
+        label: 'Custom CNAME verification worker',
+        labelBn: 'কাস্টম CNAME ভেরিফিকেশন ওয়ার্কার',
+        state: 'Healthy',
+        stateBn: 'সচল',
       },
       {
-        label: "Audit trail & schema partitioning",
-        labelBn: "অডিট ট্রেইল ও স্কিমা পার্টিশনিং",
-        state: "Strict",
-        stateBn: "কঠোর",
+        label: 'Audit trail & schema partitioning',
+        labelBn: 'অডিট ট্রেইল ও স্কিমা পার্টিশনিং',
+        state: 'Strict',
+        stateBn: 'কঠোর',
       },
     ],
   },
@@ -125,17 +125,17 @@ const TENANT_ROLE_VIEWS: Record<
 function hostLabelForProject(
   slug: string,
   liveUrl: string | null,
-  variant: PreviewVariant
+  variant: PreviewVariant,
 ): string {
   if (liveUrl) {
     try {
-      return new URL(liveUrl).hostname.replace(/^www\./, "");
+      return new URL(liveUrl).hostname.replace(/^www\./, '');
     } catch {
       // Ignore malformed url
     }
   }
-  if (variant === "bidding" || slug.includes("bidding")) {
-    return "tenant.auction-saas.internal";
+  if (variant === 'bidding' || slug.includes('bidding')) {
+    return 'tenant.auction-saas.internal';
   }
   return `${slug}.vercel.app`;
 }
@@ -149,7 +149,7 @@ export interface ProjectShowcaseFrameProps {
   techStack?: string[];
   altText?: string | null;
   priority?: boolean;
-  depth?: "card" | "hero";
+  depth?: 'card' | 'hero';
   className?: string;
 }
 
@@ -167,35 +167,35 @@ export function ProjectShowcaseFrame({
   techStack,
   altText,
   priority = false,
-  depth = "card",
+  depth = 'card',
   className,
 }: ProjectShowcaseFrameProps) {
   const { locale } = useLocale();
-  const isBn = locale === "bn";
+  const isBn = locale === 'bn';
   const pointerFine = usePointerFine();
   const reduceMotion = usePrefersReducedMotion();
   const frameRef = React.useRef<HTMLDivElement>(null);
 
   const [editionIdx, setEditionIdx] = React.useState(0);
-  const [tenantRole, setTenantRole] = React.useState<TenantRole>("Merchant");
+  const [tenantRole, setTenantRole] = React.useState<TenantRole>('Merchant');
   const [imgFailedUrl, setImgFailedUrl] = React.useState<string | null>(null);
 
-  const isAnticyber = slug === "anticyber";
+  const isAnticyber = slug === 'anticyber';
   const activeEdition = ANTICYBER_EDITIONS[editionIdx] ?? ANTICYBER_EDITIONS[0];
   const hostLabel = hostLabelForProject(slug, liveUrl, previewVariant);
   const renderImage = Boolean(visualUrl && imgFailedUrl !== visualUrl);
   const tenantView = TENANT_ROLE_VIEWS[tenantRole];
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!pointerFine || reduceMotion || event.pointerType !== "mouse") return;
+    if (!pointerFine || reduceMotion || event.pointerType !== 'mouse') return;
     const el = frameRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const x = ((event.clientX - rect.left) / rect.width) * 100;
     const y = ((event.clientY - rect.top) / rect.height) * 100;
-    el.style.setProperty("--stage-x", `${x.toFixed(1)}%`);
-    el.style.setProperty("--stage-y", `${y.toFixed(1)}%`);
+    el.style.setProperty('--stage-x', `${x.toFixed(1)}%`);
+    el.style.setProperty('--stage-y', `${y.toFixed(1)}%`);
   };
 
   return (
@@ -206,10 +206,10 @@ export function ProjectShowcaseFrame({
       data-reveal=""
       onPointerMove={handlePointerMove}
       className={cn(
-        "group/stage relative flex w-full flex-col overflow-hidden rounded-xs border border-line-strong/80 bg-[#0d0e11] text-white shadow-raised",
-        renderImage ? "aspect-[16/10]" : "min-h-[268px] sm:aspect-[16/10]",
-        depth === "hero" && "shadow-surface",
-        className
+        'group/stage relative flex w-full flex-col overflow-hidden rounded-xs border border-line-strong/80 bg-[#0d0e11] text-white shadow-raised',
+        renderImage ? 'aspect-[16/10]' : 'min-h-[268px] sm:aspect-[16/10]',
+        depth === 'hero' && 'shadow-surface',
+        className,
       )}
     >
       {/* Subtle 8px architectural corner ticks */}
@@ -245,14 +245,13 @@ export function ProjectShowcaseFrame({
           )}
           <span className="truncate text-zinc-200">{hostLabel}</span>
         </div>
-
       </div>
 
       {/* Main Visual Stage */}
       <div
         className={cn(
-          "relative min-h-0 flex-1 overflow-hidden bg-muted/35",
-          !renderImage && "flex flex-col"
+          'relative min-h-0 flex-1 overflow-hidden bg-muted/35',
+          !renderImage && 'flex flex-col',
         )}
       >
         {/* Cursor-reactive specular sweep (pointer-fine desktop only) */}
@@ -261,7 +260,7 @@ export function ProjectShowcaseFrame({
           className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 pointer-fine:group-hover/stage:opacity-100"
           style={{
             background:
-              "radial-gradient(380px circle at var(--stage-x, 50%) var(--stage-y, 40%), rgb(255 255 255 / 0.08), transparent 60%)",
+              'radial-gradient(380px circle at var(--stage-x, 50%) var(--stage-y, 40%), rgb(255 255 255 / 0.08), transparent 60%)',
           }}
         />
 
@@ -273,12 +272,12 @@ export function ProjectShowcaseFrame({
               fill
               priority={priority}
               quality={80}
-              unoptimized={visualUrl!.startsWith("https://")}
+              unoptimized={visualUrl!.startsWith('https://')}
               onError={() => setImgFailedUrl(visualUrl)}
               sizes={
-                depth === "hero"
-                  ? "(max-width: 768px) 100vw, 1120px"
-                  : "(max-width: 768px) 100vw, (max-width: 1200px) 55vw, 620px"
+                depth === 'hero'
+                  ? '(max-width: 768px) 100vw, 1120px'
+                  : '(max-width: 768px) 100vw, (max-width: 1200px) 55vw, 620px'
               }
               className="rounded-xs object-cover object-top transition-transform duration-500 ease-out motion-safe:group-hover/stage:scale-[1.02]"
             />
@@ -313,14 +312,10 @@ export function ProjectShowcaseFrame({
 
               <div
                 role="tablist"
-                aria-label={
-                  isBn
-                    ? "মাল্টি-টেন্যান্ট রোল কাঠামো"
-                    : "Multi-tenant role hierarchy"
-                }
+                aria-label={isBn ? 'মাল্টি-টেন্যান্ট রোল কাঠামো' : 'Multi-tenant role hierarchy'}
                 className="flex items-center gap-1 rounded-xs border border-white/10 bg-white/5 p-0.5"
               >
-                {(["Merchant", "Admin", "Super Admin"] as const).map((role) => {
+                {(['Merchant', 'Admin', 'Super Admin'] as const).map((role) => {
                   const selected = tenantRole === role;
                   return (
                     <button
@@ -330,10 +325,10 @@ export function ProjectShowcaseFrame({
                       aria-selected={selected}
                       onClick={() => setTenantRole(role)}
                       className={cn(
-                        "relative z-[3] cursor-pointer rounded-xs px-2 py-1 font-mono text-[10px] transition-colors",
+                        'relative z-[3] cursor-pointer rounded-xs px-2 py-1 font-mono text-[10px] transition-colors',
                         selected
-                          ? "bg-sky-500 text-slate-950 font-semibold"
-                          : "text-zinc-300 hover:bg-white/10 hover:text-white"
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-zinc-300 hover:bg-white/10 hover:text-white',
                       )}
                     >
                       {isBn ? TENANT_ROLE_VIEWS[role].roleBn : role}
@@ -344,7 +339,7 @@ export function ProjectShowcaseFrame({
             </div>
 
             <div className="my-auto grid grid-cols-1 gap-2.5 py-2.5 sm:grid-cols-[1.15fr_1fr]">
-              <div className="flex flex-col justify-between rounded-sm border border-white/10 bg-white/[0.04] p-3">
+              <div className="flex flex-col justify-between rounded-xs border border-white/10 bg-white/[0.04] p-3">
                 <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-zinc-400">
                   {isBn ? tenantView.metricLabelBn : tenantView.metricLabel}
                 </span>
@@ -373,10 +368,8 @@ export function ProjectShowcaseFrame({
                     </span>
                     <span
                       className={cn(
-                        "shrink-0 rounded-xs px-1.5 py-0.5 font-mono text-[9.5px]",
-                        item.accent
-                          ? "bg-sky-500/20 text-sky-300"
-                          : "bg-white/8 text-zinc-300"
+                        'shrink-0 rounded-xs px-1.5 py-0.5 font-mono text-[9.5px]',
+                        item.accent ? 'bg-sky-500/20 text-sky-300' : 'bg-white/8 text-zinc-300',
                       )}
                     >
                       {isBn ? item.stateBn : item.state}
@@ -391,10 +384,10 @@ export function ProjectShowcaseFrame({
         {/* Bottom-Edge Interactive Micro-UI Strip */}
         <div
           className={cn(
-            "z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4",
+            'z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4',
             renderImage
-              ? "absolute inset-x-0 bottom-0 min-h-10 pb-2"
-              : "relative shrink-0 border-t border-white/10 bg-[#0d1017]/95 py-2"
+              ? 'absolute inset-x-0 bottom-0 min-h-10 pb-2'
+              : 'relative shrink-0 border-t border-white/10 bg-[#0d1017]/95 py-2',
           )}
         >
           {isAnticyber ? (
@@ -408,10 +401,10 @@ export function ProjectShowcaseFrame({
                     aria-pressed={active}
                     onClick={() => setEditionIdx(idx)}
                     className={cn(
-                      "relative z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-xs border px-2 py-0.5 font-mono text-[10px] transition-colors",
+                      'relative z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-xs border px-2 py-0.5 font-mono text-[10px] transition-colors',
                       active
-                        ? "border-white/55 bg-[#090b10]/95 text-[#ffffff] shadow-sm"
-                        : "border-white/20 bg-[#090b10]/90 text-[#e4e4e7] hover:border-white/40 hover:text-[#ffffff]"
+                        ? 'border-white/55 bg-[#090b10]/95 text-[#ffffff] shadow-sm'
+                        : 'border-white/20 bg-[#090b10]/90 text-[#e4e4e7] hover:border-white/40 hover:text-[#ffffff]',
                     )}
                   >
                     <span
@@ -420,18 +413,16 @@ export function ProjectShowcaseFrame({
                       style={{ backgroundColor: edition.glow }}
                     />
                     <span className="text-inherit">{edition.id}</span>
-                    <span className="hidden sm:inline text-[#d4d4d8]">
-                      {edition.label}
-                    </span>
+                    <span className="hidden sm:inline text-[#d4d4d8]">{edition.label}</span>
                   </button>
                 );
               })}
             </div>
-          ) : slug === "fly-with-safety" ? (
+          ) : slug === 'fly-with-safety' ? (
             <div className="flex min-w-0 flex-wrap items-center gap-1.5 font-mono text-[10px]">
               <span className="inline-flex items-center gap-1 rounded-xs border border-white/20 bg-[#090b10]/95 px-2 py-0.5 text-[#f4f4f5]">
                 <ShieldCheck className="size-3 text-sky-400" aria-hidden="true" />
-                <span>{isBn ? "৪-স্তরের RBAC" : "4-Tier RBAC"}</span>
+                <span>{isBn ? '৪-স্তরের RBAC' : '4-Tier RBAC'}</span>
               </span>
               <span className="rounded-xs border border-white/20 bg-[#090b10]/95 px-2 py-0.5 text-[#f4f4f5]">
                 TOTP MFA
@@ -440,24 +431,24 @@ export function ProjectShowcaseFrame({
                 SSLCommerz
               </span>
             </div>
-          ) : slug === "desitudio" ? (
+          ) : slug === 'desitudio' ? (
             <div className="flex min-w-0 flex-wrap items-center gap-1.5 font-mono text-[10px]">
               <span className="inline-flex items-center gap-1 rounded-xs border border-white/20 bg-[#090b10]/95 px-2 py-0.5 text-[#f4f4f5]">
                 <Sparkles className="size-3 text-sky-400" aria-hidden="true" />
-                <span>{isBn ? "স্টুডিও ইন্টারফেস" : "Editorial Studio UI"}</span>
+                <span>{isBn ? 'স্টুডিও ইন্টারফেস' : 'Editorial Studio UI'}</span>
               </span>
               <span className="rounded-xs border border-white/20 bg-[#090b10]/95 px-2 py-0.5 text-[#f4f4f5]">
-                {isBn ? "PostgreSQL এপিআই" : "PostgreSQL Brief API"}
+                {isBn ? 'PostgreSQL এপিআই' : 'PostgreSQL Brief API'}
               </span>
             </div>
-          ) : slug === "solobids" ? (
+          ) : slug === 'solobids' ? (
             <div className="flex min-w-0 flex-wrap items-center gap-1.5 font-mono text-[10px]">
               <span className="inline-flex items-center gap-1 rounded-xs border border-white/20 bg-[#090b10]/95 px-2 py-0.5 text-[#f4f4f5]">
                 <Terminal className="size-3 text-sky-400" aria-hidden="true" />
-                <span>{isBn ? "ইন্টারঅ্যাক্টিভ বিডিং" : "Interactive Bids"}</span>
+                <span>{isBn ? 'ইন্টারঅ্যাক্টিভ বিডিং' : 'Interactive Bids'}</span>
               </span>
               <span className="rounded-xs border border-white/20 bg-[#090b10]/95 px-2 py-0.5 text-[#f4f4f5]">
-                {isBn ? "রোল ড্যাশবোর্ড" : "Role Dashboards"}
+                {isBn ? 'রোল ড্যাশবোর্ড' : 'Role Dashboards'}
               </span>
             </div>
           ) : techStack && techStack.length > 0 ? (
@@ -474,10 +465,10 @@ export function ProjectShowcaseFrame({
           ) : (
             <div className="flex min-w-0 flex-wrap items-center gap-1.5 font-mono text-[10px]">
               <span className="rounded-xs border border-white/20 bg-[#090b10]/95 px-2 py-0.5 text-[#f4f4f5]">
-                {isBn ? "কাস্টম ডোমেইন আইসোলেশন" : "Custom Domain Isolation"}
+                {isBn ? 'কাস্টম ডোমেইন আইসোলেশন' : 'Custom Domain Isolation'}
               </span>
               <span className="rounded-xs border border-white/20 bg-[#090b10]/95 px-2 py-0.5 text-[#f4f4f5]">
-                {isBn ? "সাবস্ক্রিপশন RBAC" : "Subscription RBAC"}
+                {isBn ? 'সাবস্ক্রিপশন RBAC' : 'Subscription RBAC'}
               </span>
             </div>
           )}
@@ -485,11 +476,11 @@ export function ProjectShowcaseFrame({
           <span className="hidden shrink-0 font-mono text-[9.5px] uppercase tracking-[0.12em] text-zinc-300/90 md:inline">
             {isBn
               ? renderImage
-                ? "প্রজেক্ট প্রিভিউ"
-                : "ইন্টারঅ্যাক্টিভ কনসোল"
+                ? 'প্রজেক্ট প্রিভিউ'
+                : 'ইন্টারঅ্যাক্টিভ কনসোল'
               : renderImage
-                ? "Project Preview"
-                : "Interactive Console"}
+                ? 'Project Preview'
+                : 'Interactive Console'}
           </span>
         </div>
       </div>

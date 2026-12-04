@@ -1,24 +1,24 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 import {
   isAbort,
   useOnScreen,
   usePrefersReducedMotion,
   wait,
-} from "@/components/motion/home-motion";
-import { useLocale } from "@/components/providers/locale-provider";
-import { cn } from "@/lib/utils";
+} from '@/components/motion/home-motion';
+import { useLocale } from '@/components/providers/locale-provider';
+import { cn } from '@/lib/utils';
 
-const EMAIL = "team@flywithsafety.com";
+const EMAIL = 'team@flywithsafety.com';
 const SEATS = 3;
 const TOTAL_MS = 84;
 
 const SPANS = [
-  { id: "auth", name: "auth.can(invite)", start: 5, duration: 4 },
-  { id: "seats", name: "prisma.seats.count", start: 11, duration: 9 },
-  { id: "insert", name: "db.invites.insert", start: 23, duration: 17 },
-  { id: "queue", name: "edge.revalidate()", start: 44, duration: 5 },
+  { id: 'auth', name: 'auth.can(invite)', start: 5, duration: 4 },
+  { id: 'seats', name: 'prisma.seats.count', start: 11, duration: 9 },
+  { id: 'insert', name: 'db.invites.insert', start: 23, duration: 17 },
+  { id: 'queue', name: 'edge.revalidate()', start: 44, duration: 5 },
 ] as const;
 
 const LAST = SPANS.length - 1;
@@ -29,7 +29,7 @@ const TYPE_MS = 48;
 const SPAN_MS = 520;
 const LOOP_REST_MS = 3600;
 const ANNOUNCE =
-  "Invite sent. RBAC verified, seats counted, row written, edge revalidated. 201 Created in 84 milliseconds.";
+  'Invite sent. RBAC verified, seats counted, row written, edge revalidated. 201 Created in 84 milliseconds.';
 
 const STACK_CSS = `
 .ws-spin { display: inline-block; width: 9px; height: 9px; border-radius: 2px; border: 1.5px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; }
@@ -53,27 +53,26 @@ const STACK_CSS = `
 @keyframes ws-pop { from { opacity: 0; scale: 0.92; } }
 `;
 
-const bar =
-  "block rounded-xs bg-[color-mix(in_srgb,var(--theme-ink)_9%,transparent)]";
+const bar = 'block rounded-xs bg-[color-mix(in_srgb,var(--theme-ink)_9%,transparent)]';
 
 const MEMBERS = [
   {
-    initials: "SI",
-    tone: "bg-[color-mix(in_srgb,var(--theme-accent)_22%,var(--theme-surface-solid))] text-primary-text",
-    role: "Lead",
-    width: "w-[46%]",
+    initials: 'SI',
+    tone: 'bg-[color-mix(in_srgb,var(--theme-accent)_22%,var(--theme-surface-solid))] text-primary-text',
+    role: 'Lead',
+    width: 'w-[46%]',
   },
   {
-    initials: "DS",
-    tone: "bg-[color-mix(in_srgb,#10b981_24%,var(--theme-surface-solid))] text-success",
-    role: "Editor",
-    width: "w-[38%]",
+    initials: 'DS',
+    tone: 'bg-[color-mix(in_srgb,#10b981_24%,var(--theme-surface-solid))] text-success',
+    role: 'Editor',
+    width: 'w-[38%]',
   },
   {
-    initials: "FW",
-    tone: "bg-[color-mix(in_srgb,#a855f7_22%,var(--theme-surface-solid))] text-[#a855f7]",
-    role: "Ops",
-    width: "w-[52%]",
+    initials: 'FW',
+    tone: 'bg-[color-mix(in_srgb,#a855f7_22%,var(--theme-surface-solid))] text-[#a855f7]',
+    role: 'Ops',
+    width: 'w-[52%]',
   },
 ] as const;
 
@@ -96,7 +95,7 @@ export function WebStackDemo({
   const [pressed, setPressed] = React.useState(false);
   const [manual, setManual] = React.useState(false);
   const [runId, setRunId] = React.useState(0);
-  const [announce, setAnnounce] = React.useState("");
+  const [announce, setAnnounce] = React.useState('');
 
   React.useEffect(() => {
     if (reduceMotion || !onScreen) return;
@@ -145,7 +144,7 @@ export function WebStackDemo({
       setAnnounce(ANNOUNCE);
       return;
     }
-    setAnnounce("");
+    setAnnounce('');
     setManual(true);
     setRunId((value) => value + 1);
   };
@@ -155,12 +154,11 @@ export function WebStackDemo({
   const inserted = phase > 2 || done;
   const queued = done;
   const seatsLeft = inserted ? SEATS - 1 : SEATS;
-  const spanState = (index: number) =>
-    phase > index ? "done" : phase === index ? "now" : "idle";
+  const spanState = (index: number) => (phase > index ? 'done' : phase === index ? 'now' : 'idle');
   const totalRun = (LAST + 1) * SPAN_MS;
 
   return (
-    <div ref={rootRef} className={cn("grid min-w-0 gap-6", className)}>
+    <div ref={rootRef} className={cn('grid min-w-0 gap-6', className)}>
       <style dangerouslySetInnerHTML={{ __html: STACK_CSS }} />
 
       <div className="grid min-w-0 items-start gap-3 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
@@ -168,7 +166,7 @@ export function WebStackDemo({
           role="group"
           aria-label="Interactive full-stack multi-tenant invite flow"
           data-par="1"
-          className="relative z-0 w-full min-w-0 overflow-hidden rounded-sm border border-line-strong bg-surface-solid shadow-[0_24px_50px_-28px_color-mix(in_srgb,var(--theme-ink)_45%,transparent)]"
+          className="relative z-0 w-full min-w-0 overflow-hidden rounded-xs border border-line-strong bg-surface-solid shadow-[0_24px_50px_-28px_color-mix(in_srgb,var(--theme-ink)_45%,transparent)]"
         >
           <div
             aria-hidden="true"
@@ -201,26 +199,24 @@ export function WebStackDemo({
             <div className="flex min-w-0 items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="flex h-7 min-w-0 flex-1 items-center rounded-sm border border-line px-2 font-mono text-[10.5px] text-ink-soft"
+                className="flex h-7 min-w-0 flex-1 items-center rounded-xs border border-line px-2 font-mono text-[10.5px] text-ink-soft"
               >
                 {typed === 0 ? (
-                  <span className="truncate text-muted-foreground">
-                    name@venture.com
-                  </span>
+                  <span className="truncate text-muted-foreground">name@venture.com</span>
                 ) : (
                   <span className="truncate">{EMAIL.slice(0, typed)}</span>
                 )}
                 {phase === IDLE || phase === TYPING ? (
                   <span
                     className="ws-caret ml-px h-3 w-px shrink-0 bg-[var(--theme-accent-line)]"
-                    data-blink={phase === IDLE ? "" : undefined}
+                    data-blink={phase === IDLE ? '' : undefined}
                   />
                 ) : null}
               </span>
 
               <span
                 aria-hidden="true"
-                className="hidden h-7 shrink-0 items-center gap-1 rounded-sm border border-line px-2 text-[10.5px] text-ink-soft min-[400px]:inline-flex"
+                className="hidden h-7 shrink-0 items-center gap-1 rounded-xs border border-line px-2 text-[10.5px] text-ink-soft min-[400px]:inline-flex"
               >
                 {messages.webStackDemo.member}
                 <svg viewBox="0 0 10 10" className="size-2" fill="none">
@@ -237,11 +233,9 @@ export function WebStackDemo({
                 type="button"
                 onClick={invite}
                 data-pressed={pressed || undefined}
-                className="pressable relative inline-flex h-7 min-w-[62px] shrink-0 items-center justify-center gap-1.5 rounded-sm bg-primary px-3 text-[11.5px] font-semibold text-primary-foreground transition-[scale,opacity] duration-150 before:absolute before:-inset-2 before:content-[''] data-[pressed]:scale-[0.94]"
+                className="pressable relative inline-flex h-7 min-w-[62px] shrink-0 items-center justify-center gap-1.5 rounded-xs bg-primary px-3 text-[11.5px] font-semibold text-primary-foreground transition-[scale,opacity] duration-150 before:absolute before:-inset-2 before:content-[''] data-[pressed]:scale-[0.94]"
               >
-                {running ? (
-                  <span aria-hidden="true" className="ws-spin" />
-                ) : null}
+                {running ? <span aria-hidden="true" className="ws-spin" /> : null}
                 {messages.webStackDemo.invite}
               </button>
             </div>
@@ -250,7 +244,7 @@ export function WebStackDemo({
               aria-hidden="true"
               className="m-0 grid h-[100px] list-none content-start overflow-hidden p-0"
             >
-              <li className="ws-newrow" data-on={inserted ? "" : undefined}>
+              <li className="ws-newrow" data-on={inserted ? '' : undefined}>
                 <span className="min-h-0 overflow-hidden">
                   <span className="flex h-[25px] items-center gap-2 border-b border-line">
                     <span className="grid size-[18px] shrink-0 place-items-center rounded-xs bg-primary-soft text-[8.5px] font-semibold text-primary-text">
@@ -261,15 +255,11 @@ export function WebStackDemo({
                     </span>
                     <span
                       className={cn(
-                        "inline-flex shrink-0 items-center gap-1 rounded-xs px-1.5 py-px text-[9.5px] font-medium",
-                        queued
-                          ? "bg-success/12 text-success"
-                          : "bg-primary-soft text-primary-text"
+                        'inline-flex shrink-0 items-center gap-1 rounded-xs px-1.5 py-px text-[9.5px] font-medium',
+                        queued ? 'bg-success/12 text-success' : 'bg-primary-soft text-primary-text',
                       )}
                     >
-                      {queued
-                        ? messages.webStackDemo.invited
-                        : messages.webStackDemo.sending}
+                      {queued ? messages.webStackDemo.invited : messages.webStackDemo.sending}
                     </span>
                   </span>
                 </span>
@@ -282,13 +272,13 @@ export function WebStackDemo({
                 >
                   <span
                     className={cn(
-                      "grid size-[18px] shrink-0 place-items-center rounded-xs text-[8.5px] font-semibold",
-                      member.tone
+                      'grid size-[18px] shrink-0 place-items-center rounded-xs text-[8.5px] font-semibold',
+                      member.tone,
                     )}
                   >
                     {member.initials}
                   </span>
-                  <span className={cn(bar, "h-1.5", member.width)} />
+                  <span className={cn(bar, 'h-1.5', member.width)} />
                   <span className="ml-auto shrink-0 text-[9.5px] text-muted-foreground">
                     {messages.webStackDemo.roles[member.role] ?? member.role}
                   </span>
@@ -300,7 +290,7 @@ export function WebStackDemo({
 
         <figure
           data-par="2"
-          className="relative z-[1] m-0 min-w-0 rounded-sm border border-line-strong bg-[color-mix(in_srgb,var(--theme-surface-solid)_92%,transparent)] p-3 shadow-[0_28px_60px_-30px_color-mix(in_srgb,var(--theme-ink)_55%,transparent)] backdrop-blur-md sm:-ml-4 sm:mt-12"
+          className="relative z-[1] m-0 min-w-0 rounded-xs border border-line-strong bg-[color-mix(in_srgb,var(--theme-surface-solid)_92%,transparent)] p-3 shadow-[0_28px_60px_-30px_color-mix(in_srgb,var(--theme-ink)_55%,transparent)] backdrop-blur-md sm:-ml-4 sm:mt-12"
         >
           <figcaption className="flex min-w-0 items-center justify-between gap-2 font-mono text-[10px]">
             <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
@@ -313,14 +303,10 @@ export function WebStackDemo({
               </span>
             </span>
             <span
-              key={done ? "done" : "run"}
+              key={done ? 'done' : 'run'}
               className={cn(
-                "ws-pop shrink-0 tabular-nums",
-                done
-                  ? "text-success"
-                  : running
-                    ? "text-primary-text"
-                    : "text-muted-foreground"
+                'ws-pop shrink-0 tabular-nums',
+                done ? 'text-success' : running ? 'text-primary-text' : 'text-muted-foreground',
               )}
             >
               {done
@@ -340,7 +326,7 @@ export function WebStackDemo({
               start={0}
               duration={TOTAL_MS}
               depth={0}
-              state={done ? "done" : running ? "now" : "idle"}
+              state={done ? 'done' : running ? 'now' : 'idle'}
               runMs={totalRun}
             />
             {SPANS.map((span, index) => (
@@ -394,20 +380,20 @@ function SpanRow({
   start: number;
   duration: number;
   depth: 0 | 1;
-  state: "idle" | "now" | "done";
+  state: 'idle' | 'now' | 'done';
   runMs: number;
 }) {
   return (
     <li className="grid min-w-0 grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)_2.2rem] items-center gap-2">
       <span
         className={cn(
-          "min-w-0 truncate transition-colors duration-300",
-          depth === 1 && "pl-2.5",
-          state === "idle"
-            ? "text-muted-foreground"
-            : state === "now"
-              ? "text-primary-text"
-              : "text-ink-soft"
+          'min-w-0 truncate transition-colors duration-300',
+          depth === 1 && 'pl-2.5',
+          state === 'idle'
+            ? 'text-muted-foreground'
+            : state === 'now'
+              ? 'text-primary-text'
+              : 'text-ink-soft',
         )}
       >
         {name}
@@ -419,26 +405,24 @@ function SpanRow({
         <span
           data-state={state}
           className={cn(
-            "ws-bar absolute inset-y-0 rounded-xs",
+            'ws-bar absolute inset-y-0 rounded-xs',
             depth === 0
-              ? "bg-[color-mix(in_srgb,var(--theme-accent)_35%,transparent)]"
-              : "bg-[var(--theme-accent-line)]"
+              ? 'bg-[color-mix(in_srgb,var(--theme-accent)_35%,transparent)]'
+              : 'bg-[var(--theme-accent-line)]',
           )}
           style={
             {
               left: `${(start / TOTAL_MS) * 100}%`,
               width: `max(3px, ${(duration / TOTAL_MS) * 100}%)`,
-              "--d": `${runMs}ms`,
+              '--d': `${runMs}ms`,
             } as React.CSSProperties
           }
         />
       </span>
       <span
         className={cn(
-          "text-right tabular-nums transition-opacity duration-300",
-          state === "done"
-            ? "text-muted-foreground opacity-100"
-            : "opacity-0"
+          'text-right tabular-nums transition-opacity duration-300',
+          state === 'done' ? 'text-muted-foreground opacity-100' : 'opacity-0',
         )}
       >
         {duration}ms

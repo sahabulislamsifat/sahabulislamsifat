@@ -1,40 +1,31 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import Image from "next/image";
-import Link from "next/link";
-import {
-  Building2,
-  Globe,
-  RotateCcw,
-  ShieldCheck,
-  Terminal,
-} from "lucide-react";
-import {
-  useOnScreen,
-  usePrefersReducedMotion,
-} from "@/components/motion/home-motion";
-import { TiltTile } from "@/components/home/tilt-tile";
-import { useHydratedLocale } from "@/components/providers/locale-provider";
-import { MonoLabel } from "@/components/ui/portfolio-primitives";
-import type { HomeProject } from "@/lib/home-data";
-import { pickLocalizedText } from "@/lib/i18n/localize";
-import { cn } from "@/lib/utils";
+import * as React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { Building2, Globe, RotateCcw, ShieldCheck, Terminal } from 'lucide-react';
+import { useOnScreen, usePrefersReducedMotion } from '@/components/motion/home-motion';
+import { TiltTile } from '@/components/home/tilt-tile';
+import { useHydratedLocale } from '@/components/providers/locale-provider';
+import { MonoLabel } from '@/components/ui/portfolio-primitives';
+import type { HomeProject } from '@/lib/home-data';
+import { pickLocalizedText } from '@/lib/i18n/localize';
+import { cn } from '@/lib/utils';
 
 const EDITIONS = [
-  { id: "EX-01", label: "Solar Stride", swatch: "#f59e0b" },
-  { id: "EX-02", label: "Amethyst", swatch: "#a855f7" },
-  { id: "EX-03", label: "Luminous", swatch: "#81bed2" },
-  { id: "EX-04", label: "Emerald", swatch: "#10b981" },
+  { id: 'EX-01', label: 'Solar Stride', swatch: '#f59e0b' },
+  { id: 'EX-02', label: 'Amethyst', swatch: '#a855f7' },
+  { id: 'EX-03', label: 'Luminous', swatch: '#81bed2' },
+  { id: 'EX-04', label: 'Emerald', swatch: '#10b981' },
 ] as const;
 
 const LAYER_LABELS_BN: Record<string, string> = {
-  Interface: "ইন্টারফেস",
-  "Motion & 3D": "মোশন ও 3D",
-  API: "এপিআই",
-  Access: "অ্যাক্সেস",
-  Data: "ডেটা",
-  Release: "রিলিজ",
+  Interface: 'ইন্টারফেস',
+  'Motion & 3D': 'মোশন ও 3D',
+  API: 'এপিআই',
+  Access: 'অ্যাক্সেস',
+  Data: 'ডেটা',
+  Release: 'রিলিজ',
 };
 
 const STAGE_CYCLE_MS = 5500;
@@ -42,12 +33,12 @@ const STAGE_CYCLE_MS = 5500;
 function getProjectYear(project: HomeProject | null): string | null {
   if (!project) return null;
   const fields = project as unknown as Record<string, unknown>;
-  for (const key of ["year", "releaseYear", "publishedAt", "createdAt"]) {
+  for (const key of ['year', 'releaseYear', 'publishedAt', 'createdAt']) {
     const value = fields[key];
-    if (typeof value === "number" && value >= 1900 && value <= 2100) {
+    if (typeof value === 'number' && value >= 1900 && value <= 2100) {
       return String(Math.trunc(value));
     }
-    if (typeof value === "string") {
+    if (typeof value === 'string') {
       const year = /\b(?:19|20)\d{2}\b/u.exec(value)?.[0];
       if (year) return year;
     }
@@ -60,10 +51,7 @@ interface MobileShowcaseCardProps {
   className?: string;
 }
 
-export function MobileShowcaseCard({
-  projects,
-  className,
-}: MobileShowcaseCardProps) {
+export function MobileShowcaseCard({ projects, className }: MobileShowcaseCardProps) {
   const { locale, messages } = useHydratedLocale();
   const rootRef = React.useRef<HTMLDivElement>(null);
   const phoneStageRef = React.useRef<HTMLDivElement>(null);
@@ -76,12 +64,8 @@ export function MobileShowcaseCard({
   }, [projects]);
 
   const initialProjectSlug =
-    candidates.find((project) => project.slug === "anticyber")?.slug ??
-    candidates[0]?.slug ??
-    "";
-  const [selectedSlug, setSelectedSlug] = React.useState<string>(
-    () => initialProjectSlug
-  );
+    candidates.find((project) => project.slug === 'anticyber')?.slug ?? candidates[0]?.slug ?? '';
+  const [selectedSlug, setSelectedSlug] = React.useState<string>(() => initialProjectSlug);
   const [hovered, setHovered] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
   const [dragging, setDragging] = React.useState(false);
@@ -93,10 +77,9 @@ export function MobileShowcaseCard({
   const previousSlugRef = React.useRef<string | undefined>(undefined);
   const cycleResetPendingRef = React.useRef(false);
 
-  const activeProject =
-    candidates.find((p) => p.slug === selectedSlug) ?? candidates[0] ?? null;
-  const activeSlug = activeProject?.slug ?? "";
-  const isSneaker3d = activeProject?.previewVariant === "sneaker3d";
+  const activeProject = candidates.find((p) => p.slug === selectedSlug) ?? candidates[0] ?? null;
+  const activeSlug = activeProject?.slug ?? '';
+  const isSneaker3d = activeProject?.previewVariant === 'sneaker3d';
   const rotationPaused = hovered || focused || dragging;
   const projectYear = getProjectYear(activeProject);
 
@@ -105,12 +88,7 @@ export function MobileShowcaseCard({
       previousSlugRef.current = activeSlug;
       remainingCycleRef.current = STAGE_CYCLE_MS;
     }
-    if (
-      reduceMotion ||
-      !onScreen ||
-      rotationPaused ||
-      candidates.length <= 1
-    ) {
+    if (reduceMotion || !onScreen || rotationPaused || candidates.length <= 1) {
       return;
     }
 
@@ -133,8 +111,7 @@ export function MobileShowcaseCard({
           ? STAGE_CYCLE_MS
           : Math.max(
               0,
-              remainingCycleRef.current -
-                (performance.now() - cycleStartedAtRef.current)
+              remainingCycleRef.current - (performance.now() - cycleStartedAtRef.current),
             );
         cycleResetPendingRef.current = false;
         cycleStartedAtRef.current = null;
@@ -149,24 +126,24 @@ export function MobileShowcaseCard({
     if (reduceMotion) return;
 
     const nodes = [rootRef.current, phoneStageRef.current].filter(
-      (node): node is HTMLDivElement => node !== null
+      (node): node is HTMLDivElement => node !== null,
     );
     const finish: EventListener = (event) => {
       if (event.target === event.currentTarget) {
         if (event.currentTarget instanceof HTMLElement) {
-          event.currentTarget.removeAttribute("data-stage-transitioning");
+          event.currentTarget.removeAttribute('data-stage-transitioning');
         }
       }
     };
     nodes.forEach((node) => {
-      node.addEventListener("animationend", finish);
-      node.setAttribute("data-stage-transitioning", "");
+      node.addEventListener('animationend', finish);
+      node.setAttribute('data-stage-transitioning', '');
     });
 
     return () => {
       nodes.forEach((node) => {
-        node.removeEventListener("animationend", finish);
-        node.removeAttribute("data-stage-transitioning");
+        node.removeEventListener('animationend', finish);
+        node.removeAttribute('data-stage-transitioning');
       });
     };
   }, [activeSlug, reduceMotion]);
@@ -186,47 +163,40 @@ export function MobileShowcaseCard({
   const currentEdition = EDITIONS[editionIndex] ?? EDITIONS[0];
   const displayTitle = activeProject
     ? pickLocalizedText(locale, activeProject.title, activeProject.titleBn)
-    : locale === "bn"
-      ? "প্রজেক্ট নির্বাচন করুন"
-      : "Select a project";
+    : locale === 'bn'
+      ? 'প্রজেক্ট নির্বাচন করুন'
+      : 'Select a project';
   const displayTagline = messages.bento.mobileStageCaption;
   const displayProductType = activeProject
-    ? pickLocalizedText(
-        locale,
-        activeProject.productType,
-        activeProject.productTypeBn
-      )
-      : locale === "bn"
-        ? "ডিভাইস স্টেজ"
-        : "Device Stage";
+    ? pickLocalizedText(locale, activeProject.productType, activeProject.productTypeBn)
+    : locale === 'bn'
+      ? 'ডিভাইস স্টেজ'
+      : 'Device Stage';
   const displayCategory = activeProject
-    ? locale === "bn"
+    ? locale === 'bn'
       ? {
-          FULL_STACK: "ফুল-স্ট্যাক",
-          INTERACTIVE_3D: "ইন্টারঅ্যাক্টিভ 3D",
-          AGENCY: "এজেন্সি",
+          FULL_STACK: 'ফুল-স্ট্যাক',
+          INTERACTIVE_3D: 'ইন্টারঅ্যাক্টিভ 3D',
+          AGENCY: 'এজেন্সি',
         }[activeProject.category]
       : {
-          FULL_STACK: "Full-stack",
-          INTERACTIVE_3D: "Interactive 3D",
-          AGENCY: "Agency",
+          FULL_STACK: 'Full-stack',
+          INTERACTIVE_3D: 'Interactive 3D',
+          AGENCY: 'Agency',
         }[activeProject.category]
-    : locale === "bn"
-      ? "প্রজেক্ট"
-      : "Project";
+    : locale === 'bn'
+      ? 'প্রজেক্ট'
+      : 'Project';
   return (
     <TiltTile
       max={3}
       frameClassName={className}
       onPointerEnter={(event) => {
-        if (event.pointerType !== "touch") setHovered(true);
+        if (event.pointerType !== 'touch') setHovered(true);
       }}
       onPointerOutCapture={(event) => {
         const nextTarget = event.relatedTarget;
-        if (
-          !(nextTarget instanceof Node) ||
-          !event.currentTarget.contains(nextTarget)
-        ) {
+        if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
           setHovered(false);
         }
       }}
@@ -239,11 +209,11 @@ export function MobileShowcaseCard({
           setFocused(false);
         }
       }}
-      className="relative grid min-w-0 gap-6 overflow-hidden p-[clamp(20px,2.6vw,30px)] md:grid-cols-[minmax(0,1fr)_206px] md:gap-6 lg:min-h-[430px]"
+      className="relative grid min-w-0 gap-5 overflow-hidden p-[clamp(14px,2.6vw,30px)] md:grid-cols-[minmax(0,1fr)_206px] md:gap-6 lg:min-h-[430px] lg:gap-6"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 -bottom-24 -z-10 size-[420px] rounded-sm bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--theme-accent)_10%,transparent),transparent)]"
+        className="pointer-events-none absolute -right-24 -bottom-24 -z-10 size-[420px] rounded-xs bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--theme-accent)_10%,transparent),transparent)]"
       />
 
       <div ref={rootRef} data-device-stage-info="" className="flex min-w-0 flex-col">
@@ -251,7 +221,9 @@ export function MobileShowcaseCard({
           <p className="mono-label m-0 min-w-0 whitespace-normal text-muted-foreground">
             {messages.bento.mobileEyebrow}
           </p>
-          <MonoLabel className="shrink-0 whitespace-nowrap" tone="accent">{displayProductType}</MonoLabel>
+          <MonoLabel className="shrink-0 whitespace-nowrap" tone="accent">
+            {displayProductType}
+          </MonoLabel>
           <span className="shrink-0 whitespace-nowrap rounded-xs border border-line px-2 py-0.5 text-[11px] text-muted-foreground">
             {displayCategory}
           </span>
@@ -259,7 +231,7 @@ export function MobileShowcaseCard({
             aria-hidden={!projectYear}
             className="inline-flex h-6 w-[4.5rem] shrink-0 items-center justify-center whitespace-nowrap rounded-xs border border-line bg-surface-raised px-2 font-mono text-[10px] text-muted-foreground"
           >
-            {projectYear ?? ""}
+            {projectYear ?? ''}
           </span>
         </div>
 
@@ -272,7 +244,7 @@ export function MobileShowcaseCard({
         </p>
 
         <div
-          aria-label={locale === "bn" ? "প্রযুক্তি" : "Technology"}
+          aria-label={locale === 'bn' ? 'প্রযুক্তি' : 'Technology'}
           className="mt-4 flex min-h-8 min-w-0 flex-nowrap gap-1.5 overflow-x-auto no-scrollbar"
         >
           {(activeProject?.techStack ?? []).slice(0, 4).map((technology) => (
@@ -293,9 +265,9 @@ export function MobileShowcaseCard({
             <dt className="mt-1.5 min-h-[2.5rem] text-[12.5px] leading-[1.4] text-muted-foreground">
               {projectYear
                 ? messages.bento.mobileReleaseLabel
-                : locale === "bn"
-                  ? "ধরন"
-                  : "Category"}
+                : locale === 'bn'
+                  ? 'ধরন'
+                  : 'Category'}
             </dt>
           </div>
           <div className="min-w-0">
@@ -303,13 +275,11 @@ export function MobileShowcaseCard({
               {activeProject && activeProject.layersTouched.length > 0
                 ? activeProject.layersTouched
                     .slice(0, 3)
-                    .map((layer) =>
-                      locale === "bn" ? (LAYER_LABELS_BN[layer] ?? layer) : layer
-                    )
-                    .join(" · ")
-                : locale === "bn"
-                  ? "ইন্টারফেস · এপিআই · ডেটা"
-                  : "UI · API · Data"}
+                    .map((layer) => (locale === 'bn' ? (LAYER_LABELS_BN[layer] ?? layer) : layer))
+                    .join(' · ')
+                : locale === 'bn'
+                  ? 'ইন্টারফেস · এপিআই · ডেটা'
+                  : 'UI · API · Data'}
             </dd>
             <dt className="mt-1.5 min-h-[2.5rem] text-[12.5px] leading-[1.4] text-muted-foreground">
               {messages.bento.mobileLayersLabel}
@@ -323,7 +293,7 @@ export function MobileShowcaseCard({
             <div
               role="group"
               aria-label={messages.bento.mobileEyebrow}
-              className="flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-sm border border-line bg-[color-mix(in_srgb,var(--theme-ink)_3%,transparent)] p-1"
+              className="flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-xs border border-line bg-[color-mix(in_srgb,var(--theme-ink)_3%,transparent)] p-1"
             >
               {candidates.map((item) => {
                 const isSelected = activeSlug === item.slug;
@@ -334,10 +304,10 @@ export function MobileShowcaseCard({
                     aria-pressed={isSelected}
                     onClick={() => choosePreview(item.slug)}
                     className={cn(
-                      "pressable relative h-11 shrink-0 cursor-pointer overflow-hidden whitespace-nowrap rounded-xs px-3 pb-2 text-[12.5px] font-medium transition-[background-color,color,scale] duration-200",
+                      'pressable relative h-9 shrink-0 cursor-pointer overflow-hidden whitespace-nowrap rounded-xs px-2.5 text-xs font-medium transition-[background-color,color,scale] duration-200 lg:h-11 lg:px-3 lg:text-[12.5px]',
                       isSelected
-                        ? "bg-surface-solid text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
-                        : "text-muted-foreground hover:text-foreground"
+                        ? 'bg-surface-solid text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]'
+                        : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
                     {pickLocalizedText(locale, item.title, item.titleBn)}
@@ -354,13 +324,12 @@ export function MobileShowcaseCard({
                     setSelectedSlug(initialProjectSlug);
                     setEditionIndex(0);
                     remainingCycleRef.current = STAGE_CYCLE_MS;
-                    cycleResetPendingRef.current =
-                      cycleStartedAtRef.current !== null;
+                    cycleResetPendingRef.current = cycleStartedAtRef.current !== null;
                     setCycleResetVersion((version) => version + 1);
                   }}
-                  title={locale === "bn" ? "প্রথম প্রজেক্টে ফিরুন" : "Reset to first project"}
-                  aria-label={locale === "bn" ? "প্রথম প্রজেক্টে ফিরুন" : "Reset project previews"}
-                  className="pressable inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-line text-primary-text transition-colors hover:bg-primary-soft"
+                  title={locale === 'bn' ? 'প্রথম প্রজেক্টে ফিরুন' : 'Reset to first project'}
+                  aria-label={locale === 'bn' ? 'প্রথম প্রজেক্টে ফিরুন' : 'Reset project previews'}
+                  className="pressable inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xs border border-line text-primary-text transition-colors hover:bg-primary-soft lg:size-11"
                 >
                   <RotateCcw className="size-4" aria-hidden="true" />
                 </button>
@@ -369,21 +338,23 @@ export function MobileShowcaseCard({
           </div>
         ) : null}
 
-        <div className="mt-auto flex h-11 min-h-11 max-h-11 flex-nowrap items-center gap-x-3 overflow-x-auto no-scrollbar whitespace-nowrap pt-0">
-          {activeProject ? <Link
-            href={`/work/${activeSlug}`}
-            className="inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-[14px] font-medium text-primary-text no-underline underline-offset-4 hover:underline"
-          >
-            {locale === "bn" ? messages.workShowcase.viewCaseStudy : "Case study"}{" "}
-            <span aria-hidden="true">→</span>
-          </Link> : null}
+        <div className="mt-auto flex h-9 min-h-9 max-h-9 flex-nowrap items-center gap-x-2 overflow-x-auto no-scrollbar whitespace-nowrap pt-0 lg:h-11 lg:min-h-11 lg:max-h-11 lg:gap-x-3">
+          {activeProject ? (
+            <Link
+              href={`/work/${activeSlug}`}
+              className="inline-flex min-h-9 items-center gap-1 rounded-xs px-2 text-[13px] font-medium text-primary-text no-underline underline-offset-4 hover:underline lg:min-h-11 lg:text-[14px]"
+            >
+              {locale === 'bn' ? messages.workShowcase.viewCaseStudy : 'Case study'}{' '}
+              <span aria-hidden="true">→</span>
+            </Link>
+          ) : null}
 
           {activeProject?.liveUrl ? (
             <a
               href={activeProject.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-[14px] font-medium text-primary-text no-underline underline-offset-4 hover:underline"
+              className="inline-flex min-h-9 items-center gap-1 rounded-xs px-2 text-[13px] font-medium text-primary-text no-underline underline-offset-4 hover:underline lg:min-h-11 lg:text-[14px]"
             >
               {messages.workShowcase.visitLive} <span aria-hidden="true">↗</span>
               <span className="sr-only">, opens in a new tab</span>
@@ -395,9 +366,9 @@ export function MobileShowcaseCard({
               href={activeProject.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-[14px] font-medium text-primary-text no-underline underline-offset-4 hover:underline"
+              className="inline-flex min-h-9 items-center gap-1 rounded-xs px-2 text-[13px] font-medium text-primary-text no-underline underline-offset-4 hover:underline lg:min-h-11 lg:text-[14px]"
             >
-              {locale === "bn" ? messages.workShowcase.viewSource : "GitHub"}{" "}
+              {locale === 'bn' ? messages.workShowcase.viewSource : 'GitHub'}{' '}
               <span aria-hidden="true">↗</span>
               <span className="sr-only">, opens in a new tab</span>
             </a>
@@ -423,31 +394,27 @@ export function MobileShowcaseCard({
 
                 {candidates.map((project) => {
                   const isActive = project.slug === activeSlug;
-                  const projectTitle = pickLocalizedText(
-                    locale,
-                    project.title,
-                    project.titleBn
-                  );
+                  const projectTitle = pickLocalizedText(locale, project.title, project.titleBn);
                   const projectProductType = pickLocalizedText(
                     locale,
                     project.productType,
-                    project.productTypeBn
+                    project.productTypeBn,
                   );
                   const projectCategory =
-                    locale === "bn"
+                    locale === 'bn'
                       ? {
-                          FULL_STACK: "ফুল-স্ট্যাক",
-                          INTERACTIVE_3D: "ইন্টারঅ্যাক্টিভ 3D",
-                          AGENCY: "এজেন্সি",
+                          FULL_STACK: 'ফুল-স্ট্যাক',
+                          INTERACTIVE_3D: 'ইন্টারঅ্যাক্টিভ 3D',
+                          AGENCY: 'এজেন্সি',
                         }[project.category]
                       : {
-                          FULL_STACK: "Full-stack",
-                          INTERACTIVE_3D: "Interactive 3D",
-                          AGENCY: "Agency",
+                          FULL_STACK: 'Full-stack',
+                          INTERACTIVE_3D: 'Interactive 3D',
+                          AGENCY: 'Agency',
                         }[project.category];
                   const projectVisualUrl = project.resolvedVisualUrl;
                   const projectHasRealImage = Boolean(
-                    projectVisualUrl && failedVisualUrl !== projectVisualUrl
+                    projectVisualUrl && failedVisualUrl !== projectVisualUrl,
                   );
 
                   return (
@@ -455,14 +422,13 @@ export function MobileShowcaseCard({
                       key={project.slug}
                       aria-hidden={!isActive}
                       className={cn(
-                        "phone-app relative flex flex-col justify-between transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                        'phone-app relative flex flex-col justify-between transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
                         isActive
-                          ? "z-10 pointer-events-auto opacity-100"
-                          : "z-0 pointer-events-none opacity-0"
+                          ? 'z-10 pointer-events-auto opacity-100'
+                          : 'z-0 pointer-events-none opacity-0',
                       )}
                     >
-                      {project.previewVariant === "sneaker3d" &&
-                      projectHasRealImage ? (
+                      {project.previewVariant === 'sneaker3d' && projectHasRealImage ? (
                         <>
                           <div className="relative z-10 flex items-center justify-between border-b border-white/10 bg-[#07090d]/90 px-3 pt-8 pb-2 font-mono text-[9px] text-[#d4d4d8]">
                             <span className="truncate">{projectTitle}</span>
@@ -476,9 +442,7 @@ export function MobileShowcaseCard({
                               fill
                               sizes="210px"
                               quality={75}
-                              onError={() =>
-                                setFailedVisualUrl(projectVisualUrl)
-                              }
+                              onError={() => setFailedVisualUrl(projectVisualUrl)}
                               className="object-cover object-center"
                             />
                             <div
@@ -494,10 +458,10 @@ export function MobileShowcaseCard({
                                 <span
                                   key={item.id}
                                   className={cn(
-                                    "flex items-center gap-1 rounded-xs border px-1.5 py-0.5 font-mono text-[8px]",
+                                    'flex items-center gap-1 rounded-xs border px-1.5 py-0.5 font-mono text-[8px]',
                                     idx === editionIndex
-                                      ? "border-white/45 bg-[#090b10]/95 text-white"
-                                      : "border-white/15 bg-[#090b10]/85 text-[#d4d4d8]"
+                                      ? 'border-white/45 bg-[#090b10]/95 text-white'
+                                      : 'border-white/15 bg-[#090b10]/85 text-[#d4d4d8]',
                                   )}
                                 >
                                   <span
@@ -526,9 +490,7 @@ export function MobileShowcaseCard({
                               fill
                               sizes="210px"
                               quality={75}
-                              onError={() =>
-                                setFailedVisualUrl(projectVisualUrl)
-                              }
+                              onError={() => setFailedVisualUrl(projectVisualUrl)}
                               className="rounded-xs object-cover object-top"
                             />
                             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#07090d] via-[#07090d]/60 to-transparent" />
@@ -553,9 +515,7 @@ export function MobileShowcaseCard({
                             <div className="flex items-center justify-between font-mono text-[9px] text-sky-400">
                               <span className="inline-flex items-center gap-1">
                                 <Building2 className="size-3" />
-                                <span className="truncate">
-                                  {projectCategory.toUpperCase()}
-                                </span>
+                                <span className="truncate">{projectCategory.toUpperCase()}</span>
                               </span>
                               <Terminal className="size-3" />
                             </div>
@@ -565,10 +525,7 @@ export function MobileShowcaseCard({
                             {project.layersTouched.length > 0 ? (
                               <div className="space-y-1.5 rounded-xs border border-white/10 bg-white/[0.04] p-2 font-mono text-[8.5px] text-zinc-300">
                                 {project.layersTouched.slice(0, 4).map((layer) => (
-                                  <div
-                                    key={layer}
-                                    className="flex items-center justify-between"
-                                  >
+                                  <div key={layer} className="flex items-center justify-between">
                                     <span>{layer}</span>
                                   </div>
                                 ))}
@@ -588,12 +545,10 @@ export function MobileShowcaseCard({
             </div>
 
             {/* Floating Layer Popping Out in Z */}
-            <div className="phone-sheet rounded-sm" data-on="">
+            <div className="phone-sheet rounded-xs" data-on="">
               <span className="mx-auto mb-1.5 block h-1 w-7 rounded-xs bg-line-strong" />
               <span className="block truncate text-[11.5px] font-semibold text-foreground">
-                {isSneaker3d
-                  ? `${currentEdition.id} · ${currentEdition.label}`
-                  : displayTitle}
+                {isSneaker3d ? `${currentEdition.id} · ${currentEdition.label}` : displayTitle}
               </span>
               <span className="mt-0.5 block truncate text-[9.5px] leading-snug text-muted-foreground">
                 {displayProductType}
@@ -601,9 +556,7 @@ export function MobileShowcaseCard({
             </div>
           </div>
         </div>
-        <figcaption className="sr-only">
-          {messages.bento.mobileEyebrow}
-        </figcaption>
+        <figcaption className="sr-only">{messages.bento.mobileEyebrow}</figcaption>
       </figure>
     </TiltTile>
   );

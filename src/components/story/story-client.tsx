@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { isOptimizableImageSrc } from "@/lib/image-src";
-import { motion, useMotionValue, useTransform, type MotionValue } from "framer-motion";
+import * as React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { isOptimizableImageSrc } from '@/lib/image-src';
+import { motion, useMotionValue, useTransform, type MotionValue } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -12,35 +12,31 @@ import {
   GraduationCap,
   HeartHandshake,
   MapPin,
-} from "lucide-react";
-import { useDepthTilt } from "@/components/home/use-depth-tilt";
-import {
-  RollingNumber,
-  SpotlightCard,
-  useStuckAttribute,
-} from "@/components/motion/home-motion";
-import { useLocale } from "@/components/providers/locale-provider";
-import { CertificatesPreviewer } from "@/components/resume/certificates-previewer";
-import { CapabilitiesMatrix } from "@/components/shared/capabilities-matrix";
-import { MarkdownProse } from "@/components/shared/markdown-prose";
-import { ReadingProgress } from "@/components/shared/reading-progress";
-import { buttonVariants } from "@/components/ui/button";
+} from 'lucide-react';
+import { useDepthTilt } from '@/components/home/use-depth-tilt';
+import { RollingNumber, SpotlightCard, useStuckAttribute } from '@/components/motion/home-motion';
+import { useLocale } from '@/components/providers/locale-provider';
+import { CertificatesPreviewer } from '@/components/resume/certificates-previewer';
+import { CapabilitiesMatrix } from '@/components/shared/capabilities-matrix';
+import { MarkdownProse } from '@/components/shared/markdown-prose';
+import { ReadingProgress } from '@/components/shared/reading-progress';
+import { buttonVariants } from '@/components/ui/button';
 import {
   CopyButton,
   EmptyState,
   MonoLabel,
   PageShell,
   TraceLine,
-} from "@/components/ui/portfolio-primitives";
-import { pickLocalizedList, pickLocalizedText } from "@/lib/i18n/localize";
-import type { ChromeCapabilitySummary } from "@/lib/chrome-data";
+} from '@/components/ui/portfolio-primitives';
+import { pickLocalizedList, pickLocalizedText } from '@/lib/i18n/localize';
+import type { ChromeCapabilitySummary } from '@/lib/chrome-data';
 import type {
   PublicCertificate,
   PublicSkillTrack,
   PublicStoryChapter,
-} from "@/lib/public-pages-data";
-import type { SiteConfigPayload } from "@/lib/validations";
-import { cn } from "@/lib/utils";
+} from '@/lib/public-pages-data';
+import type { SiteConfigPayload } from '@/lib/validations';
+import { cn } from '@/lib/utils';
 import {
   buildStoryChapterItems,
   getLayerEntries,
@@ -49,7 +45,7 @@ import {
   STORY_LAYERS,
   type StoryChapterItem,
   type StoryLayerId,
-} from "./story-chapters";
+} from './story-chapters';
 
 interface ReadingProgress {
   index: number;
@@ -58,7 +54,7 @@ interface ReadingProgress {
 
 function computeReadingProgress(
   rects: { top: number; bottom: number }[],
-  line: number
+  line: number,
 ): ReadingProgress {
   if (rects.length === 0) return { index: 0, fraction: 0 };
   let best = 0;
@@ -72,14 +68,12 @@ function computeReadingProgress(
   }
   const { top, bottom } = rects[best] ?? { top: 0, bottom: 0 };
   const fraction =
-    bottom > top
-      ? Math.min(1, Math.max(0, (line - top) / (bottom - top)))
-      : Number(line > bottom);
+    bottom > top ? Math.min(1, Math.max(0, (line - top) / (bottom - top))) : Number(line > bottom);
   return { index: best, fraction };
 }
 
 function useStoryProgress(chapterIds: readonly string[]) {
-  const firstId = chapterIds[0] ?? "";
+  const firstId = chapterIds[0] ?? '';
   const [activeId, setActiveId] = React.useState(firstId);
   const activeIdRef = React.useRef(firstId);
   const progress = useMotionValue<ReadingProgress>({ index: 0, fraction: 0 });
@@ -101,7 +95,7 @@ function useStoryProgress(chapterIds: readonly string[]) {
     const update = () => {
       const next = computeReadingProgress(
         elements.map((el) => el.getBoundingClientRect()),
-        window.innerHeight * 0.28
+        window.innerHeight * 0.28,
       );
       const nextId = elements[next.index]?.id ?? firstId;
       const prev = progress.get();
@@ -120,36 +114,32 @@ function useStoryProgress(chapterIds: readonly string[]) {
     };
 
     schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
 
     let observer: IntersectionObserver | undefined;
-    if (typeof IntersectionObserver !== "undefined") {
+    if (typeof IntersectionObserver !== 'undefined') {
       observer = new IntersectionObserver(schedule, {
-        rootMargin: "-18% 0px -62%",
+        rootMargin: '-18% 0px -62%',
         threshold: 0,
       });
       for (const el of elements) observer.observe(el);
     }
 
     return () => {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
       observer?.disconnect();
       if (frame !== null) window.cancelAnimationFrame(frame);
     };
   }, [chapterIds, firstId, progress, select]);
 
-  return [
-    chapterIds.includes(activeId) ? activeId : firstId,
-    select,
-    progress,
-  ] as const;
+  return [chapterIds.includes(activeId) ? activeId : firstId, select, progress] as const;
 }
 
 function layerState(chapter: StoryChapterItem | undefined, id: StoryLayerId) {
-  if (chapter?.layers.includes(id)) return "here";
-  if (chapter?.reached.includes(id)) return "reached";
+  if (chapter?.layers.includes(id)) return 'here';
+  if (chapter?.reached.includes(id)) return 'reached';
   return undefined;
 }
 
@@ -162,13 +152,10 @@ function deepestReached(chapter: StoryChapterItem | undefined): number {
   return deepest;
 }
 
-function depthText(
-  chapter: StoryChapterItem | undefined,
-  locale: "en" | "bn"
-): string {
-  const isBn = locale === "bn";
+function depthText(chapter: StoryChapterItem | undefined, locale: 'en' | 'bn'): string {
+  const isBn = locale === 'bn';
   if (!chapter || chapter.reached.length === 0) {
-    return isBn ? "স্ট্যাকের শুরুতে" : "Before the stack";
+    return isBn ? 'স্ট্যাকের শুরুতে' : 'Before the stack';
   }
   return isBn
     ? `${STORY_LAYERS.length}টির মধ্যে ${chapter.reached.length}টি স্তরে পৌঁছেছে`
@@ -185,11 +172,10 @@ function LayerStack({
   onSelect: (id: string) => void;
 }) {
   const { locale } = useLocale();
-  const isBn = locale === "bn";
+  const isBn = locale === 'bn';
   const entries = getLayerEntries(chapters);
   const deepest = deepestReached(active);
-  const depth =
-    STORY_LAYERS.length > 1 ? Math.max(0, deepest) / (STORY_LAYERS.length - 1) : 0;
+  const depth = STORY_LAYERS.length > 1 ? Math.max(0, deepest) / (STORY_LAYERS.length - 1) : 0;
 
   return (
     <div className="sd-depth">
@@ -200,14 +186,14 @@ function LayerStack({
             key={active?.domId}
             aria-hidden="true"
             className="sd-depth-dot-track"
-            style={{ "--depth": depth } as React.CSSProperties}
+            style={{ '--depth': depth } as React.CSSProperties}
           >
             <span className="sd-depth-dot" />
           </span>
         ) : null}
         <ol
           className="sd-depth-list"
-          aria-label={isBn ? "স্ট্যাকের স্তরসমূহ" : "Layers of the stack"}
+          aria-label={isBn ? 'স্ট্যাকের স্তরসমূহ' : 'Layers of the stack'}
         >
           {entries.map((entry, index) => {
             const state = layerState(active, entry.id);
@@ -230,7 +216,7 @@ function LayerStack({
                 key={entry.id}
                 className="sd-depth-row"
                 data-state={state}
-                style={{ "--i": index } as React.CSSProperties}
+                style={{ '--i': index } as React.CSSProperties}
               >
                 {entry.chapter ? (
                   <a
@@ -248,10 +234,7 @@ function LayerStack({
           })}
         </ol>
       </div>
-      <p
-        className="m-0 mt-4 text-caption text-muted-foreground"
-        aria-live="polite"
-      >
+      <p className="m-0 mt-4 text-caption text-muted-foreground" aria-live="polite">
         {depthText(active, locale)}
       </p>
     </div>
@@ -270,10 +253,10 @@ function DepthRail({
   progress: MotionValue<ReadingProgress>;
 }) {
   const { locale } = useLocale();
-  const isBn = locale === "bn";
+  const isBn = locale === 'bn';
   const activeIndex = Math.max(
     0,
-    chapters.findIndex((chapter) => chapter.domId === activeId)
+    chapters.findIndex((chapter) => chapter.domId === activeId),
   );
   const active = chapters[activeIndex];
   const listRef = React.useRef<HTMLOListElement>(null);
@@ -301,7 +284,7 @@ function DepthRail({
       geometry.set({ height, rows });
     };
     measure();
-    if (typeof ResizeObserver === "undefined") return;
+    if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(measure);
     observer.observe(list);
     for (const row of list.children) observer.observe(row);
@@ -309,31 +292,19 @@ function DepthRail({
   }, [chapters, geometry]);
 
   return (
-    <nav className="sd-rail" aria-label={isBn ? "গল্পের অধ্যায়সমূহ" : "Story chapters"}>
+    <nav className="sd-rail" aria-label={isBn ? 'গল্পের অধ্যায়সমূহ' : 'Story chapters'}>
       <div className="sd-rail-head">
-        <span className="mono-label text-muted-foreground">
-          {isBn ? "অধ্যায় গভীরতা" : "Depth"}
-        </span>
+        <span className="mono-label text-muted-foreground">{isBn ? 'অধ্যায় গভীরতা' : 'Depth'}</span>
         <span className="sd-rail-count" data-numeric="">
-          <RollingNumber
-            value={activeIndex + 1}
-            pad={2}
-            className="text-foreground"
-          />
-          <span className="text-muted-foreground">
-            {" "}
-            / {chapters.at(-1)?.numeral ?? "04"}
-          </span>
+          <RollingNumber value={activeIndex + 1} pad={2} className="text-foreground" />
+          <span className="text-muted-foreground"> / {chapters.at(-1)?.numeral ?? '04'}</span>
         </span>
       </div>
 
       <LayerStack chapters={chapters} active={active} onSelect={onSelect} />
 
       <div className="sd-rail-list">
-        <TraceLine
-          progress={trace}
-          className="pointer-events-none absolute inset-y-0 left-0"
-        />
+        <TraceLine progress={trace} className="pointer-events-none absolute inset-y-0 left-0" />
         <ol ref={listRef}>
           {chapters.map((chapter, index) => {
             const isActive = chapter.domId === activeId;
@@ -342,8 +313,8 @@ function DepthRail({
                 <a
                   href={`#${chapter.domId}`}
                   onClick={() => onSelect(chapter.domId)}
-                  aria-current={isActive ? "location" : undefined}
-                  data-passed={index < activeIndex ? "" : undefined}
+                  aria-current={isActive ? 'location' : undefined}
+                  data-passed={index < activeIndex ? '' : undefined}
                   className="sd-rail-link no-underline"
                 >
                   <span className="sd-rail-num">{chapter.numeral}</span>
@@ -362,12 +333,7 @@ function DepthRail({
 
 function MiniStack({ chapter }: { chapter: StoryChapterItem | undefined }) {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 26"
-      className="sd-mini-stack"
-      focusable="false"
-    >
+    <svg aria-hidden="true" viewBox="0 0 20 26" className="sd-mini-stack" focusable="false">
       {STORY_LAYERS.map((layer, index) => {
         const y = 3 + index * 4;
         return (
@@ -394,16 +360,16 @@ function DepthBar({
   progress: MotionValue<ReadingProgress>;
 }) {
   const { locale } = useLocale();
-  const isBn = locale === "bn";
+  const isBn = locale === 'bn';
   const navRef = React.useRef<HTMLElement>(null);
   const detailsRef = React.useRef<HTMLDetailsElement>(null);
   const activeIndex = Math.max(
     0,
-    chapters.findIndex((chapter) => chapter.domId === activeId)
+    chapters.findIndex((chapter) => chapter.domId === activeId),
   );
   const active = chapters[activeIndex];
   const fill = useTransform(progress, ({ index, fraction }) =>
-    chapters.length ? (index + fraction) / chapters.length : 0
+    chapters.length ? (index + fraction) / chapters.length : 0,
   );
   const entries = getLayerEntries(chapters);
 
@@ -417,17 +383,15 @@ function DepthBar({
     <nav
       ref={navRef}
       className="sd-bar"
-      aria-label={isBn ? "গল্পের অধ্যায়সমূহ" : "Story chapters"}
+      aria-label={isBn ? 'গল্পের অধ্যায়সমূহ' : 'Story chapters'}
     >
       <details ref={detailsRef} className="sd-bar-details group/bar">
-        <summary className="sd-bar-summary min-h-11">
+        <summary className="sd-bar-summary min-h-9 lg:min-h-11">
           <span className="sd-bar-num" data-numeric="">
             <RollingNumber value={activeIndex + 1} pad={2} />
           </span>
           <span className="min-w-0 flex-1 truncate text-[15px] font-medium">
-            {active
-              ? pickLocalizedText(locale, active.title, active.titleBn)
-              : ""}
+            {active ? pickLocalizedText(locale, active.title, active.titleBn) : ''}
           </span>
           <MiniStack chapter={active} />
           <svg
@@ -444,11 +408,7 @@ function DepthBar({
               strokeLinejoin="round"
             />
           </svg>
-          <motion.span
-            aria-hidden="true"
-            className="sd-bar-fill"
-            style={{ scaleX: fill }}
-          />
+          <motion.span aria-hidden="true" className="sd-bar-fill" style={{ scaleX: fill }} />
         </summary>
 
         <ol className="sd-bar-list max-md:flex max-md:flex-nowrap max-md:overflow-x-auto max-md:overscroll-x-contain max-md:no-scrollbar">
@@ -456,8 +416,8 @@ function DepthBar({
             <li key={chapter.domId}>
               <a
                 href={`#${chapter.domId}`}
-                aria-current={chapter.domId === activeId ? "location" : undefined}
-                className="sd-bar-link no-underline max-md:min-h-11 max-md:min-w-max max-md:whitespace-nowrap"
+                aria-current={chapter.domId === activeId ? 'location' : undefined}
+                className="sd-bar-link no-underline max-lg:min-h-9 max-lg:min-w-max max-lg:whitespace-nowrap"
                 onClick={() => {
                   onSelect(chapter.domId);
                   if (detailsRef.current) detailsRef.current.open = false;
@@ -473,10 +433,8 @@ function DepthBar({
         </ol>
 
         <div className="sd-bar-layers">
-          <p className="mono-label m-0 text-muted-foreground">
-            {depthText(active, locale)}
-          </p>
-          <ul aria-label={isBn ? "অধ্যায়ের স্তরে যান" : "Jump to layer chapter"}>
+          <p className="mono-label m-0 text-muted-foreground">{depthText(active, locale)}</p>
+          <ul aria-label={isBn ? 'অধ্যায়ের স্তরে যান' : 'Jump to layer chapter'}>
             {entries.map((entry) => {
               const label = isBn ? entry.labelBn : entry.label;
               return (
@@ -519,23 +477,15 @@ export function StoryClient({
   certificates?: PublicCertificate[];
 }) {
   const { locale, messages } = useLocale();
-  const isBn = locale === "bn";
-  const chapters = React.useMemo(
-    () => buildStoryChapterItems(rawChapters),
-    [rawChapters]
-  );
-  const chapterIds = React.useMemo(
-    () => chapters.map((chapter) => chapter.domId),
-    [chapters]
-  );
+  const isBn = locale === 'bn';
+  const chapters = React.useMemo(() => buildStoryChapterItems(rawChapters), [rawChapters]);
+  const chapterIds = React.useMemo(() => chapters.map((chapter) => chapter.domId), [chapters]);
   const [activeId, setActiveId, progress] = useStoryProgress(chapterIds);
   const rigRef = React.useRef<HTMLDivElement>(null);
   useDepthTilt(rigRef);
 
-  const { identity, contact, quoteBand, biography, bilingualOverrides } =
-    siteConfig;
-  const headline =
-    "Engineering Digital Products With Purpose. Craft That Holds Under Scale.";
+  const { identity, contact, quoteBand, biography, bilingualOverrides } = siteConfig;
+  const headline = 'Engineering Digital Products With Purpose. Craft That Holds Under Scale.';
   const { lead, rest } = splitStoryTitle(headline);
   const avatarUrl = identity.avatarUrl;
   const quoteText =
@@ -543,9 +493,7 @@ export function StoryClient({
       ? bilingualOverrides.quoteTextBn.trim()
       : quoteBand.quote.trim() || identity.philosophy;
   const behind = chapters.slice(0, 6);
-  const orderedEducation = [...biography.education].sort(
-    (a, b) => a.sortOrder - b.sortOrder
-  );
+  const orderedEducation = [...biography.education].sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (
     <PageShell width="wide" data-page="story">
@@ -562,8 +510,8 @@ export function StoryClient({
               <span>{messages.storyPage.eyebrow}</span>
               {chapters.length > 0 ? (
                 <span className="text-muted-foreground">
-                  {chapters.length}{" "}
-                  {isBn ? "অধ্যায় · আর্কিটেকচার ও চর্চা" : "chapters · architecture & craft"}
+                  {chapters.length}{' '}
+                  {isBn ? 'অধ্যায় · আর্কিটেকচার ও চর্চা' : 'chapters · architecture & craft'}
                 </span>
               ) : null}
             </p>
@@ -594,37 +542,38 @@ export function StoryClient({
 
             <dl className="sd-meta mt-8 mb-0">
               <div>
-                <dt className="mono-label">{isBn ? "বিশেষত্ব" : "Focus"}</dt>
+                <dt className="mono-label">{isBn ? 'বিশেষত্ব' : 'Focus'}</dt>
                 <dd>
                   {isBn
-                    ? bilingualOverrides?.identityTitleBn?.trim() ||
-                      messages.hero.defaultTitle
+                    ? bilingualOverrides?.identityTitleBn?.trim() || messages.hero.defaultTitle
                     : identity.title}
                 </dd>
               </div>
               <div>
-                <dt className="mono-label">{isBn ? "অবস্থান" : "Based in"}</dt>
+                <dt className="mono-label">{isBn ? 'অবস্থান' : 'Based in'}</dt>
                 <dd>
                   {isBn
                     ? pickLocalizedText(
                         locale,
                         identity.location,
-                        bilingualOverrides?.identityLocationBn || "ঢাকা, বাংলাদেশ"
+                        bilingualOverrides?.identityLocationBn || 'ঢাকা, বাংলাদেশ',
                       )
                     : identity.location}
                 </dd>
               </div>
               <div>
-                <dt className="mono-label">{isBn ? "ব্যাপ্তি" : "Depth"}</dt>
+                <dt className="mono-label">{isBn ? 'ব্যাপ্তি' : 'Depth'}</dt>
                 <dd>
-                  01 — {String(chapters.length).padStart(2, "0")}{" "}
-                  {isBn ? "অধ্যায়" : "chapters"}
+                  01 — {String(chapters.length).padStart(2, '0')} {isBn ? 'অধ্যায়' : 'chapters'}
                 </dd>
               </div>
             </dl>
 
             {chapters.length > 0 ? (
-              <a href={`#${chapters[0]?.domId}`} className="sd-begin pressable mt-10 min-h-11 no-underline">
+              <a
+                href={`#${chapters[0]?.domId}`}
+                className="sd-begin pressable mt-10 min-h-9 no-underline lg:min-h-11"
+              >
                 <span>{messages.storyPage.readChapter1}</span>
                 <span aria-hidden="true" className="sd-begin-arrow">
                   ↓
@@ -638,7 +587,7 @@ export function StoryClient({
             data-interactive-surface=""
             data-spotlight=""
             data-reveal=""
-            style={{ "--n": behind.length } as React.CSSProperties}
+            style={{ '--n': behind.length } as React.CSSProperties}
           >
             <div ref={rigRef} className="sd-stack-rig">
               {behind
@@ -648,42 +597,31 @@ export function StoryClient({
                   const eyebrowText = pickLocalizedText(
                     locale,
                     chapter.eyebrow,
-                    chapter.eyebrowBn
+                    chapter.eyebrowBn,
                   ).trim();
-                  const titleText = pickLocalizedText(
-                    locale,
-                    chapter.title,
-                    chapter.titleBn
-                  );
+                  const titleText = pickLocalizedText(locale, chapter.title, chapter.titleBn);
                   return (
                     <div
                       key={chapter.domId}
                       className="sd-plate sd-plate-back"
                       aria-hidden="true"
-                      style={{ "--d": depth } as React.CSSProperties}
+                      style={{ '--d': depth } as React.CSSProperties}
                     >
                       <span className="sd-plate-tab">
                         <span className="sd-plate-num">{chapter.numeral}</span>
-                        <span className="sd-plate-eyebrow">
-                          {eyebrowText || titleText}
-                        </span>
+                        <span className="sd-plate-eyebrow">{eyebrowText || titleText}</span>
                       </span>
                     </div>
                   );
                 })}
 
-              <div
-                className="sd-plate sd-plate-front"
-                style={{ "--d": 0 } as React.CSSProperties}
-              >
+              <div className="sd-plate sd-plate-front" style={{ '--d': 0 } as React.CSSProperties}>
                 {avatarUrl ? (
                   isOptimizableImageSrc(avatarUrl) ? (
                     <Image
                       src={avatarUrl}
                       alt={
-                        isBn
-                          ? `${identity.fullName}-এর প্রতিকৃতি`
-                          : `${identity.fullName} portrait`
+                        isBn ? `${identity.fullName}-এর প্রতিকৃতি` : `${identity.fullName} portrait`
                       }
                       fill
                       sizes="280px"
@@ -696,9 +634,7 @@ export function StoryClient({
                     <img
                       src={avatarUrl}
                       alt={
-                        isBn
-                          ? `${identity.fullName}-এর প্রতিকৃতি`
-                          : `${identity.fullName} portrait`
+                        isBn ? `${identity.fullName}-এর প্রতিকৃতি` : `${identity.fullName} portrait`
                       }
                       className="block size-full object-cover object-[center_18%]"
                     />
@@ -709,19 +645,17 @@ export function StoryClient({
                       <span className="grid size-20 place-items-center rounded-xs bg-foreground text-2xl font-[640] tracking-[-0.04em] text-background">
                         {identity.monogram}
                       </span>
-                      <span className="mono-label text-muted-foreground">
-                        {identity.handle}
-                      </span>
+                      <span className="mono-label text-muted-foreground">{identity.handle}</span>
                     </div>
                   </div>
                 )}
 
                 <span className="sd-plate-caption mono-label" aria-hidden="true">
                   <span className="sd-plate-caption-layer">
-                    {isBn ? "অধ্যায় ০১" : "Chapter 01"}
+                    {isBn ? 'অধ্যায় ০১' : 'Chapter 01'}
                   </span>
                   <span className="sd-plate-caption-place">
-                    {identity.monogram} · {isBn ? "ঢাকা" : "Dhaka"}
+                    {identity.monogram} · {isBn ? 'ঢাকা' : 'Dhaka'}
                   </span>
                 </span>
               </div>
@@ -738,7 +672,7 @@ export function StoryClient({
               <p>{quoteText}</p>
             </blockquote>
             <figcaption className="mono-label">
-              {identity.fullName} · {isBn ? "কাজের দর্শন" : "operating philosophy"}
+              {identity.fullName} · {isBn ? 'কাজের দর্শন' : 'operating philosophy'}
             </figcaption>
           </figure>
         ) : null}
@@ -763,31 +697,18 @@ export function StoryClient({
             <div className="sd-chapters" data-reveal-stagger="">
               {chapters.map((chapter) => {
                 const named = layerLabels(chapter.layers, locale);
-                const eyebrow = pickLocalizedText(
-                  locale,
-                  chapter.eyebrow,
-                  chapter.eyebrowBn
-                );
-                const title = pickLocalizedText(
-                  locale,
-                  chapter.title,
-                  chapter.titleBn
-                );
-                const bodyMd = pickLocalizedText(
-                  locale,
-                  chapter.bodyMd,
-                  chapter.bodyMdBn
-                );
+                const eyebrow = pickLocalizedText(locale, chapter.eyebrow, chapter.eyebrowBn);
+                const title = pickLocalizedText(locale, chapter.title, chapter.titleBn);
+                const bodyMd = pickLocalizedText(locale, chapter.bodyMd, chapter.bodyMdBn);
                 const takeawayLabel = pickLocalizedText(
                   locale,
-                  chapter.takeawayLabel || "What Guided This Chapter",
-                  chapter.takeawayLabelBn ||
-                    (isBn ? "এই অধ্যায়ের মূল শিক্ষা" : null)
+                  chapter.takeawayLabel || 'What Guided This Chapter',
+                  chapter.takeawayLabelBn || (isBn ? 'এই অধ্যায়ের মূল শিক্ষা' : null),
                 );
                 const takeawayQuote = pickLocalizedText(
                   locale,
                   chapter.takeawayQuote,
-                  chapter.takeawayQuoteBn
+                  chapter.takeawayQuoteBn,
                 );
 
                 return (
@@ -820,9 +741,7 @@ export function StoryClient({
                             {title}
                           </h2>
                           {named.length > 0 ? (
-                            <p className="sd-layers mono-label">
-                              {named.join(" · ")}
-                            </p>
+                            <p className="sd-layers mono-label">{named.join(' · ')}</p>
                           ) : null}
                         </div>
                       </header>
@@ -839,9 +758,7 @@ export function StoryClient({
                         data-spotlight=""
                         data-reveal=""
                       >
-                        <figcaption className="mono-label">
-                          {takeawayLabel}
-                        </figcaption>
+                        <figcaption className="mono-label">{takeawayLabel}</figcaption>
                         <blockquote>
                           <p>&ldquo;{takeawayQuote}&rdquo;</p>
                         </blockquote>
@@ -855,15 +772,11 @@ export function StoryClient({
         ) : (
           <EmptyState
             level={2}
-            title={
-              isBn
-                ? "অধ্যায়গুলো হালনাগাদ করা হচ্ছে।"
-                : "Chapters are being revised."
-            }
+            title={isBn ? 'অধ্যায়গুলো হালনাগাদ করা হচ্ছে।' : 'Chapters are being revised.'}
             description={
               isBn
-                ? "প্রকাশিত হলে এখানে প্রকৌশল জীবনের অধ্যায়গুলো দেখা যাবে।"
-                : "The narrative chapters will appear here once published."
+                ? 'প্রকাশিত হলে এখানে প্রকৌশল জীবনের অধ্যায়গুলো দেখা যাবে।'
+                : 'The narrative chapters will appear here once published.'
             }
           />
         )}
@@ -871,46 +784,37 @@ export function StoryClient({
         {/* Story Handoff Strip */}
         <section className="sd-end" aria-labelledby="story-end-title">
           <div className="sd-end-plane">
-            <MonoLabel tone="muted">
-              {isBn ? "গল্পের সমাপ্তি" : "End of the story"}
-            </MonoLabel>
+            <MonoLabel tone="muted">{isBn ? 'গল্পের সমাপ্তি' : 'End of the story'}</MonoLabel>
             <h2 id="story-end-title" className="mt-5 mb-0 max-w-[20ch] text-title">
               {isBn
-                ? "ইন্টারফেস থেকে অবকাঠামো — সুচিন্তিত সিস্টেম।"
-                : "Thoughtful systems, from interface to infrastructure."}
+                ? 'ইন্টারফেস থেকে অবকাঠামো — সুচিন্তিত সিস্টেম।'
+                : 'Thoughtful systems, from interface to infrastructure.'}
             </h2>
             <p className="mt-5 mb-0 max-w-[52ch] text-lead text-ink-soft">
               {isBn
-                ? "এই পর্যন্তই আমার পথচলা। সম্পন্ন কাজগুলো দেখুন, সংক্ষিপ্ত সিভি পড়ুন, অথবা সরাসরি আলোচনা শুরু করুন।"
-                : "That is the path so far. Explore completed work, read the concise résumé, or open a conversation."}
+                ? 'এই পর্যন্তই আমার পথচলা। সম্পন্ন কাজগুলো দেখুন, সংক্ষিপ্ত সিভি পড়ুন, অথবা সরাসরি আলোচনা শুরু করুন।'
+                : 'That is the path so far. Explore completed work, read the concise résumé, or open a conversation.'}
             </p>
           </div>
 
-          <ul
-            className="sd-handoff"
-            aria-label={isBn ? "পরবর্তী গন্তব্য" : "Where to go next"}
-          >
+          <ul className="sd-handoff" aria-label={isBn ? 'পরবর্তী গন্তব্য' : 'Where to go next'}>
             <li>
               <SpotlightCard as="article" className="sd-handoff-card">
                 <MonoLabel tone="muted">
-                  {isBn
-                    ? "পরবর্তী · কাজসমূহ · ১০টি প্রজেক্ট"
-                    : "Next · Work · 10 builds"}
+                  {isBn ? 'পরবর্তী · কাজসমূহ · ১০টি প্রজেক্ট' : 'Next · Work · 10 builds'}
                 </MonoLabel>
                 <h3 className="text-headline">
                   <Link
                     href="/work"
-                    className="sd-handoff-link text-foreground no-underline after:absolute after:inset-0 after:rounded-sm"
+                    className="sd-handoff-link text-foreground no-underline after:absolute after:inset-0 after:rounded-xs"
                   >
-                    {isBn
-                      ? "সম্পূর্ণ কাজের তালিকা দেখুন"
-                      : "Explore the full work ledger"}
+                    {isBn ? 'সম্পূর্ণ কাজের তালিকা দেখুন' : 'Explore the full work ledger'}
                   </Link>
                 </h3>
                 <p>
                   {isBn
-                    ? "প্রোডাকশন সিস্টেম, ক্লায়েন্ট স্টুডিও বিল্ড ও কারিগরি নোটসহ 3D ইন্টারফেস।"
-                    : "Production systems, client studio builds, and 3D interfaces with technical notes."}
+                    ? 'প্রোডাকশন সিস্টেম, ক্লায়েন্ট স্টুডিও বিল্ড ও কারিগরি নোটসহ 3D ইন্টারফেস।'
+                    : 'Production systems, client studio builds, and 3D interfaces with technical notes.'}
                 </p>
                 <span aria-hidden="true" className="sd-handoff-arrow">
                   →
@@ -921,22 +825,20 @@ export function StoryClient({
             <li>
               <SpotlightCard as="article" className="sd-handoff-card">
                 <MonoLabel tone="muted">
-                  {isBn ? "জীবনবৃত্তান্ত · A4 প্রিন্ট" : "Curriculum Vitae · A4"}
+                  {isBn ? 'জীবনবৃত্তান্ত · A4 প্রিন্ট' : 'Curriculum Vitae · A4'}
                 </MonoLabel>
                 <h3 className="text-headline">
                   <Link
                     href="/resume"
-                    className="sd-handoff-link text-foreground no-underline after:absolute after:inset-0 after:rounded-sm"
+                    className="sd-handoff-link text-foreground no-underline after:absolute after:inset-0 after:rounded-xs"
                   >
-                    {isBn
-                      ? "প্রিন্টযোগ্য ইঞ্জিনিয়ারিং সিভি"
-                      : "Printable engineering résumé"}
+                    {isBn ? 'প্রিন্টযোগ্য ইঞ্জিনিয়ারিং সিভি' : 'Printable engineering résumé'}
                   </Link>
                 </h3>
                 <p>
                   {isBn
-                    ? "কর্মঅভিজ্ঞতা, সম্পন্ন প্ল্যাটফর্ম এবং স্বচ্ছ দক্ষতার স্তরসংবলিত সিভি।"
-                    : "Printable résumé covering roles, production platforms, and honest capability tiers."}
+                    ? 'কর্মঅভিজ্ঞতা, সম্পন্ন প্ল্যাটফর্ম এবং স্বচ্ছ দক্ষতার স্তরসংবলিত সিভি।'
+                    : 'Printable résumé covering roles, production platforms, and honest capability tiers.'}
                 </p>
                 <span aria-hidden="true" className="sd-handoff-arrow">
                   →
@@ -946,25 +848,23 @@ export function StoryClient({
 
             <li>
               <SpotlightCard as="article" className="sd-handoff-card">
-                <MonoLabel tone="muted">
-                  {isBn ? "যোগাযোগ" : "Contact"}
-                </MonoLabel>
+                <MonoLabel tone="muted">{isBn ? 'যোগাযোগ' : 'Contact'}</MonoLabel>
                 <h3 className="text-headline">
-                  {isBn ? "চলুন একসাথে কাজ করি।" : "Let\u2019s work together."}
+                  {isBn ? 'চলুন একসাথে কাজ করি।' : 'Let\u2019s work together.'}
                 </h3>
                 <p>
                   {isBn
                     ? pickLocalizedText(
                         locale,
                         contact.availabilityNote,
-                        contact.availabilityNoteBn
+                        contact.availabilityNoteBn,
                       )
                     : contact.availabilityNote}
                 </p>
                 {contact.email ? (
                   <div className="relative z-[1] mt-auto flex flex-wrap items-center gap-2 pt-5">
                     <a
-                      className={cn(buttonVariants(), "no-underline")}
+                      className={cn(buttonVariants(), 'no-underline')}
                       href={`mailto:${contact.email}`}
                     >
                       {messages.contact.sendEmail}
@@ -972,7 +872,7 @@ export function StoryClient({
                     <CopyButton
                       value={contact.email}
                       label={messages.contact.copyEmail}
-                      copiedLabel={isBn ? "কপি হয়েছে" : "Copied"}
+                      copiedLabel={isBn ? 'কপি হয়েছে' : 'Copied'}
                       announcement={messages.contact.copied}
                       variant="ghost"
                     />
@@ -1002,16 +902,14 @@ export function StoryClient({
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {/* Academic Path — Dhaka Central University First */}
-            <SpotlightCard as="section" className="p-6">
+            <SpotlightCard as="section" className="p-3.5 lg:p-6">
               <div className="flex items-center justify-between gap-2 border-b border-line pb-3.5">
                 <div className="flex items-center gap-2 text-primary-text">
                   <GraduationCap className="size-4" aria-hidden="true" />
-                  <MonoLabel tone="accent">
-                    {messages.storyPage.educationHeading}
-                  </MonoLabel>
+                  <MonoLabel tone="accent">{messages.storyPage.educationHeading}</MonoLabel>
                 </div>
                 <MonoLabel tone="muted" data-numeric="">
-                  {String(orderedEducation.length).padStart(2, "0")}
+                  {String(orderedEducation.length).padStart(2, '0')}
                 </MonoLabel>
               </div>
 
@@ -1035,32 +933,24 @@ export function StoryClient({
                           className="inline-flex items-center gap-1 font-medium text-foreground no-underline underline-offset-4 hover:text-primary-text hover:underline"
                         >
                           <span>
-                            {pickLocalizedText(
-                              locale,
-                              edu.institution,
-                              edu.institutionBn
-                            )}
+                            {pickLocalizedText(locale, edu.institution, edu.institutionBn)}
                           </span>
                           <ArrowUpRight className="size-3.5" aria-hidden="true" />
                         </a>
                       ) : (
-                        pickLocalizedText(
-                          locale,
-                          edu.institution,
-                          edu.institutionBn
-                        )
+                        pickLocalizedText(locale, edu.institution, edu.institutionBn)
                       )}
                     </p>
                     <p className="m-0 mt-1 font-mono text-[11.5px] text-muted-foreground">
                       {pickLocalizedText(locale, edu.result, edu.resultBn)}
                       {edu.status
                         ? ` · ${pickLocalizedText(locale, edu.status, edu.statusBn)}`
-                        : ""}
+                        : ''}
                       {index === 0
                         ? isBn
-                          ? " · প্রধান বিশ্ববিদ্যালয়"
-                          : " · Primary University"
-                        : ""}
+                          ? ' · প্রধান বিশ্ববিদ্যালয়'
+                          : ' · Primary University'
+                        : ''}
                     </p>
                   </li>
                 ))}
@@ -1069,45 +959,37 @@ export function StoryClient({
 
             {/* Teaching & Community */}
             <div className="grid grid-cols-1 gap-4">
-              <SpotlightCard as="section" className="p-6">
+              <SpotlightCard as="section" className="p-3.5 lg:p-6">
                 <div className="flex items-center justify-between gap-2 border-b border-line pb-3.5">
                   <div className="flex items-center gap-2 text-primary-text">
                     <BookOpen className="size-4" aria-hidden="true" />
-                    <MonoLabel tone="accent">
-                      {messages.storyPage.teachingHeading}
-                    </MonoLabel>
+                    <MonoLabel tone="accent">{messages.storyPage.teachingHeading}</MonoLabel>
                   </div>
                   <MonoLabel tone="muted">
                     {pickLocalizedText(
                       locale,
                       biography.teaching.period,
-                      biography.teaching.periodBn
+                      biography.teaching.periodBn,
                     )}
                   </MonoLabel>
                 </div>
 
                 <h3 className="mt-4 mb-0 text-[16px] font-semibold text-foreground">
-                  {pickLocalizedText(
-                    locale,
-                    biography.teaching.role,
-                    biography.teaching.roleBn
-                  )}
+                  {pickLocalizedText(locale, biography.teaching.role, biography.teaching.roleBn)}
                 </h3>
                 <p className="mt-2 mb-0 text-[14px] leading-[1.65] text-ink-soft">
                   {pickLocalizedText(
                     locale,
                     biography.teaching.summary,
-                    biography.teaching.summaryBn
+                    biography.teaching.summaryBn,
                   )}
                 </p>
               </SpotlightCard>
 
-              <SpotlightCard as="section" className="p-6">
+              <SpotlightCard as="section" className="p-3.5 lg:p-6">
                 <div className="flex items-center gap-2 border-b border-line pb-3.5 text-primary-text">
                   <HeartHandshake className="size-4" aria-hidden="true" />
-                  <MonoLabel tone="accent">
-                    {messages.storyPage.communityHeading}
-                  </MonoLabel>
+                  <MonoLabel tone="accent">{messages.storyPage.communityHeading}</MonoLabel>
                 </div>
 
                 <div className="mt-4 space-y-4">
@@ -1115,34 +997,18 @@ export function StoryClient({
                     <div key={item.id}>
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <h3 className="m-0 text-[15.5px] font-semibold text-foreground">
-                          {pickLocalizedText(
-                            locale,
-                            item.organization,
-                            item.organizationBn
-                          )}
+                          {pickLocalizedText(locale, item.organization, item.organizationBn)}
                         </h3>
                         <MonoLabel tone="muted">
-                          {pickLocalizedText(
-                            locale,
-                            item.period,
-                            item.periodBn
-                          )}
+                          {pickLocalizedText(locale, item.period, item.periodBn)}
                         </MonoLabel>
                       </div>
                       <p className="m-0 mt-1 font-mono text-[11.5px] text-primary-text">
-                        {pickLocalizedText(locale, item.role, item.roleBn)} ·{" "}
-                        {pickLocalizedText(
-                          locale,
-                          item.context,
-                          item.contextBn
-                        )}
+                        {pickLocalizedText(locale, item.role, item.roleBn)} ·{' '}
+                        {pickLocalizedText(locale, item.context, item.contextBn)}
                       </p>
                       <p className="m-0 mt-1.5 text-[14px] leading-[1.6] text-ink-soft">
-                        {pickLocalizedText(
-                          locale,
-                          item.summary,
-                          item.summaryBn
-                        )}
+                        {pickLocalizedText(locale, item.summary, item.summaryBn)}
                       </p>
                     </div>
                   ))}
@@ -1152,25 +1018,18 @@ export function StoryClient({
           </div>
 
           {/* Roots, Languages & Personal Strengths */}
-          <SpotlightCard as="section" className="mt-4 p-6">
+          <SpotlightCard as="section" className="mt-4 p-3.5 lg:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3.5">
               <div className="flex items-center gap-2 text-primary-text">
                 <MapPin className="size-4" aria-hidden="true" />
-                <MonoLabel tone="accent">
-                  {messages.storyPage.rootsHeading}
-                </MonoLabel>
+                <MonoLabel tone="accent">{messages.storyPage.rootsHeading}</MonoLabel>
               </div>
               <MonoLabel tone="muted">
-                {pickLocalizedText(
-                  locale,
-                  biography.roots.hometown,
-                  biography.roots.hometownBn
-                )}{" "}
-                →{" "}
+                {pickLocalizedText(locale, biography.roots.hometown, biography.roots.hometownBn)} →{' '}
                 {pickLocalizedText(
                   locale,
                   biography.roots.currentBase,
-                  biography.roots.currentBaseBn
+                  biography.roots.currentBaseBn,
                 )}
               </MonoLabel>
             </div>
@@ -1186,7 +1045,7 @@ export function StoryClient({
                       key={lang.name}
                       className="rounded-xs border border-line bg-surface-raised px-2.5 py-1 font-mono text-[11.5px] text-foreground"
                     >
-                      {pickLocalizedText(locale, lang.name, lang.nameBn)} ·{" "}
+                      {pickLocalizedText(locale, lang.name, lang.nameBn)} ·{' '}
                       {pickLocalizedText(locale, lang.level, lang.levelBn)}
                     </span>
                   ))}
@@ -1201,7 +1060,7 @@ export function StoryClient({
                   {pickLocalizedList(
                     locale,
                     biography.roots.interests,
-                    biography.roots.interestsBn
+                    biography.roots.interestsBn,
                   ).map((interest) => (
                     <span
                       key={interest}
@@ -1221,7 +1080,7 @@ export function StoryClient({
                   {pickLocalizedList(
                     locale,
                     biography.roots.softSkills,
-                    biography.roots.softSkillsBn
+                    biography.roots.softSkillsBn,
                   ).map((skill) => (
                     <span
                       key={skill}
@@ -1257,16 +1116,16 @@ export function StoryClient({
             <div className="flex flex-wrap items-center gap-2.5">
               <Link
                 href="/now"
-                className={cn(buttonVariants({ variant: "outline" }), "gap-2 no-underline")}
+                className={cn(buttonVariants({ variant: 'outline' }), 'gap-2 no-underline')}
               >
-                <span>{isBn ? "বর্তমান দেখুন (/now)" : "See /now"}</span>
+                <span>{isBn ? 'বর্তমান দেখুন (/now)' : 'See /now'}</span>
                 <ArrowRight aria-hidden="true" className="size-4 text-primary-text" />
               </Link>
               <Link
                 href="/work"
-                className={cn(buttonVariants({ variant: "outline" }), "gap-2 no-underline")}
+                className={cn(buttonVariants({ variant: 'outline' }), 'gap-2 no-underline')}
               >
-                <span>{isBn ? "প্রজেক্ট দেখুন" : "Browse projects"}</span>
+                <span>{isBn ? 'প্রজেক্ট দেখুন' : 'Browse projects'}</span>
                 <ArrowRight aria-hidden="true" className="size-4 text-primary-text" />
               </Link>
             </div>
@@ -1274,10 +1133,7 @@ export function StoryClient({
 
           <CapabilitiesMatrix capabilities={capabilities} skillTracks={skillTracks} />
 
-          <CertificatesPreviewer
-            certificates={certificates}
-            className="mt-10"
-          />
+          <CertificatesPreviewer certificates={certificates} className="mt-10" />
         </section>
       </article>
     </PageShell>
