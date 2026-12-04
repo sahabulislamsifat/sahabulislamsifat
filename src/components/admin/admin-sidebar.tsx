@@ -161,6 +161,7 @@ function SidebarContents({
       >
         <Link
           href="/admin"
+          scroll={false}
           onClick={onNavigate}
           title={ownerEmail}
           className="flex min-w-0 items-center gap-2.5"
@@ -272,6 +273,7 @@ function SidebarContents({
                       <Link
                         key={item.href}
                         href={item.href}
+                        scroll={false}
                         onClick={onNavigate}
                         title={collapsed ? itemLabel : undefined}
                         aria-current={isActive ? "page" : undefined}
@@ -458,7 +460,7 @@ export function AdminSidebar({
     <>
       <aside
         className={cn(
-          "cms-rail-desktop hidden shrink-0 transition-[width] duration-200 lg:sticky lg:top-[10px] lg:flex lg:h-[calc(100dvh-20px)] lg:flex-col",
+          "cms-rail-desktop hidden shrink-0 transition-[width] duration-200 lg:flex lg:h-full lg:flex-col lg:overflow-y-auto",
           collapsed ? "w-[66px]" : "w-[252px]"
         )}
       >
@@ -470,14 +472,20 @@ export function AdminSidebar({
         />
       </aside>
 
-      {mobileOpen ? (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+      <div
+        data-slot="admin-mobile-drawer"
+        data-state={mobileOpen ? "open" : "closed"}
+        aria-hidden={!mobileOpen}
+        inert={!mobileOpen}
+        className="cms-mobile-drawer fixed inset-0 z-50 flex lg:hidden"
+      >
           <div
+            data-slot="admin-mobile-backdrop"
             aria-hidden="true"
             onClick={onCloseMobile}
-            className="fixed inset-0 bg-black/45 backdrop-blur-xs"
+            className="cms-mobile-backdrop fixed inset-0 bg-black/45 backdrop-blur-xs"
           />
-          <aside className="cms-glass relative z-10 m-2.5 flex h-[calc(100dvh-20px)] w-[268px] max-w-[85vw] flex-col rounded-sm border">
+          <aside className="cms-glass cms-mobile-drawer-panel relative z-10 m-2.5 flex h-[calc(100dvh-20px)] w-[268px] max-w-[85vw] flex-col rounded-sm border">
             <SidebarContents
               collapsed={false}
               onNavigate={onCloseMobile}
@@ -486,8 +494,7 @@ export function AdminSidebar({
               showMobileClose
             />
           </aside>
-        </div>
-      ) : null}
+      </div>
     </>
   );
 }

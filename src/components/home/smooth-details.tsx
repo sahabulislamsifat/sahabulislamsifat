@@ -106,6 +106,7 @@ export function SmoothDetails({
   return (
     <details
       ref={detailsRef}
+      data-spotlight=""
       open={defaultOpen}
       onToggle={(event) => onOpenChange?.(event.currentTarget.open)}
       className={className}

@@ -45,12 +45,12 @@ export const SKILL_TIER_META: Record<
   CORE_STACK: {
     index: "01",
     title: "Core Stack",
-    subtitle: "Daily production tools shipped across interfaces, APIs, and schemas.",
+    subtitle: "Daily production tools built across interfaces, APIs, and schemas.",
   },
   PROJECT_EXPERIENCE: {
     index: "02",
     title: "Project Experience",
-    subtitle: "Applied cleanly across shipped client platforms and interactive showcases.",
+    subtitle: "Applied across production client platforms and interactive showcases.",
   },
   CURRENTLY_EXPLORING: {
     index: "03",

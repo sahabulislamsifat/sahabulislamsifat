@@ -12,7 +12,6 @@ import { SpotlightCard } from "@/components/motion/home-motion";
 import { useLocale } from "@/components/providers/locale-provider";
 import {
   MonoLabel,
-  StatusBadge,
 } from "@/components/ui/portfolio-primitives";
 import { ARCHITECTURE_LAYERS } from "@/lib/project-meta";
 import { cn } from "@/lib/utils";
@@ -235,15 +234,6 @@ export function StackAnatomy({
                 {isBn ? "স্তর" : "Layer"} 0{selectedIndex + 1} ·{" "}
                 {isBn ? meta.labelBn : activeLayer}
               </MonoLabel>
-              <StatusBadge tone={activeIsTouched ? "accent" : "neutral"}>
-                {activeIsTouched
-                  ? isBn
-                    ? "সক্রিয় স্তর"
-                    : "Active in build"
-                  : isBn
-                    ? "প্রাথমিক নয়"
-                    : "Not primary"}
-              </StatusBadge>
             </div>
 
             <div

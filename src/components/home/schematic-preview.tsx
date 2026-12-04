@@ -788,7 +788,7 @@ function BiddingArt(uid: string): PosterLayers {
           <circle cx={304} cy={173} r={7} className="wp-as-soft wp-ping" />
           <circle cx={304} cy={173} r={4} className="wp-a" />
           <text x={316} y={175.8} fontSize={7.8} fontWeight={600} className="wp-ink">
-            LIVE BID LOCK
+            BID LOCK
           </text>
           <path
             d="M300 222 H 324 V 210 H 352 V 198 H 380 V 188 H 434"

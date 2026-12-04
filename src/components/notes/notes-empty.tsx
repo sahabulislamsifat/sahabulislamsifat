@@ -10,10 +10,10 @@ import { pickLocalizedText } from "@/lib/i18n/localize";
 const EXPLORE_WAYS = [
   {
     href: "/work",
-    title: "Browse 10 shipped systems & case studies",
+    title: "Browse 10 production systems & case studies",
     titleBn: "১০টি প্রোডাকশন সিস্টেম ও কেস স্টাডি দেখুন",
     meta: "Production platforms, 4-section architecture breakdowns, and 3D WebGL work.",
-    metaBn: "ফ্ল্যাগশিপ প্ল্যাটফর্ম, ৪-ধাপের আর্কিটেকচার বিশ্লেষণ ও থ্রিডি ওয়েব।",
+    metaBn: "উল্লেখযোগ্য প্ল্যাটফর্ম, ৪-ধাপের আর্কিটেকচার বিশ্লেষণ ও থ্রিডি ওয়েব।",
   },
   {
     href: "/story",

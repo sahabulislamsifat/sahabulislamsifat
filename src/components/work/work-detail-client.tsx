@@ -14,7 +14,6 @@ import {
   MonoLabel,
   PageHeader,
   PageShell,
-  StatusBadge,
   TagList,
 } from "@/components/ui/portfolio-primitives";
 import { ProjectVisualFrame } from "@/components/work/project-media-and-links";
@@ -92,11 +91,6 @@ export function WorkDetailClient({
     project.productType,
     project.productTypeBn
   );
-  const statusLabel = pickLocalizedText(
-    locale,
-    project.statusLabel,
-    project.statusLabelBn
-  );
   const caseStudyMd = pickLocalizedText(
     locale,
     project.caseStudyMd,
@@ -126,7 +120,6 @@ export function WorkDetailClient({
           <span className="rounded-xs border border-line bg-surface-solid px-2 py-0.5 font-mono text-[10.5px] text-ink-soft">
             {productType}
           </span>
-          <StatusBadge tone="accent">{statusLabel}</StatusBadge>
           <MonoLabel tone="muted" data-numeric="">
             {String(projectIndex).padStart(2, "0")} /{" "}
             {String(totalCount).padStart(2, "0")}

@@ -1,10 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  prefersReducedMotion,
-  useSpotlight,
-} from "@/components/motion/home-motion";
+import { prefersReducedMotion } from "@/components/motion/home-motion";
 import { cn } from "@/lib/utils";
 
 type TiltTileProps = React.HTMLAttributes<HTMLElement> & {
@@ -26,11 +23,9 @@ export function TiltTile({
   ...props
 }: TiltTileProps) {
   const frame = React.useRef(0);
-  const spotlight = useSpotlight<HTMLElement>();
   const Tag = as as "article";
 
   const onPointerMove = (event: React.PointerEvent<HTMLElement>) => {
-    spotlight.onPointerMove(event);
     if (event.pointerType !== "mouse" || prefersReducedMotion()) return;
     const element = event.currentTarget;
     const rect = element.getBoundingClientRect();
@@ -47,7 +42,6 @@ export function TiltTile({
   };
 
   const onPointerLeave = (event: React.PointerEvent<HTMLElement>) => {
-    spotlight.onPointerLeave(event);
     cancelAnimationFrame(frame.current);
     const element = event.currentTarget;
     element.removeAttribute("data-tilting");
@@ -60,11 +54,12 @@ export function TiltTile({
     <div className={cn("grid min-w-0", frameClassName)}>
       <Tag
         data-spotlight=""
+        data-interactive-surface=""
         {...props}
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
         className={cn(
-          "depth-tile min-w-0 rounded-sm border border-line bg-surface-solid shadow-raised",
+          "depth-tile min-w-0 rounded-sm border border-line bg-surface-solid shadow-raised transition-[border-color,transform,box-shadow] duration-200",
           className
         )}
       >

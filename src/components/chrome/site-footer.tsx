@@ -9,7 +9,6 @@ import { buttonVariants } from "@/components/ui/button";
 import {
   Kbd,
   MonoLabel,
-  StatusDot,
   TraceLine,
   TraceStack,
   usePointerFine,
@@ -121,7 +120,7 @@ export function SiteFooter({ data, onOpenCommandPalette }: SiteFooterProps) {
   return (
     <footer
       data-slot="site-footer"
-      className="no-print relative mt-section-sm min-w-0 overflow-x-clip pb-[calc(var(--dock-space-bottom)+28px)] lg:pb-12"
+      className="no-print relative mt-section-sm min-w-0 overflow-x-clip pb-[calc(env(safe-area-inset-bottom)+24px)] lg:pb-12"
     >
       <div className="shell">
         <TraceLine
@@ -148,11 +147,6 @@ export function SiteFooter({ data, onOpenCommandPalette }: SiteFooterProps) {
           }}
         >
           <div className="min-w-0">
-            <MonoLabel tone="muted" className="flex items-center gap-2.5">
-              <StatusDot />
-              <span>{messages.footer.activePractice}</span>
-            </MonoLabel>
-
             <h2 className="mt-4 mb-0 max-w-[18ch] text-title text-balance">
               {locale === "bn" && data.bilingualOverrides?.footerNoteBn?.trim()
                 ? data.bilingualOverrides.footerNoteBn.trim()

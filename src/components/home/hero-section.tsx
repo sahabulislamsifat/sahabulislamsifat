@@ -9,7 +9,8 @@ import { splitHeadline } from "@/components/home/stack-trace-data";
 import { Magnetic } from "@/components/motion/home-motion";
 import { useHydratedLocale } from "@/components/providers/locale-provider";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { MonoLabel, StatusDot } from "@/components/ui/portfolio-primitives";
+import { AnimatedNumber } from "@/components/ui/animated-number";
+import { MonoLabel } from "@/components/ui/portfolio-primitives";
 import { pickLocalizedText } from "@/lib/i18n/localize";
 import type { SiteConfigPayload } from "@/lib/validations";
 import { cn } from "@/lib/utils";
@@ -41,7 +42,7 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
   const displayHeadline = isBn
     ? bilingualOverrides?.heroHeadlineBn?.trim() ||
       (hero.headline ===
-      "Full-stack architecture built to [ship cleanly and hold under scale.]"
+      "Full-stack architecture built for [reliability at production scale.]"
         ? "স্কেলযোগ্য [ফুল-স্ট্যাক ওয়েব, অ্যাপ ও এআই-ফার্স্ট সফটওয়্যার।]"
         : hero.headline)
     : hero.headline;
@@ -57,14 +58,6 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
         ? messages.hero.defaultTitle
         : identity.title)
     : identity.title;
-  const displayStatus = isBn
-    ? bilingualOverrides?.identityStatusBn?.trim() ||
-      (/web & software systems|thoughtful web systems/i.test(
-        identity.statusLabel
-      )
-        ? messages.hero.defaultStatus
-        : identity.statusLabel)
-    : identity.statusLabel;
   const displayPrimaryCta = isBn
     ? bilingualOverrides?.heroPrimaryCtaBn?.trim() ||
       messages.hero.defaultPrimaryCta
@@ -128,10 +121,6 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
                 {displayTitle}
               </span>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-xs border border-line bg-surface-translucent px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-soft sm:ml-auto sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.1em]">
-              <StatusDot />
-              <span>{displayStatus}</span>
-            </span>
           </div>
 
           <h1
@@ -229,10 +218,18 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
                     {localizedLabel}
                   </dt>
                   <dd className="m-0 mt-1 text-[14px] font-semibold tracking-tight text-foreground">
-                    <span>{localizedValue}</span>
+                    <span>
+                      <AnimatedNumber
+                        value={localizedValue}
+                        locale={locale === "bn" ? "bn-BD" : "en-US"}
+                      />
+                    </span>
                     {localizedDetail ? (
                       <span className="mt-0.5 block text-[11px] font-normal text-ink-soft">
-                        {localizedDetail}
+                        <AnimatedNumber
+                          value={localizedDetail}
+                          locale={locale === "bn" ? "bn-BD" : "en-US"}
+                        />
                       </span>
                     ) : null}
                   </dd>

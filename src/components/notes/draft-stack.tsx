@@ -96,24 +96,12 @@ export function DraftStack({
                 ? latestTitle
                 : messages.notesPage.draftFile}
             </span>
-            <span className="fn-draft-badge">
-              {hasPublishedNotes
-                ? isBn
-                  ? "লাইভ আর্কাইভ"
-                  : "LIVE ARCHIVE"
-                : messages.notesPage.queuedDraft}
-            </span>
+            {!hasPublishedNotes ? (
+              <span className="fn-draft-badge">{messages.notesPage.queuedDraft}</span>
+            ) : null}
           </div>
 
           <div className="fn-draft-body">
-            <p className="fn-fm">
-              <span className="fn-key">{messages.notesPage.statusLabel}</span>{" "}
-              {hasPublishedNotes
-                ? isBn
-                  ? "সক্রিয় আর্কাইভ"
-                  : "active archive"
-                : messages.notesPage.emptyArchive}
-            </p>
             <p className="fn-fm">
               <span className="fn-key">{messages.notesPage.publishedLabel}</span>{" "}
               {hasPublishedNotes

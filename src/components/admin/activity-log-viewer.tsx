@@ -127,7 +127,7 @@ export function ActivityLogViewer({
               onChange={(e) => setQuery(e.target.value)}
               placeholder={text.searchPlaceholder}
               aria-label={text.searchLabel}
-              className="h-8 pl-8 text-xs"
+              className="h-11 min-h-11 pl-8 text-base sm:text-sm"
             />
           </div>
         </div>

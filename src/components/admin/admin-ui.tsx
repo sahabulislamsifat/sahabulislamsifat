@@ -6,7 +6,7 @@ import { getAdminCopy } from "@/lib/i18n/admin-copy";
 import { cn } from "@/lib/utils";
 
 export const ADMIN_SELECT_CLASS =
-  "h-11 w-full min-w-0 rounded-sm border border-input bg-surface-solid px-3 text-sm text-foreground transition-[border-color,box-shadow,background-color] duration-200 outline-hidden focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-[color-mix(in_srgb,var(--theme-focus)_22%,transparent)] disabled:pointer-events-none disabled:opacity-50";
+  "h-11 min-h-11 w-full min-w-0 rounded-sm border border-input bg-surface-solid px-3 text-base text-foreground transition-[border-color,box-shadow,background-color] duration-200 outline-hidden focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-[color-mix(in_srgb,var(--theme-focus)_22%,transparent)] disabled:pointer-events-none disabled:opacity-50 sm:text-sm";
 
 export function AdminCopyText({ children }: { children: string }) {
   const { locale } = useLocale();
@@ -36,7 +36,7 @@ export function AdminNestedWell({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <div className={cn("cms-nested p-4", className)}>{children}</div>;
+  return <div className={cn("cms-nested min-w-0 p-4", className)}>{children}</div>;
 }
 
 export function AdminWorkspaceHeader({
@@ -66,7 +66,7 @@ export function AdminWorkspaceHeader({
       </div>
 
       {actions ? (
-        <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>
       ) : null}
     </header>
   );

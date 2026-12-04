@@ -71,7 +71,7 @@ export function ProjectActionRow({
           rel="noopener noreferrer"
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "max-lg:min-h-11")}
         >
-          <span>{isBn ? "লাইভ" : "Live"}</span>
+          <span>{isBn ? "সাইট দেখুন" : "Visit site"}</span>
           <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </a>
       ) : null}

@@ -30,7 +30,7 @@ export const VERIFIED_SITE_CONFIG: SiteConfigPayload =
       avatarUrl: "/images/portrait.jpg",
       philosophy:
         "A positive spirit, learning from life, creating with purpose, and growing through every experience.",
-      statusLabel: "Shipping AI-first web & software systems",
+      statusLabel: "Building production AI & full-stack web systems",
     },
     seo: {
       siteUrl: "https://sahabulislamsifat.me",
@@ -42,10 +42,10 @@ export const VERIFIED_SITE_CONFIG: SiteConfigPayload =
     },
     hero: {
       headline:
-        "Full-stack architecture built to [ship cleanly and hold under scale.]",
+        "Full-stack architecture built for [reliability at production scale.]",
       subheadline:
         "Partner & Technical Development Lead engineering TypeScript, Next.js, Express, Prisma, PostgreSQL, 60fps Three.js web systems, and AI-assisted full-stack applications from schema boundaries to production.",
-      primaryCtaLabel: "Explore Flagship Systems",
+      primaryCtaLabel: "Explore Production Systems",
       secondaryCtaLabel: "Copy Email",
       metrics: [
         {
@@ -65,8 +65,8 @@ export const VERIFIED_SITE_CONFIG: SiteConfigPayload =
           detailBn: "ফুল-স্ট্যাক, ৩ডি ও এআই-ফার্স্ট",
         },
         {
-          label: "Shipped Systems",
-          labelBn: "সম্পন্ন সিস্টেম",
+          label: "Production Systems",
+          labelBn: "প্রোডাকশন সিস্টেম",
           value: "Live count",
           valueBn: "লাইভ গণনা",
           detail: "Published PostgreSQL projects",
@@ -212,9 +212,9 @@ export const VERIFIED_SITE_CONFIG: SiteConfigPayload =
         period: "Aug 2025 – Present",
         periodBn: "আগস্ট ২০২৫ – বর্তমান",
         summary:
-          "Architected across Next.js, TypeScript, Express, Prisma, and PostgreSQL with 4-tier RBAC governance, TOTP MFA security, server-verified SSLCommerz webhooks, and Zero-CLS UI.",
+          "Co-leading technical development as a business partner at Fly With Safety.",
         summaryBn:
-          "Next.js, TypeScript, Express, Prisma এবং PostgreSQL দিয়ে ৪-স্তরের RBAC, TOTP MFA নিরাপত্তা, সার্ভার-ভেরিফায়েড SSLCommerz ওয়েবহুক ও জিরো-CLS ট্রাভেল প্ল্যাটফর্ম নির্মাণ।",
+          "Fly With Safety-তে ব্যবসায়িক অংশীদার হিসেবে টেকনিক্যাল ডেভেলপমেন্টের নেতৃত্ব দিচ্ছি।",
         tags: ["4-Tier RBAC", "TOTP MFA", "SSLCommerz", "Zero-CLS"],
         url: "https://flywithsafety.com",
         urlLabel: "flywithsafety.com",
@@ -447,7 +447,7 @@ export const VERIFIED_SITE_CONFIG: SiteConfigPayload =
       heroHeadlineBn: "স্কেলযোগ্য [ফুল-স্ট্যাক ওয়েব, অ্যাপ ও এআই-ফার্স্ট সফটওয়্যার।]",
       heroSubheadlineBn:
         "পার্টনার ও টেকনিক্যাল ডেভেলপমেন্ট লিড — TypeScript, Next.js, Express, Prisma, PostgreSQL, ৬০ এফপিএস Three.js এবং এআই-সহায়ক ফুল-স্ট্যাক অ্যাপ ও সফটওয়্যার স্কিমা থেকে প্রোডাকশন পর্যন্ত তৈরি করছি।",
-      heroPrimaryCtaBn: "ফ্ল্যাগশিপ সিস্টেম দেখুন",
+      heroPrimaryCtaBn: "প্রোডাকশন সিস্টেম দেখুন",
       heroSecondaryCtaBn: "ইমেইল কপি করুন",
       identityTitleBn: "এআই-ফার্স্ট ফুল-স্ট্যাক ওয়েব, অ্যাপ ও সফটওয়্যার ডেভেলপার",
       identityPhilosophyBn:
@@ -464,7 +464,7 @@ export const VERIFIED_SITE_CONFIG: SiteConfigPayload =
       availabilityNote:
         "Available for senior full-stack engineering roles, technical leadership, and selective product builds.",
       availabilityNoteBn:
-        "সিনিয়র ফুল-স্ট্যাক ইঞ্জিনিয়ারিং, টেকনিক্যাল লিডারশিপ এবং বাছাইকৃত প্রোডাক্ট নির্মাণে রিমোট ও প্রজেক্ট-ভিত্তিক কাজের জন্য উন্মুক্ত।",
+        "সিনিয়র ফুল-স্ট্যাক ইঞ্জিনিয়ারিং, প্রযুক্তিগত নেতৃত্ব এবং বাছাইকৃত প্রোডাক্ট নির্মাণে রিমোট ও প্রজেক্ট-ভিত্তিক কাজের জন্য উন্মুক্ত।",
     },
     resumeMeta: {
       headline: "AI-First Full-Stack Web, App & Software Developer",
@@ -583,7 +583,7 @@ export const VERIFIED_PROJECTS: readonly ProjectInput[] = [
     layersTouched: ["Interface", "Motion & 3D", "Release"],
     caseStudyMd: [
       "## Overview & Context",
-      "Anticyber (formerly Hyperlast) explores flagship spatial product merchandising in the browser—transforming four distinct futuristic sneaker editions into tactile real-time 3D inspection scenes.",
+      "Anticyber (formerly Hyperlast) explores spatial product merchandising in the browser—transforming four distinct futuristic sneaker editions into tactile real-time 3D inspection scenes.",
       "",
       "## System Architecture",
       "- **Declarative Scene Graph:** Built modular camera rigs, lighting environments, and swatch state synchronization using React Three Fiber and Drei inside Next.js.",
@@ -663,7 +663,7 @@ export const VERIFIED_PROJECTS: readonly ProjectInput[] = [
       "- **Edge-Cached Asset Delivery:** Preloaded key visual media and semantic layout hierarchy to keep first paint crisp across mobile and desktop viewports.",
       "",
       "## Key Deliverables",
-      "- Cohesive agency flagship site deployed at `desitudio.netlify.app`.",
+      "- Cohesive agency website deployed at `desitudio.netlify.app`.",
       "- Production Express/Prisma/PostgreSQL client brief backend maintained on GitHub.",
     ].join("\n"),
     caseStudyMdBn: [
@@ -679,7 +679,7 @@ export const VERIFIED_PROJECTS: readonly ProjectInput[] = [
       "- **এজ-ক্যাশড অ্যাসেট ডেলিভারি:** মোবাইল ও ডেস্কটপে দ্রুত ফার্স্ট পেইন্টের জন্য সিমান্টিক লেআউট ও অপ্টিমাইজড মিডিয়া লোডিং।",
       "",
       "## ০৪ · মূল ফলাফল ও ডেলিভারেবলস",
-      "- `desitudio.netlify.app`-এ লাইভ এজেন্সি ফ্ল্যাগশিপ ওয়েবসাইট।",
+      "- `desitudio.netlify.app`-এ লাইভ এজেন্সি ওয়েবসাইট।",
       "- গিটহাবে সংরক্ষিত প্রোডাকশন Express/Prisma/PostgreSQL ক্লায়েন্ট ব্রিফ ব্যাকএন্ড।",
     ].join("\n"),
     featured: true,
@@ -704,8 +704,8 @@ export const VERIFIED_PROJECTS: readonly ProjectInput[] = [
     category: "FULL_STACK",
     productType: "Bidding Marketplace",
     productTypeBn: "বিডিং মার্কেটপ্লেস",
-    statusLabel: "Shipped",
-    statusLabelBn: "সম্পন্ন",
+    statusLabel: "Built",
+    statusLabelBn: "নির্মিত",
     previewVariant: "marketplace",
     liveUrl: "https://solo-bids-client.vercel.app",
     repoUrl: "https://github.com/sahabulislamsifat/PlantStore",
@@ -1218,7 +1218,7 @@ export const VERIFIED_EXPERIENCES: ReadonlyArray<
       highlights: [
         "Designed and engineered the agency web platform deployed at desitudio.netlify.app.",
         "Built the Express, TypeScript, Prisma, and PostgreSQL inquiry backend for client briefs.",
-        "Partnered across visual design and motion disciplines to ship cohesive client-facing craft.",
+        "Partnered across visual design and motion disciplines to build cohesive client-facing work.",
       ],
       highlightsBn: [
         "`desitudio.netlify.app`-এ প্রকাশিত এজেন্সি প্ল্যাটফর্মের ডিজাইন ও ইঞ্জিনিয়ারিং সম্পন্ন।",
@@ -1532,7 +1532,7 @@ export const VERIFIED_STORY_CHAPTERS: readonly StoryChapterInput[] = [
     title: "Learning continuously, creating with purpose",
     titleBn: "নিরন্তর শেখা ও উদ্দেশ্যমূলক সৃষ্টি",
     bodyMd:
-      "I want to keep growing step by step: learning from life, creating with purpose, and taking responsibility for the work I ship. I am working toward stronger business ventures and high-impact career opportunities while staying honest about what I still need to learn.",
+      "I want to keep growing step by step: learning from life, creating with purpose, and taking responsibility for the work I build. I am working toward stronger business ventures and high-impact career opportunities while staying honest about what I still need to learn.",
     bodyMdBn:
       "আমি ধাপে ধাপে এগোতে চাই—জীবন থেকে শিখতে, উদ্দেশ্য নিয়ে কাজ করতে এবং নিজের কাজের দায়িত্ব নিতে। আরও শক্তিশালী ব্যবসায়িক উদ্যোগ ও ইতিবাচক প্রভাবের সুযোগের জন্য নিজেকে প্রস্তুত করছি, পাশাপাশি কোথায় আরও শেখা দরকার সে বিষয়ে সৎ থাকছি। ঢাকা সেন্ট্রাল ইউনিভার্সিটিতে পড়াশোনা ও শিক্ষকতার পাশাপাশি বাঁধনের স্বেচ্ছাসেবী কাজ চালিয়ে যাচ্ছি।",
     takeawayLabel: "What stayed with me",

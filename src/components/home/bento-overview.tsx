@@ -6,6 +6,7 @@ import { MobileShowcaseCard } from "@/components/home/mobile-showcase-card";
 import { TiltTile } from "@/components/home/tilt-tile";
 import { VenturesSpotlight } from "@/components/home/ventures-spotlight";
 import { useHydratedLocale } from "@/components/providers/locale-provider";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import { Section, SectionHeading } from "@/components/ui/portfolio-primitives";
 import type { HomeData } from "@/lib/home-data";
 import { pickLocalizedText } from "@/lib/i18n/localize";
@@ -30,7 +31,7 @@ export function BentoOverview({ data }: BentoOverviewProps) {
         description={messages.ventures.description}
       />
 
-      <div className="space-y-4 sm:space-y-5">
+      <div className="min-w-0 space-y-4 sm:space-y-5">
         <VenturesSpotlight ventures={data.siteConfig.ventures} />
 
         {/* Studio Telemetry Row: Switchable Mobile Stage (7 cols) · World Map (5 cols) · Interactive Portfolio CLI (12 cols) */}
@@ -50,7 +51,7 @@ export function BentoOverview({ data }: BentoOverviewProps) {
               </p>
             </div>
 
-            <h3 data-par="2" className="mt-3 mb-0 text-[1.25rem] font-[620] tracking-[-0.025em] text-foreground">
+            <h3 data-par="2" className="mt-3 mb-0 min-w-0 break-words text-[1.25rem] font-[620] tracking-[-0.025em] text-foreground">
               {pickLocalizedText(locale, gp.baseCity, gp.baseCityBn)},{" "}
               {pickLocalizedText(locale, gp.baseCountry, gp.baseCountryBn)}
             </h3>
@@ -58,9 +59,13 @@ export function BentoOverview({ data }: BentoOverviewProps) {
             <div className="mt-4 flex flex-1 flex-col justify-center">
               <DottedWorldMap presence={data.siteConfig.globalPresence} />
             </div>
-            <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3 font-mono text-[11px] text-muted-foreground">
-              <span>{messages.bento.visitorCount}</span>
-              <span className="tabular-nums text-primary-text">{new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-US").format(data.totalVisitors)}</span>
+            <div className="mt-3 flex min-w-0 flex-wrap items-center justify-between gap-3 border-t border-line pt-3 font-mono text-[11px] text-muted-foreground">
+              <span className="min-w-0 break-words">{messages.bento.visitorCount}</span>
+              <AnimatedNumber
+                value={data.totalVisitors}
+                locale={locale === "bn" ? "bn-BD" : "en-US"}
+                className="shrink-0 text-primary-text"
+              />
             </div>
           </TiltTile>
 

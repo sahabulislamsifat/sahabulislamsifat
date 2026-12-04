@@ -87,7 +87,7 @@ const LAYER_META: ReadonlyArray<{
       t.toLowerCase().includes("vercel"),
     id: "releases",
     label: "Releases",
-    without: "A deployment ships stale ISR caches or takes down an active route.",
+    without: "A deployment serves stale ISR caches or takes down an active route.",
     headline: "Vercel Edge delivery, tag revalidation & direct R2 media",
   },
 ];
@@ -281,7 +281,9 @@ export function ArchitecturePillarsDemo({
 
       <div
         data-slot="supports"
-        className="hw relative isolate min-w-0 overflow-hidden rounded-sm border border-line bg-surface-solid px-[clamp(20px,4vw,56px)] pt-[clamp(28px,4vw,52px)] pb-[clamp(20px,3vw,36px)] shadow-raised"
+        data-spotlight=""
+        data-interactive-surface=""
+        className="hw relative isolate min-w-0 overflow-hidden rounded-sm border border-line bg-surface-solid px-[clamp(20px,4vw,56px)] pt-[clamp(28px,4vw,52px)] pb-[clamp(20px,3vw,36px)] shadow-raised transition-colors duration-200"
         style={
           {
             "--n": count,
@@ -302,7 +304,7 @@ export function ArchitecturePillarsDemo({
         />
 
         <div
-          className="hw-readouts grid min-w-0"
+          className="hw-readouts grid min-h-[18rem] min-w-0"
           data-desktop-only=""
           aria-live={announce ? "polite" : "off"}
           aria-atomic="true"

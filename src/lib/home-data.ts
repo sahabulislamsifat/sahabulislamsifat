@@ -296,6 +296,8 @@ export async function getHomeData(): Promise<HomeData> {
     return getFallbackHomeData();
   }
 
+  const visitorCountPromise = getPublicVisitorCount();
+
   try {
     const [
       siteConfig,
@@ -318,7 +320,7 @@ export async function getHomeData(): Promise<HomeData> {
       getProfileLinks(),
       getPublishedFieldNoteCount(),
       getVisibleCertificateCount(),
-      getPublicVisitorCount(),
+      visitorCountPromise,
     ]);
 
     const portfolioMetrics = calculatePortfolioCounts({
@@ -463,6 +465,9 @@ export async function getHomeData(): Promise<HomeData> {
       })),
     };
   } catch {
-    return getFallbackHomeData();
+    return {
+      ...getFallbackHomeData(),
+      totalVisitors: await visitorCountPromise,
+    };
   }
 }

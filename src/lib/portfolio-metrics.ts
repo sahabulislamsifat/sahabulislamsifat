@@ -41,8 +41,8 @@ export function applyDynamicHeroMetrics(
     if (index === 2) {
       return {
         ...metric,
-        value: String(counts.featuredSystems) + " Flagship",
-        valueBn: bengaliDigits(counts.featuredSystems) + "টি ফ্ল্যাগশিপ",
+        value: String(counts.featuredSystems) + " Core Systems",
+        valueBn: bengaliDigits(counts.featuredSystems) + "টি মূল সিস্টেম",
         detail: String(counts.totalBuilds) + " Total Builds",
         detailBn: "মোট " + bengaliDigits(counts.totalBuilds) + "টি বিল্ড",
       };

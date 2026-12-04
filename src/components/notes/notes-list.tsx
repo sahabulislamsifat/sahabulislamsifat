@@ -130,6 +130,7 @@ export function NotesList({ notes }: { notes: PublicFieldNoteSummary[] }) {
                 key={note.slug}
                 className="fn-note-card group min-w-0 max-sm:p-4"
                 data-interactive-surface=""
+                data-spotlight=""
               >
                 {note.coverImageUrl ? (
                   <div className="fn-note-image">

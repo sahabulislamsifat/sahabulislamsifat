@@ -277,34 +277,13 @@ export function Magnetic({
   );
 }
 
-export function useSpotlight<T extends HTMLElement = HTMLElement>(
-  options: {
-    size?: number;
-    onPointerMove?: (event: React.PointerEvent<T>) => void;
-    onPointerLeave?: (event: React.PointerEvent<T>) => void;
-  } = {}
-) {
-  const { size, onPointerMove, onPointerLeave } = options;
+export function useSpotlight(options: { size?: number } = {}) {
+  const { size } = options;
   return {
     "data-spotlight": "",
     style: size
       ? ({ "--spotlight-size": `${size}px` } as React.CSSProperties)
       : undefined,
-    onPointerMove(event: React.PointerEvent<T>) {
-      onPointerMove?.(event);
-      if (event.pointerType !== "mouse") return;
-      const element = event.currentTarget;
-      const rect = element.getBoundingClientRect();
-      element.style.setProperty("--spot-x", `${event.clientX - rect.left}px`);
-      element.style.setProperty("--spot-y", `${event.clientY - rect.top}px`);
-      if (!element.hasAttribute("data-spotlight-active")) {
-        element.setAttribute("data-spotlight-active", "");
-      }
-    },
-    onPointerLeave(event: React.PointerEvent<T>) {
-      onPointerLeave?.(event);
-      event.currentTarget.removeAttribute("data-spotlight-active");
-    },
   };
 }
 
@@ -321,47 +300,6 @@ export type RevealTag =
   | "ol"
   | "p"
   | "span";
-
-function useRevealAttribute(
-  attribute: "data-stagger",
-  elementRef: React.RefObject<HTMLElement | null>,
-  prepare?: (element: HTMLElement) => void
-) {
-  React.useEffect(() => {
-    const element = elementRef.current;
-    if (
-      !element ||
-      prefersReducedMotion() ||
-      typeof IntersectionObserver === "undefined"
-    ) {
-      return;
-    }
-    if (isInViewport(element, window.innerHeight * 0.06)) return;
-    prepare?.(element);
-    element.setAttribute(attribute, "pending");
-    const revealOnFocus = () => {
-      element.removeAttribute(attribute);
-      observer.disconnect();
-    };
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        element.setAttribute(attribute, "in");
-        observer.disconnect();
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.01 }
-    );
-    observer.observe(element);
-    element.addEventListener("focusin", revealOnFocus);
-    return () => {
-      observer.disconnect();
-      element.removeEventListener("focusin", revealOnFocus);
-      if (element.getAttribute(attribute) === "pending") {
-        element.removeAttribute(attribute);
-      }
-    };
-  }, [attribute, elementRef, prepare]);
-}
 
 export function Reveal({
   as = "div",
@@ -394,7 +332,6 @@ type SpotlightCardProps = React.HTMLAttributes<HTMLElement> & {
   as?: "div" | "article" | "section" | "li" | "figure" | "aside";
   variant?: "surface" | "tile" | "plain";
   size?: number;
-  delegatedSpotlight?: boolean;
   ref?: React.Ref<HTMLElement>;
 };
 
@@ -521,7 +458,6 @@ export function Stagger({
   delay = 0,
   y,
   step = 55,
-  maxSteps = 10,
   style,
   ...props
 }: React.HTMLAttributes<HTMLElement> & {
@@ -529,25 +465,10 @@ export function Stagger({
   delay?: number;
   y?: number;
   step?: number;
-  maxSteps?: number;
 }) {
-  const elementRef = React.useRef<HTMLElement | null>(null);
-  const prepareStagger = React.useCallback(
-    (element: HTMLElement) => {
-      Array.from(element.children).forEach((child, index) => {
-        (child as HTMLElement).style.setProperty(
-          "--stagger-index",
-          String(Math.min(index, maxSteps))
-        );
-      });
-    },
-    [maxSteps]
-  );
-  useRevealAttribute("data-stagger", elementRef, prepareStagger);
   const Tag = as as "div";
   return (
     <Tag
-      ref={elementRef as React.Ref<HTMLDivElement>}
       style={
         {
           "--stagger-step": `${step}ms`,
@@ -565,19 +486,12 @@ export function SpotlightCard({
   as = "div",
   variant = "surface",
   size,
-  delegatedSpotlight = false,
   className,
   style,
-  onPointerMove,
-  onPointerLeave,
   ref,
   ...props
 }: SpotlightCardProps) {
-  const spotlight = useSpotlight<HTMLElement>({
-    size,
-    onPointerMove,
-    onPointerLeave,
-  });
+  const spotlight = useSpotlight({ size });
   const Tag = as as "div";
   return (
     <Tag
@@ -586,15 +500,13 @@ export function SpotlightCard({
       {...props}
       data-interactive-surface=""
       data-reveal=""
-      data-spotlight={delegatedSpotlight ? undefined : ""}
-      onPointerMove={delegatedSpotlight ? onPointerMove : spotlight.onPointerMove}
-      onPointerLeave={delegatedSpotlight ? onPointerLeave : spotlight.onPointerLeave}
+      data-spotlight=""
       style={{ ...spotlight.style, ...style }}
       className={cn(
         variant === "surface" &&
-          "min-w-0 rounded-sm border border-line bg-surface-solid shadow-raised transition-[box-shadow,border-color] duration-300 ease-trace",
+          "min-w-0 rounded-sm border border-line bg-surface-solid shadow-raised transition-[border-color] duration-200 ease-trace",
         variant === "tile" &&
-          "min-w-0 rounded-sm border border-line bg-surface-solid shadow-raised transition-[box-shadow,border-color] duration-300 ease-trace",
+          "min-w-0 rounded-sm border border-line bg-surface-solid shadow-raised transition-[border-color] duration-200 ease-trace",
         className
       )}
     />

@@ -8,8 +8,6 @@ import {
   MonoLabel,
   Section,
   SectionHeading,
-  StatusBadge,
-  StatusDot,
   TagList,
   TraceLine,
 } from "@/components/ui/portfolio-primitives";
@@ -155,6 +153,7 @@ function DepthGauge({
       <div className="depth-gauge">
         <div
           className="depth-gauge-stack"
+          data-neutral={isOfficeFoundation ? "" : undefined}
           style={{ "--gap": `${gap}px` } as CSSProperties}
         >
           {stackLayers.map((layer, index) => {
@@ -226,10 +225,8 @@ export function PathTimeline({
   const railRef = useRef<HTMLDivElement>(null);
   const roleRefs = useRef(new Map<string, HTMLElement>());
 
-  const defaultOpenId = experiences[0]?.id ?? "";
-  const [activeId, setActiveId] = useState(defaultOpenId);
-  const pinnedId = useRef<string | null>(defaultOpenId || null);
-  const pressedId = useRef<string | null>(null);
+  const [activeId, setActiveId] = useState(experiences[0]?.id ?? "");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const active =
     experiences.find((item) => item.id === activeId) ?? experiences[0];
@@ -242,23 +239,35 @@ export function PathTimeline({
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
+    let settleTimer: number | undefined;
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const id = (entry.target as HTMLElement).dataset.roleId;
-          if (id && !pinnedId.current) {
-            setActiveId(id);
-          }
-        }
+        const centerY = window.innerHeight / 2;
+        const candidate = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (a, b) =>
+              Math.abs(a.boundingClientRect.top + a.boundingClientRect.height / 2 - centerY) -
+              Math.abs(b.boundingClientRect.top + b.boundingClientRect.height / 2 - centerY)
+          )[0];
+        const id = (candidate?.target as HTMLElement | undefined)?.dataset.roleId;
+        if (!id) return;
+        window.clearTimeout(settleTimer);
+        settleTimer = window.setTimeout(
+          () => setActiveId((currentId) => (currentId === id ? currentId : id)),
+          90
+        );
       },
-      { rootMargin: "-35% 0px -45% 0px" }
+      { rootMargin: "-42% 0px -42% 0px" }
     );
 
     for (const element of roleRefs.current.values()) {
       observer.observe(element);
     }
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(settleTimer);
+    };
   }, [experiences.length]);
 
   return (
@@ -293,14 +302,13 @@ export function PathTimeline({
               className="absolute top-3 bottom-6 left-0 h-auto"
             />
             <ol className="m-0 grid min-w-0 list-none gap-[clamp(40px,5vw,60px)] p-0">
-              {experiences.map((exp, index) => {
+              {experiences.map((exp) => {
                 const litIndices = getTouchedIndices(exp, stackLayers);
                 const litNames = stackLayers
                   .filter((_, idx) => litIndices.includes(idx))
                   .map((layer) =>
                     pickLocalizedText(locale, layer.title, layer.titleBn)
                   );
-                const isDefaultOpen = index === 0;
                 const displayOrg = pickLocalizedText(
                   locale,
                   exp.organization,
@@ -342,24 +350,12 @@ export function PathTimeline({
                         exp.isCurrent &&
                           "shadow-[0_0_0_1.5px_var(--theme-accent-line),0_0_0_6px_color-mix(in_srgb,var(--theme-accent)_12%,transparent)]"
                       )}
-                    >
-                      <span
-                        className={cn(
-                          "size-1.5 rounded-full",
-                          exp.isCurrent ? "bg-primary" : "bg-line-strong"
-                        )}
-                      />
-                    </span>
+                    />
 
                     <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1.5">
                       <h3 className="m-0 text-headline [overflow-wrap:anywhere]">
                         {displayOrg}
                       </h3>
-                      {exp.isCurrent ? (
-                        <StatusBadge tone="accent">
-                          {messages.trajectory.activeBadge}
-                        </StatusBadge>
-                      ) : null}
                     </div>
 
                     <MonoLabel className="mt-2 block">
@@ -379,22 +375,22 @@ export function PathTimeline({
 
                     <div
                       data-role-id={exp.id}
-                      data-interactive-surface=""
                       data-reveal=""
                       ref={(element) => {
                         if (element) roleRefs.current.set(exp.id, element);
                         else roleRefs.current.delete(exp.id);
                       }}
                       className="relative mt-5 min-w-0"
-                      onPointerEnter={() => setActiveId(exp.id)}
-                      onClickCapture={(event) => {
-                        if ((event.target as HTMLElement).closest("summary")) {
-                          pressedId.current = exp.id;
-                        }
-                      }}
+                      onPointerEnter={() =>
+                        setActiveId((currentId) =>
+                          currentId === exp.id ? currentId : exp.id
+                        )
+                      }
                       onFocus={(event) => {
                         if ((event.target as HTMLElement).closest("summary")) {
-                          setActiveId(exp.id);
+                          setActiveId((currentId) =>
+                            currentId === exp.id ? currentId : exp.id
+                          );
                         }
                       }}
                     >
@@ -426,33 +422,21 @@ export function PathTimeline({
                       </div>
                       <SmoothDetails
                         group={accordionId}
-                        defaultOpen={isDefaultOpen}
+                        defaultOpen={expandedId === exp.id}
                         onOpenChange={(open) => {
-                          if (open && pressedId.current === exp.id) {
-                            pinnedId.current = exp.id;
-                            setActiveId(exp.id);
-                          } else if (!open && pinnedId.current === exp.id) {
-                            pinnedId.current = null;
+                          if (open) {
+                            setActiveId((currentId) =>
+                              currentId === exp.id ? currentId : exp.id
+                            );
                           }
-                          if (pressedId.current === exp.id) {
-                            pressedId.current = null;
-                          }
+                          setExpandedId((current) =>
+                            open ? exp.id : current === exp.id ? null : current
+                          );
                         }}
-                        className="group/role min-w-0 rounded-sm transition-[background-color,box-shadow] duration-300 ease-trace open:bg-surface-solid open:shadow-raised"
+                        className="group/role min-w-0 rounded-sm border border-transparent transition-[background-color,border-color,box-shadow] duration-200 ease-trace open:bg-surface-solid open:shadow-raised"
                         summaryClassName="relative flex min-h-14 cursor-pointer items-center gap-x-4 gap-y-1 rounded-sm px-4 py-3 select-none transition-[background-color,scale] duration-200 ease-trace active:scale-[0.99] pointer-fine:hover:bg-[color-mix(in_srgb,var(--theme-ink)_4%,transparent)] group-open/role:pointer-fine:hover:bg-transparent sm:px-5"
                         summary={
                           <>
-                            <span
-                              aria-hidden="true"
-                              className="absolute top-1/2 left-[-2.5rem] grid size-3 -translate-y-1/2 place-items-center sm:left-[-3rem]"
-                            >
-                              {exp.isCurrent ? (
-                                <StatusDot tone="success" />
-                              ) : (
-                                <span className="size-2 rounded-full bg-paper shadow-[inset_0_0_0_1.5px_var(--theme-line-strong)] transition-[background-color,box-shadow] duration-300 group-open/role:bg-primary group-open/role:shadow-[0_0_0_3px_color-mix(in_srgb,var(--theme-accent)_16%,transparent)]" />
-                              )}
-                            </span>
-
                             <span className="grid min-w-0 flex-1 gap-1 md:flex md:items-baseline md:justify-between md:gap-4">
                               <span className="min-w-0 text-[1.0625rem] leading-snug font-medium tracking-[-0.012em] text-foreground [overflow-wrap:anywhere]">
                                 {displayRole}

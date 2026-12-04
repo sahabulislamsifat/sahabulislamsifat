@@ -4,6 +4,7 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import { FloatingPillNav } from "@/components/chrome/floating-pill-nav";
 import { PageViewBeacon } from "@/components/chrome/page-view-beacon";
+import { RouteTransition } from "@/components/chrome/route-transition";
 import { SiteFooter } from "@/components/chrome/site-footer";
 import { XrayEasterEgg } from "@/components/chrome/xray";
 import { InteractiveSurfaceLayer } from "@/components/shared/interactive-surface-layer";
@@ -103,7 +104,7 @@ export function PublicChromeShell({
 
   return (
     <PublicChromeContext.Provider value={contextValue}>
-      <div className="flex min-h-screen flex-col bg-canvas text-foreground">
+      <div className="flex min-h-screen min-w-0 flex-col bg-canvas text-foreground">
         <a
           data-slot="skip-link"
           href="#main-content"
@@ -125,9 +126,11 @@ export function PublicChromeShell({
           id="main-content"
           tabIndex={-1}
           data-slot="app-frame"
-          className="grid min-w-0 flex-1 pt-(--dock-space-top) print:pt-0"
+          className="grid min-w-0 flex-1 overflow-x-clip pt-(--dock-space-top) print:pt-0"
         >
-          {children}
+          <React.Suspense fallback={children}>
+            <RouteTransition>{children}</RouteTransition>
+          </React.Suspense>
         </div>
 
         <SiteFooter

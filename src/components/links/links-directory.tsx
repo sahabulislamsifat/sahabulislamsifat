@@ -16,14 +16,9 @@ import { DhakaClock } from "@/components/chrome/dhaka-clock";
 import { TechBrandIcon, WhatsAppIcon } from "@/components/chrome/chrome-icons";
 import { RollingNumber, usePointerTilt } from "@/components/motion/home-motion";
 import { useLocale } from "@/components/providers/locale-provider";
-import { GitHubPulseCard } from "@/components/shared/github-pulse-card";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  CopyButton,
-  MonoLabel,
-  StatusDot,
-} from "@/components/ui/portfolio-primitives";
-import type { GitHubSnapshot } from "@/lib/github";
+import { AnimatedNumber } from "@/components/ui/animated-number";
+import { CopyButton, MonoLabel } from "@/components/ui/portfolio-primitives";
 import { isOptimizableImageSrc } from "@/lib/image-src";
 import { pickLocalizedText } from "@/lib/i18n/localize";
 import type { PublicProfileLink } from "@/lib/public-pages-data";
@@ -54,7 +49,6 @@ interface LinksDirectoryProps {
   siteUrl: string;
   profileLinks: PublicProfileLink[];
   visitorCount: number;
-  githubSnapshot?: GitHubSnapshot | null;
 }
 
 function GithubGlyph({ className = "size-4" }: { className?: string }) {
@@ -215,7 +209,6 @@ export function LinksDirectory({
   siteUrl,
   profileLinks,
   visitorCount,
-  githubSnapshot = null,
 }: LinksDirectoryProps) {
   const { locale, messages } = useLocale();
   const isBn = locale === "bn";
@@ -363,10 +356,6 @@ export function LinksDirectory({
                   </div>
                 )}
 
-                <span className="inline-flex items-center gap-2 rounded-xs border border-line bg-surface-raised px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.11em] text-ink-soft">
-                  <StatusDot />
-                  <span>{messages.linksPage.available}</span>
-                </span>
               </div>
 
               <div data-depth="" className="mt-5">
@@ -635,12 +624,13 @@ export function LinksDirectory({
 
           <div className="rounded-xs border border-line bg-surface-solid px-3 py-2 font-mono text-[11px] text-muted-foreground">
             <span>{messages.linksPage.visitorCount}</span>
-            <span className="float-right tabular-nums text-primary-text">{new Intl.NumberFormat(isBn ? "bn-BD" : "en-US").format(visitorCount)}</span>
+            <AnimatedNumber
+              value={visitorCount}
+              locale={isBn ? "bn-BD" : "en-US"}
+              className="float-right text-primary-text"
+            />
           </div>
 
-          {githubSnapshot ? (
-            <GitHubPulseCard snapshot={githubSnapshot} />
-          ) : null}
         </div>
       </div>
 

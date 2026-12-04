@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { RouteTransition } from "@/components/chrome/route-transition";
 
 export const metadata: Metadata = {
   title: {
@@ -22,5 +24,9 @@ export default function AdminRootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return children;
+  return (
+    <Suspense fallback={children}>
+      <RouteTransition>{children}</RouteTransition>
+    </Suspense>
+  );
 }

@@ -51,10 +51,6 @@ const LEGACY_COPY_REPLACEMENTS = new Map<string, string>([
   ["IT Since 2024", "Independent systems"],
   ["১০+ বছর", "স্বতন্ত্র সিস্টেম নির্মাণ"],
   [
-    "Ten+ years shipping custom multi-tenant SaaS architectures, auction & marketplace workflows, and 60fps Three.js / React Three Fiber web experiences from architecture to release.",
-    INDEPENDENT_VENTURE.summary,
-  ],
-  [
     "দশ বছরেরও বেশি সময় ধরে কাস্টম মাল্টি-টেন্যান্ট SaaS আর্কিটেকচার, অকশন ও মার্কেটপ্লেস ওয়ার্কফ্লো এবং ৬০ এফপিএস Three.js / React Three Fiber ওয়েব অভিজ্ঞতা নির্মাণ।",
     INDEPENDENT_VENTURE.summaryBn!,
   ],
@@ -73,10 +69,6 @@ const LEGACY_COPY_REPLACEMENTS = new Map<string, string>([
   [
     "প্রারম্ভিক সিস্টেম আর্কিটেকচার থেকে প্রোডাকশন ডিপ্লয়মেন্ট পর্যন্ত পূর্ণাঙ্গ ওয়েব অ্যাপ্লিকেশন, মাল্টি-টেন্যান্ট SaaS এবং ৬০ এফপিএস ইন্টারঅ্যাক্টিভ থ্রিডি ওয়েব সিস্টেম তৈরি করছি।",
     "২০২৪ সালে তথ্যপ্রযুক্তিতে প্রবেশের পর থেকে ফুল-স্ট্যাক ওয়েব ও অ্যাপ্লিকেশন, মাল্টি-টেন্যান্ট SaaS এবং ইন্টারঅ্যাক্টিভ থ্রিডি ওয়েব অভিজ্ঞতা তৈরি করছি।",
-  ],
-  [
-    "I began building for the web in December 2015, driven by curiosity about how visual structure and underlying code meet. Based in Dhaka, Bangladesh, I work across frontend craft and full-stack backend architecture so ideas ship as complete, dependable products.",
-    VERIFIED_STORY_CHAPTERS[0]!.bodyMd,
   ],
   ["Starting early, staying curious", VERIFIED_STORY_CHAPTERS[0]!.title],
   ["অল্প বয়সে শুরু, কৌতূহল ধরে রাখা", VERIFIED_STORY_CHAPTERS[0]!.titleBn!],
@@ -302,7 +294,7 @@ function backfillSiteConfigPayload(
       ),
       summaryBn:
         normalized.globalPresence.summaryBn ===
-        "সিনিয়র ফুল-স্ট্যাক ইঞ্জিনিয়ারিং, টেকনিক্যাল লিডারশিপ এবং বাছাইকৃত প্রোডাক্ট নির্মাণে রিমোট ও প্রজেক্ট-ভিত্তিক কাজের জন্য উন্মুক্ত।"
+        "সিনিয়র ফুল-স্ট্যাক ইঞ্জিনিয়ারিং, প্রযুক্তিগত নেতৃত্ব এবং বাছাইকৃত প্রোডাক্ট নির্মাণে রিমোট ও প্রজেক্ট-ভিত্তিক কাজের জন্য উন্মুক্ত।"
           ? base.globalPresence.summaryBn
           : backfillText(
               normalized.globalPresence.summaryBn,

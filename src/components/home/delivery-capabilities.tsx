@@ -21,7 +21,7 @@ interface PipelineStageSpec {
   summary: string;
   stack: string[];
   deliverables: string[];
-  shippedIn: string[];
+  usedIn: string[];
 }
 
 const DEFAULT_STAGES: readonly PipelineStageSpec[] = [
@@ -37,7 +37,7 @@ const DEFAULT_STAGES: readonly PipelineStageSpec[] = [
       "Semantic Glass & Surface CSS tokens supporting light/dark & multi-accent modes",
       "Keyboard-accessible navigation, dialog focus traps, and clean typography scale",
     ],
-    shippedIn: ["Fly With Safety", "DeSitudio Agency", "sahabulislamsifat.me"],
+    usedIn: ["Fly With Safety", "DeSitudio Agency", "sahabulislamsifat.me"],
   },
   {
     id: "motion-3d",
@@ -51,7 +51,7 @@ const DEFAULT_STAGES: readonly PipelineStageSpec[] = [
       "GPU-composited transform/opacity springs with reduced-motion safe fallbacks",
       "Synchronized scroll-driven camera chapters with 360° interactive orbit recovery",
     ],
-    shippedIn: ["Anticyber", "DeSitudio Agency", "Personal 3D Experiments"],
+    usedIn: ["Anticyber", "DeSitudio Agency", "Personal 3D Experiments"],
   },
   {
     id: "api-payments",
@@ -65,7 +65,7 @@ const DEFAULT_STAGES: readonly PipelineStageSpec[] = [
       "Server-verified SSLCommerz & Stripe webhook callbacks prior to booking state mutation",
       "Structured JSON error envelopes paired with traceable activity audit logging",
     ],
-    shippedIn: ["Fly With Safety", "Study Management System", "DeSitudio Agency"],
+    usedIn: ["Fly With Safety", "Study Management System", "DeSitudio Agency"],
   },
   {
     id: "identity-access",
@@ -79,7 +79,7 @@ const DEFAULT_STAGES: readonly PipelineStageSpec[] = [
       "Owner-allowlisted Google OAuth + HMAC-signed TOTP session step-up protection",
       "Tenant host isolation preventing cross-account reads in multi-tenant storefronts",
     ],
-    shippedIn: ["Fly With Safety", "Real-Estate Bidding SaaS", "Portfolio Control Plane"],
+    usedIn: ["Fly With Safety", "Real-Estate Bidding SaaS", "Portfolio Control Plane"],
   },
   {
     id: "data-storage",
@@ -93,7 +93,7 @@ const DEFAULT_STAGES: readonly PipelineStageSpec[] = [
       "Indexed Prisma relational modeling across projects, experiences, and analytics events",
       "Direct Cloudflare R2 presigned PUT + fallback server upload proxy with MIME guards",
     ],
-    shippedIn: ["Fly With Safety", "Portfolio Control Plane", "SoloBids"],
+    usedIn: ["Fly With Safety", "Portfolio Control Plane", "SoloBids"],
   },
   {
     id: "edge-cms",
@@ -107,7 +107,7 @@ const DEFAULT_STAGES: readonly PipelineStageSpec[] = [
       "Multi-route static prerendering with canonical SEO, OpenGraph, and JSON-LD schema",
       "Disciplined Git branching, deterministic TypeScript checks, and headless QA tooling",
     ],
-    shippedIn: ["sahabulislamsifat.me", "Anticyber", "Fly With Safety"],
+    usedIn: ["sahabulislamsifat.me", "Anticyber", "Fly With Safety"],
   },
 ];
 
@@ -199,6 +199,7 @@ export function DeliveryCapabilities({
       <div
         className="relative overflow-hidden rounded-sm border border-line bg-surface-solid p-4 shadow-raised sm:p-6"
         data-interactive-surface=""
+        data-spotlight=""
         data-reveal=""
       >
         <ArchitecturalCorners />
@@ -258,7 +259,8 @@ export function DeliveryCapabilities({
           transition={{ duration: reduceMotion ? 0 : 0.24, ease: "easeOut" }}
           role="tabpanel"
           data-interactive-surface=""
-          className="mt-5 grid grid-cols-1 gap-5 rounded-sm border border-line bg-[color-mix(in_srgb,var(--theme-paper)_60%,transparent)] p-4 sm:p-6 lg:grid-cols-12"
+          data-spotlight=""
+          className="mt-5 grid grid-cols-1 gap-5 rounded-sm border border-line bg-[color-mix(in_srgb,var(--theme-paper)_60%,transparent)] p-4 transition-colors duration-200 sm:p-6 lg:grid-cols-12"
         >
           <div className="space-y-4 lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2">
@@ -317,10 +319,10 @@ export function DeliveryCapabilities({
 
             <div className="border-t border-line pt-4">
               <MonoLabel tone="muted" className="block">
-                {messages.delivery.shippedInHeading}
+                {messages.delivery.usedInHeading}
               </MonoLabel>
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {activeStage.shippedIn.map((project) => (
+                {activeStage.usedIn.map((project) => (
                   <span
                     key={project}
                     className="rounded-xs border border-primary-text/25 bg-accent-soft px-2.5 py-1 font-mono text-[10.5px] text-primary-text"
