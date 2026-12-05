@@ -1,18 +1,14 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { motion } from "framer-motion";
-import { usePrefersReducedMotion } from "@/components/ui/portfolio-primitives";
-import type { TrafficBucket } from "@/lib/admin-analytics";
-import {
-  buildSplineAreaPath,
-  monotonePath,
-  niceAxisMax,
-} from "@/lib/traffic-chart-spline";
+import * as React from 'react';
+import { motion } from 'framer-motion';
+import { usePrefersReducedMotion } from '@/components/ui/portfolio-primitives';
+import type { TrafficBucket } from '@/lib/admin-analytics';
+import { buildSplineAreaPath, monotonePath, niceAxisMax } from '@/lib/traffic-chart-spline';
 
 interface TrafficAreaChartProps {
   series: TrafficBucket[];
-  viewMode: "chart" | "table";
+  viewMode: 'chart' | 'table';
   labels?: {
     bucket: string;
     views: string;
@@ -24,12 +20,12 @@ interface TrafficAreaChartProps {
 }
 
 const DEFAULT_LABELS = {
-  bucket: "Bucket (GMT+6)",
-  views: "Page views",
-  share: "Relative share",
-  noTraffic: "No PageView hits recorded in this window yet.",
-  privacyNote: "Anonymous cookie-free visits to public routes appear here cleanly.",
-  chartAria: "Traffic over time spline chart. Use left and right arrow keys to inspect points.",
+  bucket: 'Bucket (GMT+6)',
+  views: 'Page views',
+  share: 'Relative share',
+  noTraffic: 'No PageView hits recorded in this window yet.',
+  privacyNote: 'Anonymous cookie-free visits to public routes appear here cleanly.',
+  chartAria: 'Traffic over time spline chart. Use left and right arrow keys to inspect points.',
 };
 
 const SVG_WIDTH = 640;
@@ -38,7 +34,11 @@ const PAD_X = 12;
 const PAD_TOP = 16;
 const PAD_BOTTOM = 14;
 
-export function TrafficAreaChart({ series, viewMode, labels = DEFAULT_LABELS }: TrafficAreaChartProps) {
+export function TrafficAreaChart({
+  series,
+  viewMode,
+  labels = DEFAULT_LABELS,
+}: TrafficAreaChartProps) {
   const reducedMotion = usePrefersReducedMotion();
   const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null);
   const [focusedIdx, setFocusedIdx] = React.useState<number | null>(null);
@@ -50,7 +50,7 @@ export function TrafficAreaChart({ series, viewMode, labels = DEFAULT_LABELS }: 
 
   React.useEffect(() => {
     const el = wrapRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
+    if (!el || typeof ResizeObserver === 'undefined') return;
     setCanvasWidth(el.getBoundingClientRect().width || 640);
     const observer = new ResizeObserver(([entry]) => {
       if (entry) setCanvasWidth(entry.contentRect.width);
@@ -59,10 +59,10 @@ export function TrafficAreaChart({ series, viewMode, labels = DEFAULT_LABELS }: 
     return () => observer.disconnect();
   }, [viewMode]);
 
-  if (viewMode === "table") {
+  if (viewMode === 'table') {
     const maxViews = Math.max(1, ...series.map((s) => s.views));
     return (
-      <div className="max-h-[300px] overflow-auto rounded-sm border border-line bg-(--cms-well)">
+      <div className="max-h-[300px] overflow-auto rounded-xs border border-line bg-(--cms-well)">
         <table className="w-full border-collapse text-left text-[13px] tabular-nums">
           <thead className="sticky top-0 border-b border-line bg-surface-solid text-[11.5px] text-muted-foreground">
             <tr>
@@ -100,7 +100,7 @@ export function TrafficAreaChart({ series, viewMode, labels = DEFAULT_LABELS }: 
                         className="cms-bar-fill"
                         style={
                           {
-                            "--cms-bar": bucket.views === 0 ? 0 : ratio,
+                            '--cms-bar': bucket.views === 0 ? 0 : ratio,
                           } as React.CSSProperties
                         }
                       />
@@ -119,12 +119,8 @@ export function TrafficAreaChart({ series, viewMode, labels = DEFAULT_LABELS }: 
   if (series.length === 0 || totalViews === 0) {
     return (
       <div className="cms-nested flex h-[248px] flex-col items-center justify-center border-dashed p-6 text-center">
-        <p className="font-mono text-xs text-foreground">
-          {labels.noTraffic}
-        </p>
-        <p className="mt-1.5 max-w-sm text-xs text-muted-foreground">
-          {labels.privacyNote}
-        </p>
+        <p className="font-mono text-xs text-foreground">{labels.noTraffic}</p>
+        <p className="mt-1.5 max-w-sm text-xs text-muted-foreground">{labels.privacyNote}</p>
       </div>
     );
   }
@@ -156,7 +152,7 @@ export function TrafficAreaChart({ series, viewMode, labels = DEFAULT_LABELS }: 
   const crossPx = activeCoord ? (activeCoord.x / SVG_WIDTH) * canvasWidth : 0;
   const tooltipLeft = Math.max(
     4,
-    Math.min(canvasWidth - tooltipWidth - 4, crossPx - tooltipWidth / 2)
+    Math.min(canvasWidth - tooltipWidth - 4, crossPx - tooltipWidth / 2),
   );
 
   function updateFromPointer(clientX: number, el: HTMLDivElement) {
@@ -203,17 +199,13 @@ export function TrafficAreaChart({ series, viewMode, labels = DEFAULT_LABELS }: 
           onPointerLeave={() => setHoveredIdx(null)}
           onBlur={() => setFocusedIdx(null)}
           onKeyDown={(e) => {
-            if (e.key === "ArrowLeft") {
+            if (e.key === 'ArrowLeft') {
               e.preventDefault();
-              setFocusedIdx((curr) =>
-                curr === null ? last : Math.max(0, curr - 1)
-              );
-            } else if (e.key === "ArrowRight") {
+              setFocusedIdx((curr) => (curr === null ? last : Math.max(0, curr - 1)));
+            } else if (e.key === 'ArrowRight') {
               e.preventDefault();
-              setFocusedIdx((curr) =>
-                curr === null ? 0 : Math.min(last, curr + 1)
-              );
-            } else if (e.key === "Escape") {
+              setFocusedIdx((curr) => (curr === null ? 0 : Math.min(last, curr + 1)));
+            } else if (e.key === 'Escape') {
               setFocusedIdx(null);
               setHoveredIdx(null);
             }
@@ -233,9 +225,7 @@ export function TrafficAreaChart({ series, viewMode, labels = DEFAULT_LABELS }: 
               </div>
               <div className="mt-0.5 flex items-center justify-between font-mono font-semibold text-foreground tabular-nums">
                 <span>{labels.views}</span>
-                <span className="text-primary-text">
-                  {activeCoord.bucket.views}
-                </span>
+                <span className="text-primary-text">{activeCoord.bucket.views}</span>
               </div>
             </div>
           ) : null}
@@ -248,16 +238,8 @@ export function TrafficAreaChart({ series, viewMode, labels = DEFAULT_LABELS }: 
           >
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="0%"
-                  stopColor="var(--theme-accent)"
-                  stopOpacity="0.22"
-                />
-                <stop
-                  offset="100%"
-                  stopColor="var(--theme-accent)"
-                  stopOpacity="0"
-                />
+                <stop offset="0%" stopColor="var(--theme-accent)" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="var(--theme-accent)" stopOpacity="0" />
               </linearGradient>
               <clipPath id={clipId}>
                 <motion.rect
@@ -269,9 +251,7 @@ export function TrafficAreaChart({ series, viewMode, labels = DEFAULT_LABELS }: 
                   initial={reducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
                   animate={{ scaleX: 1 }}
                   transition={
-                    reducedMotion
-                      ? { duration: 0 }
-                      : { duration: 0.65, ease: [0.22, 1, 0.36, 1] }
+                    reducedMotion ? { duration: 0 } : { duration: 0.65, ease: [0.22, 1, 0.36, 1] }
                   }
                 />
               </clipPath>
@@ -285,16 +265,14 @@ export function TrafficAreaChart({ series, viewMode, labels = DEFAULT_LABELS }: 
                 y1={lineY}
                 y2={lineY}
                 stroke="currentColor"
-                strokeDasharray={idx === 2 ? undefined : "3 4"}
-                className={idx === 2 ? "text-line-strong" : "text-line"}
+                strokeDasharray={idx === 2 ? undefined : '3 4'}
+                className={idx === 2 ? 'text-line-strong' : 'text-line'}
                 vectorEffect="non-scaling-stroke"
               />
             ))}
 
             <g clipPath={reducedMotion ? undefined : `url(#${clipId})`}>
-              {areaPath ? (
-                <path d={areaPath} fill={`url(#${gradientId})`} />
-              ) : null}
+              {areaPath ? <path d={areaPath} fill={`url(#${gradientId})`} /> : null}
               {linePath ? (
                 <path
                   d={linePath}

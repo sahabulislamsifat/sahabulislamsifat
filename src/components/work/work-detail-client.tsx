@@ -1,28 +1,23 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import Image from "next/image";
-import * as React from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Lock } from "lucide-react";
-import { SpotlightCard } from "@/components/motion/home-motion";
-import { useLocale } from "@/components/providers/locale-provider";
-import { MarkdownProse } from "@/components/shared/markdown-prose";
-import { ReadingProgress } from "@/components/shared/reading-progress";
-import { buttonVariants } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import {
-  MonoLabel,
-  PageHeader,
-  PageShell,
-  TagList,
-} from "@/components/ui/portfolio-primitives";
-import { ProjectVisualFrame } from "@/components/work/project-media-and-links";
-import { StackAnatomy } from "@/components/work/stack-anatomy";
-import type { GitHubRepoStats } from "@/lib/github";
-import { pickLocalizedText } from "@/lib/i18n/localize";
-import { ARCHITECTURE_LAYERS, type ProjectCategory } from "@/lib/project-meta";
-import type { PublicProjectDetail } from "@/lib/public-pages-data";
-import { cn } from "@/lib/utils";
+import Link from 'next/link';
+import Image from 'next/image';
+import * as React from 'react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Lock } from 'lucide-react';
+import { SpotlightCard } from '@/components/motion/home-motion';
+import { useLocale } from '@/components/providers/locale-provider';
+import { MarkdownProse } from '@/components/shared/markdown-prose';
+import { ReadingProgress } from '@/components/shared/reading-progress';
+import { buttonVariants } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { MonoLabel, PageHeader, PageShell, TagList } from '@/components/ui/portfolio-primitives';
+import { ProjectVisualFrame } from '@/components/work/project-media-and-links';
+import { StackAnatomy } from '@/components/work/stack-anatomy';
+import type { GitHubRepoStats } from '@/lib/github';
+import { pickLocalizedText } from '@/lib/i18n/localize';
+import { ARCHITECTURE_LAYERS, type ProjectCategory } from '@/lib/project-meta';
+import type { PublicProjectDetail } from '@/lib/public-pages-data';
+import { cn } from '@/lib/utils';
 
 interface AdjacentProjectSummary {
   slug: string;
@@ -32,12 +27,12 @@ interface AdjacentProjectSummary {
 }
 
 const LAYER_LABELS_BN: Record<(typeof ARCHITECTURE_LAYERS)[number], string> = {
-  Interface: "ইন্টারফেস",
-  "Motion & 3D": "মোশন ও 3D",
-  API: "এপিআই",
-  Access: "অ্যাক্সেস",
-  Data: "ডেটা",
-  Release: "রিলিজ",
+  Interface: 'ইন্টারফেস',
+  'Motion & 3D': 'মোশন ও 3D',
+  API: 'এপিআই',
+  Access: 'অ্যাক্সেস',
+  Data: 'ডেটা',
+  Release: 'রিলিজ',
 };
 
 function splitStructuredSections(markdown: string): Array<{
@@ -45,7 +40,7 @@ function splitStructuredSections(markdown: string): Array<{
   body: string;
 }> {
   const sections: Array<{ heading: string; body: string }> = [];
-  const normalized = markdown.replace(/\r\n/g, "\n").trim();
+  const normalized = markdown.replace(/\r\n/g, '\n').trim();
   const matches = Array.from(normalized.matchAll(/^##\s+(.+)$/gm));
   if (matches.length === 0) return sections;
 
@@ -54,7 +49,7 @@ function splitStructuredSections(markdown: string): Array<{
     const next = matches[i + 1];
     const start = (current.index ?? 0) + current[0].length;
     const end = next ? (next.index ?? normalized.length) : normalized.length;
-    const heading = (current[1] ?? "").trim();
+    const heading = (current[1] ?? '').trim();
     const body = normalized.slice(start, end).trim();
     if (heading && body) {
       sections.push({ heading, body });
@@ -79,27 +74,17 @@ export function WorkDetailClient({
   repoStats?: GitHubRepoStats | null;
 }) {
   const { locale, messages } = useLocale();
-  const isBn = locale === "bn";
+  const isBn = locale === 'bn';
   const [activeGalleryImage, setActiveGalleryImage] = React.useState<string | null>(null);
 
   const title = pickLocalizedText(locale, project.title, project.titleBn);
   const tagline = pickLocalizedText(locale, project.tagline, project.taglineBn);
   const overview = pickLocalizedText(locale, project.overview, project.overviewBn);
   const role = pickLocalizedText(locale, project.role, project.roleBn);
-  const productType = pickLocalizedText(
-    locale,
-    project.productType,
-    project.productTypeBn
-  );
-  const caseStudyMd = pickLocalizedText(
-    locale,
-    project.caseStudyMd,
-    project.caseStudyMdBn
-  );
+  const productType = pickLocalizedText(locale, project.productType, project.productTypeBn);
+  const caseStudyMd = pickLocalizedText(locale, project.caseStudyMd, project.caseStudyMdBn);
 
-  const touchedSet = new Set(
-    project.layersTouched.map((item) => item.trim().toLowerCase())
-  );
+  const touchedSet = new Set(project.layersTouched.map((item) => item.trim().toLowerCase()));
   const structuredSections = splitStructuredSections(caseStudyMd);
 
   return (
@@ -121,8 +106,7 @@ export function WorkDetailClient({
             {productType}
           </span>
           <MonoLabel tone="muted" data-numeric="">
-            {String(projectIndex).padStart(2, "0")} /{" "}
-            {String(totalCount).padStart(2, "0")}
+            {String(projectIndex).padStart(2, '0')} / {String(totalCount).padStart(2, '0')}
           </MonoLabel>
         </div>
       </div>
@@ -140,7 +124,7 @@ export function WorkDetailClient({
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn(buttonVariants({ variant: "default", size: "sm" }), "max-lg:min-h-11")}
+              className={cn(buttonVariants({ variant: 'default', size: 'sm' }), 'max-lg:min-h-11')}
             >
               <span>{messages.workPage.visitLiveSite}</span>
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -152,7 +136,7 @@ export function WorkDetailClient({
               href={project.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-lg:min-h-11")}
+              className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'max-lg:min-h-11')}
             >
               <span>{messages.workPage.inspectSource}</span>
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -170,11 +154,7 @@ export function WorkDetailClient({
 
       {/* Hero Visual Frame & Layer Strip */}
       <section
-        aria-label={
-          isBn
-            ? `${title}-এর আর্কিটেকচার প্রদর্শনী`
-            : `${title} architecture visual`
-        }
+        aria-label={isBn ? `${title}-এর আর্কিটেকচার প্রদর্শনী` : `${title} architecture visual`}
         data-interactive-surface=""
         data-reveal=""
         className="space-y-4"
@@ -189,10 +169,10 @@ export function WorkDetailClient({
                 <span
                   key={layer}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-xs border px-2.5 py-1 font-mono text-[10.5px]",
+                    'inline-flex items-center gap-1.5 rounded-xs border px-2.5 py-1 font-mono text-[10.5px]',
                     active
-                      ? "border-primary-text/30 bg-accent-soft text-primary-text"
-                      : "border-dashed border-line bg-transparent text-muted-foreground"
+                      ? 'border-primary-text/30 bg-accent-soft text-primary-text'
+                      : 'border-dashed border-line bg-transparent text-muted-foreground',
                   )}
                 >
                   <span data-numeric="">0{index + 1}</span>
@@ -207,15 +187,25 @@ export function WorkDetailClient({
       </section>
 
       {project.galleryUrls.length > 0 ? (
-        <section className="mt-12 space-y-5" aria-labelledby="project-gallery-heading" data-reveal="">
+        <section
+          className="mt-12 space-y-5"
+          aria-labelledby="project-gallery-heading"
+          data-reveal=""
+        >
           <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
             <div>
-              <MonoLabel tone="accent">{isBn ? "প্রোডাক্ট ভিউ" : "PRODUCT VIEWS"}</MonoLabel>
-              <h2 id="project-gallery-heading" className="m-0 mt-2 text-[clamp(1.35rem,2.4vw,1.8rem)] font-semibold tracking-[-0.025em] text-foreground">
-                {isBn ? "ইন্টারফেস ও স্ক্রিনশট গ্যালারি" : "Interface & Screenshot Gallery"}
+              <MonoLabel tone="accent">{isBn ? 'প্রোডাক্ট ভিউ' : 'PRODUCT VIEWS'}</MonoLabel>
+              <h2
+                id="project-gallery-heading"
+                className="m-0 mt-2 text-[clamp(1.35rem,2.4vw,1.8rem)] font-semibold tracking-[-0.025em] text-foreground"
+              >
+                {isBn ? 'ইন্টারফেস ও স্ক্রিনশট গ্যালারি' : 'Interface & Screenshot Gallery'}
               </h2>
             </div>
-            <p className="m-0 font-mono text-[11px] text-muted-foreground">{project.galleryUrls.length} {isBn ? "টি ছবি" : project.galleryUrls.length === 1 ? "image" : "images"}</p>
+            <p className="m-0 font-mono text-[11px] text-muted-foreground">
+              {project.galleryUrls.length}{' '}
+              {isBn ? 'টি ছবি' : project.galleryUrls.length === 1 ? 'image' : 'images'}
+            </p>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {project.galleryUrls.map((url, index) => (
@@ -225,21 +215,46 @@ export function WorkDetailClient({
                 data-interactive-surface=""
                 data-reveal=""
                 onClick={() => setActiveGalleryImage(url)}
-                aria-label={isBn ? `ছবি ${index + 1} বড় করে দেখুন` : `View gallery image ${index + 1} full size`}
-                className="group min-w-0 overflow-hidden rounded-sm border border-line bg-surface-solid p-1.5 text-left shadow-raised transition-[border-color,transform] hover:border-primary-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-text motion-safe:hover:-translate-y-0.5"
+                aria-label={
+                  isBn
+                    ? `ছবি ${index + 1} বড় করে দেখুন`
+                    : `View gallery image ${index + 1} full size`
+                }
+                className="group min-w-0 overflow-hidden rounded-xs border border-line bg-surface-solid p-1.5 text-left shadow-raised transition-[border-color,transform] hover:border-primary-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-text motion-safe:hover:-translate-y-0.5"
               >
                 <span className="relative block aspect-[16/10] overflow-hidden rounded-xs bg-surface-raised">
-                  <Image src={url} alt={`${title} — ${isBn ? "স্ক্রিনশট" : "screenshot"} ${index + 1}`} fill sizes="(max-width: 640px) 100vw, 50vw" unoptimized className="rounded-xs object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.015]" />
+                  <Image
+                    src={url}
+                    alt={`${title} — ${isBn ? 'স্ক্রিনশট' : 'screenshot'} ${index + 1}`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, 50vw"
+                    unoptimized
+                    className="rounded-xs object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.015]"
+                  />
                 </span>
               </button>
             ))}
           </div>
-          <Dialog open={activeGalleryImage !== null} onOpenChange={(open) => { if (!open) setActiveGalleryImage(null); }}>
+          <Dialog
+            open={activeGalleryImage !== null}
+            onOpenChange={(open) => {
+              if (!open) setActiveGalleryImage(null);
+            }}
+          >
             <DialogContent className="max-w-6xl border-line bg-surface-solid p-3 sm:p-5">
-              <DialogTitle className="sr-only">{isBn ? "গ্যালারির ছবি" : "Gallery image"}</DialogTitle>
+              <DialogTitle className="sr-only">
+                {isBn ? 'গ্যালারির ছবি' : 'Gallery image'}
+              </DialogTitle>
               {activeGalleryImage ? (
                 <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xs bg-black">
-                  <Image src={activeGalleryImage} alt={`${title} ${isBn ? "স্ক্রিনশট" : "screenshot"}`} fill sizes="95vw" unoptimized className="rounded-xs object-contain" />
+                  <Image
+                    src={activeGalleryImage}
+                    alt={`${title} ${isBn ? 'স্ক্রিনশট' : 'screenshot'}`}
+                    fill
+                    sizes="95vw"
+                    unoptimized
+                    className="rounded-xs object-contain"
+                  />
                 </div>
               ) : null}
             </DialogContent>
@@ -250,7 +265,7 @@ export function WorkDetailClient({
       {/* Two-Column Case Study Body */}
       <div className="mt-14 grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:gap-12">
         {/* Sticky "At a glance" Spec Sidebar */}
-        <aside className="rounded-sm border border-line bg-surface-solid p-6 shadow-raised lg:sticky lg:top-[calc(var(--dock-space-top)+16px)]">
+        <aside className="rounded-xs border border-line bg-surface-solid p-6 shadow-raised lg:sticky lg:top-[calc(var(--dock-space-top)+16px)]">
           <MonoLabel tone="accent">{messages.workPage.atAGlance}</MonoLabel>
 
           <dl className="mt-5 space-y-4 text-[13.5px]">
@@ -258,7 +273,7 @@ export function WorkDetailClient({
               <dt className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">
                 {messages.workPage.roleLabel}
               </dt>
-                <dd className="mt-1 font-medium text-foreground [overflow-wrap:anywhere]">{role}</dd>
+              <dd className="mt-1 font-medium text-foreground [overflow-wrap:anywhere]">{role}</dd>
             </div>
 
             <div className="border-b border-line pb-3.5">
@@ -266,8 +281,7 @@ export function WorkDetailClient({
                 {messages.workPage.productTypeLabel}
               </dt>
               <dd className="mt-1 font-medium text-foreground [overflow-wrap:anywhere]">
-                {productType} ·{" "}
-                {messages.workPage.categoryLabels[project.category]}
+                {productType} · {messages.workPage.categoryLabels[project.category]}
               </dd>
             </div>
 
@@ -290,7 +304,7 @@ export function WorkDetailClient({
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-11 items-center justify-between gap-2 rounded-sm border border-line bg-surface-raised px-3 py-2 font-mono text-[12px] text-foreground transition-colors hover:border-line-strong hover:text-primary-text"
+                    className="flex min-h-11 items-center justify-between gap-2 rounded-xs border border-line bg-surface-raised px-3 py-2 font-mono text-[12px] text-foreground transition-colors hover:border-line-strong hover:text-primary-text"
                   >
                     <span>{messages.workPage.livePlatform}</span>
                     <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -302,7 +316,7 @@ export function WorkDetailClient({
                     href={project.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-11 items-center justify-between gap-2 rounded-sm border border-line bg-surface-raised px-3 py-2 font-mono text-[12px] text-foreground transition-colors hover:border-line-strong hover:text-primary-text"
+                    className="flex min-h-11 items-center justify-between gap-2 rounded-xs border border-line bg-surface-raised px-3 py-2 font-mono text-[12px] text-foreground transition-colors hover:border-line-strong hover:text-primary-text"
                   >
                     <span>{messages.workPage.openSourceRepo}</span>
                     <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -311,17 +325,17 @@ export function WorkDetailClient({
 
                 {repoStats ? (
                   <p className="font-mono text-[11px] text-primary-text tabular-nums">
-                    GitHub · {repoStats.stars} {messages.github.starsSuffix} ·{" "}
-                    {repoStats.forks} {messages.github.forksSuffix}
-                    {repoStats.language ? ` · ${repoStats.language}` : ""}
+                    GitHub · {repoStats.stars} {messages.github.starsSuffix} · {repoStats.forks}{' '}
+                    {messages.github.forksSuffix}
+                    {repoStats.language ? ` · ${repoStats.language}` : ''}
                   </p>
                 ) : null}
 
                 {!project.liveUrl && !project.repoUrl ? (
                   <p className="font-mono text-[11.5px] text-muted-foreground">
                     {isBn
-                      ? "সোর্স রিপোজিটরি এবং লাইভ ডিপ্লয়মেন্ট প্রাইভেট রাখা হয়েছে।"
-                      : "Source repository & live deployment remain private."}
+                      ? 'সোর্স রিপোজিটরি এবং লাইভ ডিপ্লয়মেন্ট প্রাইভেট রাখা হয়েছে।'
+                      : 'Source repository & live deployment remain private.'}
                   </p>
                 ) : null}
               </dd>
@@ -331,13 +345,13 @@ export function WorkDetailClient({
 
         {/* Right 4-Section Structured Architecture Breakdown & Stack Anatomy */}
         <div className="min-w-0 space-y-8">
-          <div className="rounded-sm border border-line bg-surface-solid p-5 shadow-raised md:p-6 lg:p-8" data-interactive-surface="" data-reveal="">
-            <MonoLabel tone="accent">
-              {isBn ? "সংক্ষিপ্ত সারসংক্ষেপ" : "Summary brief"}
-            </MonoLabel>
-            <p className="mt-3 text-[16px] leading-[1.72] text-foreground">
-              {overview}
-            </p>
+          <div
+            className="rounded-xs border border-line bg-surface-solid p-5 shadow-raised md:p-6 lg:p-8"
+            data-interactive-surface=""
+            data-reveal=""
+          >
+            <MonoLabel tone="accent">{isBn ? 'সংক্ষিপ্ত সারসংক্ষেপ' : 'Summary brief'}</MonoLabel>
+            <p className="mt-3 text-[16px] leading-[1.72] text-foreground">{overview}</p>
           </div>
 
           <StackAnatomy
@@ -347,17 +361,17 @@ export function WorkDetailClient({
           />
 
           {structuredSections.length > 0 ? (
-          <div className="space-y-5 [overflow-wrap:anywhere] [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_a]:[overflow-wrap:anywhere] [&_code]:[overflow-wrap:anywhere]">
+            <div className="space-y-5 [overflow-wrap:anywhere] [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_a]:[overflow-wrap:anywhere] [&_code]:[overflow-wrap:anywhere]">
               {structuredSections.map((sec, idx) => (
                 <article
                   key={`${sec.heading}-${idx}`}
                   data-interactive-surface=""
                   data-reveal=""
-                  className="rounded-sm border border-line bg-surface-solid p-6 shadow-raised sm:p-7"
+                  className="rounded-xs border border-line bg-surface-solid p-6 shadow-raised sm:p-7"
                 >
                   <div className="mb-4 flex items-center gap-2.5 border-b border-line pb-3">
                     <span className="rounded-xs bg-primary-soft px-2 py-0.5 font-mono text-[10.5px] font-semibold text-primary-text tabular-nums">
-                      {String(idx + 1).padStart(2, "0")}
+                      {String(idx + 1).padStart(2, '0')}
                     </span>
                     <h2 className="m-0 text-[1.15rem] font-semibold tracking-[-0.02em] text-foreground">
                       {sec.heading}
@@ -368,7 +382,10 @@ export function WorkDetailClient({
               ))}
             </div>
           ) : (
-            <article className="border-t border-line pt-10 [overflow-wrap:anywhere] [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_a]:[overflow-wrap:anywhere] [&_code]:[overflow-wrap:anywhere]" data-reveal="">
+            <article
+              className="border-t border-line pt-10 [overflow-wrap:anywhere] [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_a]:[overflow-wrap:anywhere] [&_code]:[overflow-wrap:anywhere]"
+              data-reveal=""
+            >
               <MarkdownProse content={caseStudyMd} />
             </article>
           )}
@@ -377,7 +394,7 @@ export function WorkDetailClient({
 
       {/* Bottom Case Study Switcher */}
       <nav
-        aria-label={isBn ? "পূর্ববর্তী ও পরবর্তী কেস স্টাডি" : "Adjacent case studies"}
+        aria-label={isBn ? 'পূর্ববর্তী ও পরবর্তী কেস স্টাডি' : 'Adjacent case studies'}
         className="mt-16 grid grid-cols-1 gap-4 border-t border-line pt-10 md:grid-cols-2"
       >
         {previousProject ? (
@@ -393,11 +410,7 @@ export function WorkDetailClient({
                 href={`/work/${previousProject.slug}`}
                 className="after:absolute after:inset-0 focus:outline-none"
               >
-                {pickLocalizedText(
-                  locale,
-                  previousProject.title,
-                  previousProject.titleBn
-                )}
+                {pickLocalizedText(locale, previousProject.title, previousProject.titleBn)}
               </Link>
             </h3>
             <p className="mt-1 font-mono text-[11px] text-muted-foreground">
@@ -421,11 +434,7 @@ export function WorkDetailClient({
                 href={`/work/${nextProject.slug}`}
                 className="after:absolute after:inset-0 focus:outline-none"
               >
-                {pickLocalizedText(
-                  locale,
-                  nextProject.title,
-                  nextProject.titleBn
-                )}
+                {pickLocalizedText(locale, nextProject.title, nextProject.titleBn)}
               </Link>
             </h3>
             <p className="mt-1 font-mono text-[11px] text-muted-foreground">

@@ -1,34 +1,21 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import {
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-} from "framer-motion";
+import * as React from 'react';
+import { animate, motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import {
   useHydrated,
   useMediaQuery,
   useOffscreenPause,
   usePointerFine,
   usePrefersReducedMotion,
-} from "@/components/ui/portfolio-primitives";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/portfolio-primitives';
+import { cn } from '@/lib/utils';
 
-export {
-  useHydrated,
-  useMediaQuery,
-  useOffscreenPause,
-  usePointerFine,
-  usePrefersReducedMotion,
-};
+export { useHydrated, useMediaQuery, useOffscreenPause, usePointerFine, usePrefersReducedMotion };
 
 export function prefersReducedMotion(): boolean {
   return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
 }
 
@@ -38,36 +25,32 @@ export function isInViewport(element: Element, bottomInset = 0): boolean {
   return rect.top < height - bottomInset && rect.bottom > 0;
 }
 
-export function useOnScreen(
-  ref: React.RefObject<Element | null>,
-  rootMargin = "80px"
-): boolean {
+export function useOnScreen(ref: React.RefObject<Element | null>, rootMargin = '80px'): boolean {
   const [visible, setVisible] = React.useState(false);
 
   React.useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    if (typeof IntersectionObserver === "undefined") {
+    if (typeof IntersectionObserver === 'undefined') {
       const timer = window.setTimeout(() => setVisible(true), 0);
       return () => window.clearTimeout(timer);
     }
 
     let intersecting = false;
-    const apply = () =>
-      setVisible(intersecting && document.visibilityState === "visible");
+    const apply = () => setVisible(intersecting && document.visibilityState === 'visible');
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         intersecting = entry?.isIntersecting ?? false;
         apply();
       },
-      { rootMargin }
+      { rootMargin },
     );
     observer.observe(element);
-    document.addEventListener("visibilitychange", apply);
+    document.addEventListener('visibilitychange', apply);
     return () => {
       observer.disconnect();
-      document.removeEventListener("visibilitychange", apply);
+      document.removeEventListener('visibilitychange', apply);
     };
   }, [ref, rootMargin]);
 
@@ -77,44 +60,44 @@ export function useOnScreen(
 export function wait(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal.aborted) {
-      reject(new DOMException("Aborted", "AbortError"));
+      reject(new DOMException('Aborted', 'AbortError'));
       return;
     }
     const timer = window.setTimeout(resolve, ms);
     signal.addEventListener(
-      "abort",
+      'abort',
       () => {
         window.clearTimeout(timer);
-        reject(new DOMException("Aborted", "AbortError"));
+        reject(new DOMException('Aborted', 'AbortError'));
       },
-      { once: true }
+      { once: true },
     );
   });
 }
 
 export function isAbort(error: unknown): boolean {
-  return error instanceof DOMException && error.name === "AbortError";
+  return error instanceof DOMException && error.name === 'AbortError';
 }
 
 export function useEnterViewportOnce(
   ref: React.RefObject<Element | null>,
   onEnter: (wasVisibleOnMount: boolean) => void | (() => void),
-  options: { rootMargin?: string; threshold?: number } = {}
+  options: { rootMargin?: string; threshold?: number } = {},
 ) {
-  const { rootMargin = "0px 0px -8% 0px", threshold = 0.01 } = options;
+  const { rootMargin = '0px 0px -8% 0px', threshold = 0.01 } = options;
 
   React.useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    if (typeof IntersectionObserver === "undefined") {
+    if (typeof IntersectionObserver === 'undefined') {
       const cleanup = onEnter(true);
-      return typeof cleanup === "function" ? cleanup : undefined;
+      return typeof cleanup === 'function' ? cleanup : undefined;
     }
 
     let cleanup: void | (() => void);
     if (isInViewport(element)) {
       cleanup = onEnter(true);
-      return typeof cleanup === "function" ? cleanup : undefined;
+      return typeof cleanup === 'function' ? cleanup : undefined;
     }
 
     const observer = new IntersectionObserver(
@@ -123,12 +106,12 @@ export function useEnterViewportOnce(
         observer.disconnect();
         cleanup = onEnter(false);
       },
-      { rootMargin, threshold }
+      { rootMargin, threshold },
     );
     observer.observe(element);
     return () => {
       observer.disconnect();
-      if (typeof cleanup === "function") cleanup();
+      if (typeof cleanup === 'function') cleanup();
     };
     // onEnter is read once per mount to mirror the external design reference entrance hooks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -146,20 +129,20 @@ export interface ParsedCount {
 export function parseCount(text: string): ParsedCount | null {
   const match = /^(\D*?)(\d[\d,]*(?:\.\d+)?)([\s\S]*)$/u.exec(text);
   if (!match) return null;
-  const [, prefix = "", digits = "", suffix = ""] = match;
-  const value = Number(digits.replaceAll(",", ""));
+  const [, prefix = '', digits = '', suffix = ''] = match;
+  const value = Number(digits.replaceAll(',', ''));
   if (!Number.isFinite(value)) return null;
   return {
     prefix,
     value,
-    decimals: digits.includes(".") ? (digits.split(".")[1]?.length ?? 0) : 0,
-    grouped: digits.includes(","),
+    decimals: digits.includes('.') ? (digits.split('.')[1]?.length ?? 0) : 0,
+    grouped: digits.includes(','),
     suffix,
   };
 }
 
 export function formatCount(parsed: ParsedCount, current: number): string {
-  const number = new Intl.NumberFormat("en-US", {
+  const number = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: parsed.decimals,
     maximumFractionDigits: parsed.decimals,
     useGrouping: parsed.grouped,
@@ -194,10 +177,7 @@ export function CountUp({
       duration,
       ease: [0.22, 1, 0.36, 1],
       onUpdate: (latest) => {
-        setText(
-          live,
-          formatCount(parsed, parsed.decimals ? latest : Math.round(latest))
-        );
+        setText(live, formatCount(parsed, parsed.decimals ? latest : Math.round(latest)));
       },
       onComplete: () => {
         setText(live, value);
@@ -210,19 +190,11 @@ export function CountUp({
   });
 
   return (
-    <span
-      ref={rootRef}
-      data-slot="count-up"
-      className={cn("inline-grid tabular-nums", className)}
-    >
+    <span ref={rootRef} data-slot="count-up" className={cn('inline-grid tabular-nums', className)}>
       <span aria-hidden="true" className="invisible col-start-1 row-start-1">
         {value}
       </span>
-      <span
-        ref={liveRef}
-        aria-hidden="true"
-        className="col-start-1 row-start-1"
-      >
+      <span ref={liveRef} aria-hidden="true" className="col-start-1 row-start-1">
         {value}
       </span>
       <span className="sr-only">{value}</span>
@@ -252,19 +224,16 @@ export function Magnetic({
   return (
     <motion.span
       data-slot="magnetic"
-      className={cn("inline-flex max-w-full", className)}
+      className={cn('inline-flex max-w-full', className)}
       style={{ x: springX, y: springY }}
       onPointerEnter={(event) => {
         rectRef.current = event.currentTarget.getBoundingClientRect();
       }}
       onPointerMove={(event) => {
-        if (reduceMotion || event.pointerType !== "mouse") return;
-        const rect =
-          rectRef.current ?? event.currentTarget.getBoundingClientRect();
+        if (reduceMotion || event.pointerType !== 'mouse') return;
+        const rect = rectRef.current ?? event.currentTarget.getBoundingClientRect();
         x.set(clamp((event.clientX - (rect.left + rect.width / 2)) * strength));
-        y.set(
-          clamp((event.clientY - (rect.top + rect.height / 2)) * strength)
-        );
+        y.set(clamp((event.clientY - (rect.top + rect.height / 2)) * strength));
       }}
       onPointerLeave={() => {
         rectRef.current = null;
@@ -280,29 +249,27 @@ export function Magnetic({
 export function useSpotlight(options: { size?: number } = {}) {
   const { size } = options;
   return {
-    "data-spotlight": "",
-    style: size
-      ? ({ "--spotlight-size": `${size}px` } as React.CSSProperties)
-      : undefined,
+    'data-spotlight': '',
+    style: size ? ({ '--spotlight-size': `${size}px` } as React.CSSProperties) : undefined,
   };
 }
 
 export type RevealTag =
-  | "div"
-  | "section"
-  | "article"
-  | "aside"
-  | "header"
-  | "footer"
-  | "figure"
-  | "li"
-  | "ul"
-  | "ol"
-  | "p"
-  | "span";
+  | 'div'
+  | 'section'
+  | 'article'
+  | 'aside'
+  | 'header'
+  | 'footer'
+  | 'figure'
+  | 'li'
+  | 'ul'
+  | 'ol'
+  | 'p'
+  | 'span';
 
 export function Reveal({
-  as = "div",
+  as = 'div',
   delay = 0,
   y,
   style,
@@ -312,13 +279,13 @@ export function Reveal({
   delay?: number;
   y?: number;
 }) {
-  const Tag = as as "div";
+  const Tag = as as 'div';
   return (
     <Tag
       style={
         {
-          ...(delay ? { "--reveal-delay": `${delay}ms` } : null),
-          ...(y !== undefined ? { "--reveal-y": `${y}px` } : null),
+          ...(delay ? { '--reveal-delay': `${delay}ms` } : null),
+          ...(y !== undefined ? { '--reveal-y': `${y}px` } : null),
           ...style,
         } as React.CSSProperties
       }
@@ -329,8 +296,8 @@ export function Reveal({
 }
 
 type SpotlightCardProps = React.HTMLAttributes<HTMLElement> & {
-  as?: "div" | "article" | "section" | "li" | "figure" | "aside";
-  variant?: "surface" | "tile" | "plain";
+  as?: 'div' | 'article' | 'section' | 'li' | 'figure' | 'aside';
+  variant?: 'surface' | 'tile' | 'plain';
   size?: number;
   ref?: React.Ref<HTMLElement>;
 };
@@ -342,7 +309,7 @@ export function rollingDigits(value: number, pad = 2): number[] | null {
   const width = Number.isFinite(pad) && pad > 0 ? Math.floor(pad) : 0;
   const raw = String(value);
   if (!/^\d+$/.test(raw)) return null;
-  const text = raw.padStart(width, "0");
+  const text = raw.padStart(width, '0');
   return Array.from(text, (digit) => Number(digit));
 }
 
@@ -365,16 +332,16 @@ export function RollingNumber({
       </span>
     );
   }
-  const text = digits.join("");
+  const text = digits.join('');
   return (
-    <span data-slot="rolling-number" className={cn("rolling-number", className)}>
+    <span data-slot="rolling-number" className={cn('rolling-number', className)}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true" className="rolling-number__digits">
         {digits.map((digit, index) => (
           <span
             key={digits.length - 1 - index}
             className="rolling-number__col"
-            style={{ "--d": digit } as React.CSSProperties}
+            style={{ '--d': digit } as React.CSSProperties}
           >
             <span className="rolling-number__strip">
               {DIGIT_STRIP.map((n) => (
@@ -400,22 +367,22 @@ export function useStuckAttribute(ref: React.RefObject<HTMLElement | null>) {
       const style = getComputedStyle(element);
       const top = Number.parseFloat(style.top);
       const stuck =
-        style.position === "sticky" &&
+        style.position === 'sticky' &&
         Number.isFinite(top) &&
         Math.abs(element.getBoundingClientRect().top - top) < 1 &&
         window.scrollY > 0;
-      element.toggleAttribute("data-stuck", stuck);
+      element.toggleAttribute('data-stuck', stuck);
     };
     const schedule = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
     };
     update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
     return () => {
       window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
     };
   }, [ref]);
 }
@@ -424,7 +391,7 @@ export function usePointerTilt<T extends HTMLElement = HTMLElement>() {
   const frameRef = React.useRef(0);
   return {
     onPointerMove(event: React.PointerEvent<T>) {
-      if (event.pointerType !== "mouse" || prefersReducedMotion()) return;
+      if (event.pointerType !== 'mouse' || prefersReducedMotion()) return;
       const element = event.currentTarget;
       const { clientX, clientY } = event;
       window.cancelAnimationFrame(frameRef.current);
@@ -433,20 +400,20 @@ export function usePointerTilt<T extends HTMLElement = HTMLElement>() {
         if (!rect.width || !rect.height) return;
         const x = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
         const y = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
-        element.style.setProperty("--pt-x", (x - 0.5).toFixed(3));
-        element.style.setProperty("--pt-y", (y - 0.5).toFixed(3));
-        element.style.setProperty("--pt-lx", `${(x * 100).toFixed(1)}%`);
-        element.style.setProperty("--pt-ly", `${(y * 100).toFixed(1)}%`);
-        if (!element.hasAttribute("data-tilting")) {
-          element.setAttribute("data-tilting", "");
+        element.style.setProperty('--pt-x', (x - 0.5).toFixed(3));
+        element.style.setProperty('--pt-y', (y - 0.5).toFixed(3));
+        element.style.setProperty('--pt-lx', `${(x * 100).toFixed(1)}%`);
+        element.style.setProperty('--pt-ly', `${(y * 100).toFixed(1)}%`);
+        if (!element.hasAttribute('data-tilting')) {
+          element.setAttribute('data-tilting', '');
         }
       });
     },
     onPointerLeave(event: React.PointerEvent<T>) {
       window.cancelAnimationFrame(frameRef.current);
       const element = event.currentTarget;
-      element.removeAttribute("data-tilting");
-      for (const name of ["--pt-x", "--pt-y", "--pt-lx", "--pt-ly"]) {
+      element.removeAttribute('data-tilting');
+      for (const name of ['--pt-x', '--pt-y', '--pt-lx', '--pt-ly']) {
         element.style.removeProperty(name);
       }
     },
@@ -454,7 +421,7 @@ export function usePointerTilt<T extends HTMLElement = HTMLElement>() {
 }
 
 export function Stagger({
-  as = "div",
+  as = 'div',
   delay = 0,
   y,
   step = 55,
@@ -466,14 +433,14 @@ export function Stagger({
   y?: number;
   step?: number;
 }) {
-  const Tag = as as "div";
+  const Tag = as as 'div';
   return (
     <Tag
       style={
         {
-          "--stagger-step": `${step}ms`,
-          ...(delay ? { "--reveal-delay": `${delay}ms` } : null),
-          ...(y !== undefined ? { "--reveal-y": `${y}px` } : null),
+          '--stagger-step': `${step}ms`,
+          ...(delay ? { '--reveal-delay': `${delay}ms` } : null),
+          ...(y !== undefined ? { '--reveal-y': `${y}px` } : null),
           ...style,
         } as React.CSSProperties
       }
@@ -483,8 +450,8 @@ export function Stagger({
 }
 
 export function SpotlightCard({
-  as = "div",
-  variant = "surface",
+  as = 'div',
+  variant = 'surface',
   size,
   className,
   style,
@@ -492,7 +459,7 @@ export function SpotlightCard({
   ...props
 }: SpotlightCardProps) {
   const spotlight = useSpotlight({ size });
-  const Tag = as as "div";
+  const Tag = as as 'div';
   return (
     <Tag
       data-slot="spotlight-card"
@@ -503,11 +470,11 @@ export function SpotlightCard({
       data-spotlight=""
       style={{ ...spotlight.style, ...style }}
       className={cn(
-        variant === "surface" &&
-          "min-w-0 rounded-sm border border-line bg-surface-solid shadow-raised transition-[border-color] duration-200 ease-trace",
-        variant === "tile" &&
-          "min-w-0 rounded-sm border border-line bg-surface-solid shadow-raised transition-[border-color] duration-200 ease-trace",
-        className
+        variant === 'surface' &&
+          'min-w-0 rounded-xs border border-line bg-surface-solid shadow-raised transition-[border-color] duration-200 ease-trace',
+        variant === 'tile' &&
+          'min-w-0 rounded-xs border border-line bg-surface-solid shadow-raised transition-[border-color] duration-200 ease-trace',
+        className,
       )}
     />
   );

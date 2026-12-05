@@ -1,19 +1,19 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import Link from "next/link";
-import { Check, Copy } from "lucide-react";
-import { Monogram } from "@/components/chrome/chrome-icons";
-import { DeferredHeroStack } from "@/components/home/deferred-hero-stack";
-import { splitHeadline } from "@/components/home/stack-trace-data";
-import { Magnetic } from "@/components/motion/home-motion";
-import { useHydratedLocale } from "@/components/providers/locale-provider";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { AnimatedNumber } from "@/components/ui/animated-number";
-import { MonoLabel } from "@/components/ui/portfolio-primitives";
-import { pickLocalizedText } from "@/lib/i18n/localize";
-import type { SiteConfigPayload } from "@/lib/validations";
-import { cn } from "@/lib/utils";
+import * as React from 'react';
+import Link from 'next/link';
+import { Check, Copy } from 'lucide-react';
+import { Monogram } from '@/components/chrome/chrome-icons';
+import { DeferredHeroStack } from '@/components/home/deferred-hero-stack';
+import { splitHeadline } from '@/components/home/stack-trace-data';
+import { Magnetic } from '@/components/motion/home-motion';
+import { useHydratedLocale } from '@/components/providers/locale-provider';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { AnimatedNumber } from '@/components/ui/animated-number';
+import { MonoLabel } from '@/components/ui/portfolio-primitives';
+import { pickLocalizedText } from '@/lib/i18n/localize';
+import type { SiteConfigPayload } from '@/lib/validations';
+import { cn } from '@/lib/utils';
 
 interface HeroSectionProps {
   siteConfig: SiteConfigPayload;
@@ -24,11 +24,11 @@ function Headline({ title }: { title: string }) {
 
   return (
     <>
-      {lead.join(" ")}
+      {lead.join(' ')}
       {accent.length > 0 ? (
         <>
-          {" "}
-          <span className="text-accent-gradient">{accent.join(" ")}</span>
+          {' '}
+          <span className="text-accent-gradient">{accent.join(' ')}</span>
         </>
       ) : null}
     </>
@@ -38,33 +38,28 @@ function Headline({ title }: { title: string }) {
 export function HeroSection({ siteConfig }: HeroSectionProps) {
   const { identity, hero, stackLayers, contact, bilingualOverrides } = siteConfig;
   const { locale, messages } = useHydratedLocale();
-  const isBn = locale === "bn";
+  const isBn = locale === 'bn';
   const displayHeadline = isBn
     ? bilingualOverrides?.heroHeadlineBn?.trim() ||
-      (hero.headline ===
-      "Full-stack architecture built for [reliability at production scale.]"
-        ? "স্কেলযোগ্য [ফুল-স্ট্যাক ওয়েব, অ্যাপ ও এআই-ফার্স্ট সফটওয়্যার।]"
+      (hero.headline === 'Full-stack architecture built for [reliability at production scale.]'
+        ? 'স্কেলযোগ্য [ফুল-স্ট্যাক ওয়েব, অ্যাপ ও এআই-ফার্স্ট সফটওয়্যার।]'
         : hero.headline)
     : hero.headline;
   const displaySubheadline = isBn
     ? bilingualOverrides?.heroSubheadlineBn?.trim() ||
-      (hero.subheadline.startsWith("Partner & Technical Development Lead")
+      (hero.subheadline.startsWith('Partner & Technical Development Lead')
         ? messages.hero.defaultSubheadline
         : hero.subheadline)
     : hero.subheadline;
   const displayTitle = isBn
     ? bilingualOverrides?.identityTitleBn?.trim() ||
-      (identity.title.includes("Full-Stack")
-        ? messages.hero.defaultTitle
-        : identity.title)
+      (identity.title.includes('Full-Stack') ? messages.hero.defaultTitle : identity.title)
     : identity.title;
   const displayPrimaryCta = isBn
-    ? bilingualOverrides?.heroPrimaryCtaBn?.trim() ||
-      messages.hero.defaultPrimaryCta
-    : hero.primaryCtaLabel || messages.hero.defaultPrimaryCta;
+    ? bilingualOverrides?.heroPrimaryCtaBn?.trim() || 'আমার কাজ দেখুন'
+    : hero.primaryCtaLabel || 'View My Work';
   const displaySecondaryCta = isBn
-    ? bilingualOverrides?.heroSecondaryCtaBn?.trim() ||
-      messages.hero.defaultSecondaryCta
+    ? bilingualOverrides?.heroSecondaryCtaBn?.trim() || messages.hero.defaultSecondaryCta
     : hero.secondaryCtaLabel || messages.hero.defaultSecondaryCta;
 
   const [copiedEmail, setCopiedEmail] = React.useState(false);
@@ -111,11 +106,16 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
               className="size-10 rounded-xs text-[13px] sm:size-12 sm:text-[14px]"
             />
             <div className="grid min-w-0 gap-0.5 leading-tight">
-              <MonoLabel tone="accent" className="text-[9px] leading-snug tracking-[0.1em] sm:truncate sm:text-[10.5px] sm:tracking-[0.14em]">
+              <MonoLabel
+                tone="accent"
+                className="text-[9px] leading-snug tracking-widest sm:truncate sm:text-[10.5px] sm:tracking-[0.14em]"
+              >
                 {isBn
-                  ? bilingualOverrides?.heroEyebrowBn?.trim() ||
-                    messages.hero.eyebrow
-                  : "00 // " + identity.fullName.toUpperCase() + " · " + messages.chrome.dhakaCity.toUpperCase()}
+                  ? bilingualOverrides?.heroEyebrowBn?.trim() || messages.hero.eyebrow
+                  : '00 // ' +
+                    identity.fullName.toUpperCase() +
+                    ' · ' +
+                    messages.chrome.dhakaCity.toUpperCase()}
               </MonoLabel>
               <span className="text-[12.5px] leading-snug font-medium text-foreground sm:truncate sm:text-[14px]">
                 {displayTitle}
@@ -139,8 +139,8 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
               <Link
                 href="#work"
                 className={cn(
-                  buttonVariants({ variant: "default", size: "lg" }),
-                  "min-h-11 gap-2 max-lg:w-full max-lg:justify-center max-lg:px-2 max-lg:text-[12px]"
+                  buttonVariants({ variant: 'default', size: 'lg' }),
+                  'gap-1.5 max-lg:h-9 max-lg:min-h-9 max-sm:h-10 max-sm:min-h-10 max-lg:w-full max-lg:justify-center max-sm:px-3.5 max-sm:text-[13px] max-sm:whitespace-nowrap',
                 )}
               >
                 <span>{displayPrimaryCta}</span>
@@ -156,8 +156,8 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
               size="lg"
               onClick={handleCopyEmail}
               className={cn(
-                "min-h-11 gap-2 max-lg:w-full max-lg:justify-center max-lg:px-2 max-lg:text-[12px]",
-                copiedEmail && "border-primary text-foreground"
+                'gap-1.5 max-lg:h-9 max-lg:min-h-9 max-sm:h-10 max-sm:min-h-10 max-lg:w-full max-lg:justify-center max-sm:px-3.5 max-sm:text-[13px] max-sm:whitespace-nowrap',
+                copiedEmail && 'border-primary text-foreground',
               )}
             >
               {copiedEmail ? (
@@ -165,11 +165,7 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
               ) : (
                 <Copy className="size-3.5 text-muted-foreground" />
               )}
-              <span>
-                {copiedEmail
-                  ? messages.hero.copiedEmail
-                  : displaySecondaryCta}
-              </span>
+              <span>{copiedEmail ? messages.hero.copiedEmail : displaySecondaryCta}</span>
             </Button>
 
             <Link
@@ -182,7 +178,7 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
           </div>
 
           {/* Dynamic Verified Engineering Metric Strip */}
-          <dl className="mt-6 grid grid-cols-2 overflow-hidden rounded-sm border border-line bg-surface-translucent sm:grid-cols-3 lg:mt-8">
+          <dl className="mt-6 grid grid-cols-2 overflow-hidden rounded-xs border border-line bg-surface-translucent sm:grid-cols-3 lg:mt-8">
             {hero.metrics.slice(0, 3).map((metric, idx, list) => {
               const localizedLabel = pickLocalizedText(
                 locale,
@@ -192,43 +188,35 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
                     ? messages.hero.defaultMetricsLabels[
                         metric.label as keyof typeof messages.hero.defaultMetricsLabels
                       ]
-                    : null)
+                    : null),
               );
-              const localizedValue = pickLocalizedText(
-                locale,
-                metric.value,
-                metric.valueBn
-              );
-              const localizedDetail = pickLocalizedText(
-                locale,
-                metric.detail,
-                metric.detailBn
-              );
+              const localizedValue = pickLocalizedText(locale, metric.value, metric.valueBn);
+              const localizedDetail = pickLocalizedText(locale, metric.detail, metric.detailBn);
               return (
                 <div
                   key={`${metric.label}-${idx}`}
                   className={cn(
-                    "p-3",
-                    idx < 2 && "border-b border-line sm:border-b-0",
-                    idx % 2 === 0 && "max-sm:border-r max-sm:border-line",
-                    idx < list.length - 1 && "sm:border-r sm:border-line"
+                    'p-3',
+                    idx < 2 && 'border-b border-line sm:border-b-0',
+                    idx % 2 === 0 && 'max-sm:border-r max-sm:border-line',
+                    idx < list.length - 1 && 'sm:border-r sm:border-line',
                   )}
                 >
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+                  <dt className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                     {localizedLabel}
                   </dt>
                   <dd className="m-0 mt-1 text-[14px] font-semibold tracking-tight text-foreground">
                     <span>
                       <AnimatedNumber
                         value={localizedValue}
-                        locale={locale === "bn" ? "bn-BD" : "en-US"}
+                        locale={locale === 'bn' ? 'bn-BD' : 'en-US'}
                       />
                     </span>
                     {localizedDetail ? (
                       <span className="mt-0.5 block text-[11px] font-normal text-ink-soft">
                         <AnimatedNumber
                           value={localizedDetail}
-                          locale={locale === "bn" ? "bn-BD" : "en-US"}
+                          locale={locale === 'bn' ? 'bn-BD' : 'en-US'}
                         />
                       </span>
                     ) : null}
@@ -239,7 +227,7 @@ export function HeroSection({ siteConfig }: HeroSectionProps) {
           </dl>
         </div>
 
-        <div className="hidden min-w-0 w-full max-lg:mx-auto max-lg:max-w-[580px] lg:block">
+        <div className="hidden min-w-0 w-full max-lg:mx-auto max-lg:max-w-145 lg:block">
           <DeferredHeroStack layers={stackLayers} />
         </div>
       </div>

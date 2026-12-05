@@ -1398,24 +1398,28 @@ html[data-xray] body {
   animation: modal-backdrop-exit 180ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
-@keyframes mobile-panel-enter {
+@keyframes mobile-shutter-open {
   from {
-    opacity: 0;
-    transform: translate3d(0, -14px, 0) scale(0.97);
+    clip-path: inset(0 0 100% 0);
+    opacity: 0.95;
+    transform: translate3d(0, -10px, 0);
   }
   to {
+    clip-path: inset(0 0 0% 0);
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
-@keyframes mobile-panel-exit {
+@keyframes mobile-shutter-close {
   from {
+    clip-path: inset(0 0 0% 0);
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    opacity: 0;
-    transform: translate3d(0, -14px, 0) scale(0.97);
+    clip-path: inset(0 0 100% 0);
+    opacity: 0.95;
+    transform: translate3d(0, -10px, 0);
   }
 }
 [data-slot="mobile-menu-backdrop"][data-state="open"],
@@ -1433,41 +1437,41 @@ html[data-xray] body {
   }
   [data-slot="mobile-menu-panel"][data-state="open"],
   [data-slot="mobile-menu-panel"][data-open] {
-    animation: mobile-panel-enter 240ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    animation: mobile-shutter-open 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
   }
   [data-slot="mobile-menu-panel"][data-state="closed"],
   [data-slot="mobile-menu-panel"][data-closed] {
-    animation: mobile-panel-exit 180ms cubic-bezier(0.4, 0, 1, 1) both !important;
+    animation: mobile-shutter-close 210ms cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
   }
   [data-slot="mobile-menu-backdrop"][data-state="open"],
   [data-slot="mobile-menu-backdrop"][data-open] {
-    animation: modal-backdrop-enter 200ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    animation: modal-backdrop-enter 220ms ease-out both !important;
   }
   [data-slot="mobile-menu-backdrop"][data-state="closed"],
   [data-slot="mobile-menu-backdrop"][data-closed] {
-    animation: modal-backdrop-exit 200ms cubic-bezier(0.4, 0, 1, 1) both !important;
+    animation: modal-backdrop-exit 180ms ease-in both !important;
   }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 1023px) {
   [data-slot="command-palette"] {
     transform-origin: top center;
   }
   [data-slot="command-palette"][data-state="open"],
   [data-slot="command-palette"][data-open] {
-    animation: mobile-panel-enter 240ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    animation: mobile-shutter-open 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
   }
   [data-slot="command-palette"][data-state="closed"],
   [data-slot="command-palette"][data-closed] {
-    animation: mobile-panel-exit 180ms cubic-bezier(0.4, 0, 1, 1) both !important;
+    animation: mobile-shutter-close 210ms cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
   }
   [data-slot="command-palette-backdrop"][data-state="open"],
   [data-slot="command-palette-backdrop"][data-open] {
-    animation: modal-backdrop-enter 200ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    animation: modal-backdrop-enter 220ms ease-out both !important;
   }
   [data-slot="command-palette-backdrop"][data-state="closed"],
   [data-slot="command-palette-backdrop"][data-closed] {
-    animation: modal-backdrop-exit 200ms cubic-bezier(0.4, 0, 1, 1) both !important;
+    animation: modal-backdrop-exit 180ms ease-in both !important;
   }
 }
 
@@ -4290,9 +4294,9 @@ a.sd-depth-link:focus-visible .sd-depth-chapter {
   }
 
   .cms-rail-desktop {
-    margin: var(--cms-chrome-inset) 0 var(--cms-chrome-inset) var(--cms-chrome-inset);
-    border: 1px solid var(--cms-glass-rim);
-    border-radius: var(--cms-radius-panel);
+    margin: 0;
+    border: 0;
+    border-radius: 0;
   }
 
   .cms-rail-footer {
@@ -4700,4 +4704,34 @@ html[data-locale="bn"] .cms-root nav[data-slot="admin-workspaces"] button {
   display: none;
   width: 0;
   height: 0;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --text-display: clamp(2rem, 9vw, 3.5rem);
+  }
+
+  [data-slot="nav-dock"] [data-slot="dock-surface"] {
+    background-color: color-mix(in srgb, var(--theme-surface-solid) 96%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .cms-mobile-topbar {
+    background: var(--theme-surface-solid);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  [data-slot="mobile-menu-backdrop"],
+  [data-slot="command-palette-backdrop"],
+  [data-slot="mobile-menu-panel"],
+  [data-slot="command-palette"],
+  .cms-mobile-drawer-panel,
+  .cms-mobile-backdrop {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
 }

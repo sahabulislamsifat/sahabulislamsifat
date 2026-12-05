@@ -1,38 +1,24 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { useRouter } from "next/navigation";
-import {
-  ArrowUpRight,
-  Monitor,
-  Moon,
-  Palette,
-  Save,
-  Search,
-  Sun,
-  UploadCloud,
-} from "lucide-react";
-import { VisuallyHidden } from "radix-ui";
-import { useAdminWorkspace } from "@/components/admin/admin-workspace-context";
-import { useLocale } from "@/components/providers/locale-provider";
-import { useTheme } from "@/components/providers/theme-provider";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { ADMIN_FLAT_NAV_ITEMS } from "@/lib/admin-navigation";
-import { ACCENT_OPTIONS, type AccentId, type ThemeMode } from "@/lib/theme";
-import { cn } from "@/lib/utils";
+import * as React from 'react';
+import { useRouter } from 'next/navigation';
+import { ArrowUpRight, Monitor, Moon, Palette, Save, Search, Sun, UploadCloud } from 'lucide-react';
+import { VisuallyHidden } from 'radix-ui';
+import { useAdminWorkspace } from '@/components/admin/admin-workspace-context';
+import { useLocale } from '@/components/providers/locale-provider';
+import { useTheme } from '@/components/providers/theme-provider';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { ADMIN_FLAT_NAV_ITEMS } from '@/lib/admin-navigation';
+import { ACCENT_OPTIONS, type AccentId, type ThemeMode } from '@/lib/theme';
+import { cn } from '@/lib/utils';
 
 type QuickAction =
-  | { type: "route"; href: string }
-  | { type: "live" }
-  | { type: "save" }
-  | { type: "publish" }
-  | { type: "theme"; mode: ThemeMode }
-  | { type: "accent"; accent: AccentId };
+  | { type: 'route'; href: string }
+  | { type: 'live' }
+  | { type: 'save' }
+  | { type: 'publish' }
+  | { type: 'theme'; mode: ThemeMode }
+  | { type: 'accent'; accent: AccentId };
 
 interface QuickEntry {
   id: string;
@@ -56,7 +42,7 @@ export function AdminCommandPalette({
   const { messages } = useLocale();
   const text = messages.admin.commandPalette;
   const { themeMode, setThemeMode, accent, setAccent } = useTheme();
-  const [query, setQuery] = React.useState("");
+  const [query, setQuery] = React.useState('');
   const [selectedIndex, setSelectedIndex] = React.useState(0);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -70,7 +56,7 @@ export function AdminCommandPalette({
 
   function handleDialogOpenChange(nextOpen: boolean) {
     if (!nextOpen) {
-      setQuery("");
+      setQuery('');
       setSelectedIndex(0);
     }
     onOpenChange(nextOpen);
@@ -83,64 +69,64 @@ export function AdminCommandPalette({
       title: messages.admin.nav[item.navKey],
       subtitle: item.href,
       badge: item.href,
-      action: { type: "route", href: item.href },
+      action: { type: 'route', href: item.href },
     }));
 
     const actionEntries: QuickEntry[] = [
       ...(canSave && isDirty
         ? [
             {
-              id: "act-save",
+              id: 'act-save',
               group: text.actions,
               title: text.saveTitle,
               subtitle: text.saveDescription,
               badge: text.saveBadge,
-              action: { type: "save" } as const,
+              action: { type: 'save' } as const,
             },
           ]
         : []),
       {
-        id: "act-publish",
+        id: 'act-publish',
         group: text.actions,
         title: text.publishTitle,
         subtitle: text.publishDescription,
         badge: text.publishBadge,
-        action: { type: "publish" },
+        action: { type: 'publish' },
       },
       {
-        id: "act-live",
+        id: 'act-live',
         group: text.actions,
         title: text.portfolioTitle,
         subtitle: text.portfolioDescription,
-        badge: "/",
-        action: { type: "live" },
+        badge: '/',
+        action: { type: 'live' },
       },
     ];
 
     const appearanceEntries: QuickEntry[] = [
       {
-        id: "theme-dark",
+        id: 'theme-dark',
         group: text.appearance,
         title: text.themeDark,
         subtitle: text.appearanceDescription,
-        badge: themeMode === "dark" ? text.active : undefined,
-        action: { type: "theme", mode: "dark" },
+        badge: themeMode === 'dark' ? text.active : undefined,
+        action: { type: 'theme', mode: 'dark' },
       },
       {
-        id: "theme-light",
+        id: 'theme-light',
         group: text.appearance,
         title: text.themeLight,
         subtitle: text.lightDescription,
-        badge: themeMode === "light" ? text.active : undefined,
-        action: { type: "theme", mode: "light" },
+        badge: themeMode === 'light' ? text.active : undefined,
+        action: { type: 'theme', mode: 'light' },
       },
       {
-        id: "theme-auto",
+        id: 'theme-auto',
         group: text.appearance,
         title: text.themeAuto,
         subtitle: text.autoDescription,
-        badge: themeMode === "auto" ? text.active : undefined,
-        action: { type: "theme", mode: "auto" },
+        badge: themeMode === 'auto' ? text.active : undefined,
+        action: { type: 'theme', mode: 'auto' },
       },
       ...ACCENT_OPTIONS.map((opt) => ({
         id: `acc-${opt.id}`,
@@ -149,7 +135,7 @@ export function AdminCommandPalette({
         subtitle: opt.swatch,
         badge: accent === opt.id ? text.active : undefined,
         swatch: opt.swatch,
-        action: { type: "accent", accent: opt.id } as const,
+        action: { type: 'accent', accent: opt.id } as const,
       })),
     ];
 
@@ -160,34 +146,33 @@ export function AdminCommandPalette({
     const q = query.trim().toLowerCase();
     if (!q) return entries;
     return entries.filter((entry) =>
-      `${entry.title} ${entry.subtitle} ${entry.group} ${entry.badge ?? ""}`
+      `${entry.title} ${entry.subtitle} ${entry.group} ${entry.badge ?? ''}`
         .toLowerCase()
-        .includes(q)
+        .includes(q),
     );
   }, [entries, query]);
 
-  const activeIdx =
-    filtered.length === 0 ? -1 : Math.min(selectedIndex, filtered.length - 1);
+  const activeIdx = filtered.length === 0 ? -1 : Math.min(selectedIndex, filtered.length - 1);
 
   async function executeEntry(action: QuickAction) {
     handleDialogOpenChange(false);
     switch (action.type) {
-      case "route":
+      case 'route':
         router.push(action.href);
         break;
-      case "live":
-        window.open("/", "_blank", "noopener,noreferrer");
+      case 'live':
+        window.open('/', '_blank', 'noopener,noreferrer');
         break;
-      case "save":
+      case 'save':
         await triggerSave();
         break;
-      case "publish":
+      case 'publish':
         await publishLive();
         break;
-      case "theme":
+      case 'theme':
         setThemeMode(action.mode);
         break;
-      case "accent":
+      case 'accent':
         setAccent(action.accent);
         break;
     }
@@ -195,15 +180,13 @@ export function AdminCommandPalette({
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (filtered.length === 0) return;
-    if (event.key === "ArrowDown") {
+    if (event.key === 'ArrowDown') {
       event.preventDefault();
       setSelectedIndex((prev) => (prev + 1) % filtered.length);
-    } else if (event.key === "ArrowUp") {
+    } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      setSelectedIndex(
-        (prev) => (prev - 1 + filtered.length) % filtered.length
-      );
-    } else if (event.key === "Enter" && activeIdx >= 0) {
+      setSelectedIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+    } else if (event.key === 'Enter' && activeIdx >= 0) {
       event.preventDefault();
       void executeEntry(filtered[activeIdx].action);
     }
@@ -214,7 +197,7 @@ export function AdminCommandPalette({
       <DialogContent
         showCloseButton={false}
         onOpenAutoFocus={(event) => event.preventDefault()}
-        className="cms-glass w-full max-w-[calc(100%-1.5rem)] gap-0 overflow-hidden rounded-sm border p-0 sm:max-w-[560px]"
+        className="cms-glass w-full max-w-[calc(100%-1.5rem)] gap-0 overflow-hidden rounded-xs border p-0 sm:max-w-[560px]"
       >
         <VisuallyHidden.Root>
           <DialogTitle>{text.title}</DialogTitle>
@@ -254,10 +237,10 @@ export function AdminCommandPalette({
                     onMouseEnter={() => setSelectedIndex(idx)}
                     onClick={() => void executeEntry(entry.action)}
                     className={cn(
-                      "flex w-full items-center justify-between gap-3 rounded-sm px-3 py-2 text-left transition-colors focus:outline-none",
+                      'flex w-full items-center justify-between gap-3 rounded-xs px-3 py-2 text-left transition-colors focus:outline-none',
                       isSelected
-                        ? "bg-[color-mix(in_srgb,var(--theme-accent)_12%,transparent)] text-foreground"
-                        : "text-ink-soft hover:bg-[color-mix(in_srgb,var(--theme-ink)_5%,transparent)] hover:text-foreground"
+                        ? 'bg-[color-mix(in_srgb,var(--theme-accent)_12%,transparent)] text-foreground'
+                        : 'text-ink-soft hover:bg-[color-mix(in_srgb,var(--theme-ink)_5%,transparent)] hover:text-foreground',
                     )}
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
@@ -267,19 +250,17 @@ export function AdminCommandPalette({
                           className="size-3 shrink-0 rounded-xs border border-white/20"
                           style={{ backgroundColor: entry.swatch }}
                         />
-                      ) : entry.action.type === "publish" ? (
+                      ) : entry.action.type === 'publish' ? (
                         <UploadCloud className="size-3.5 shrink-0 text-primary-text" />
-                      ) : entry.action.type === "save" ? (
+                      ) : entry.action.type === 'save' ? (
                         <Save className="size-3.5 shrink-0 text-primary-text" />
-                      ) : entry.action.type === "live" ? (
+                      ) : entry.action.type === 'live' ? (
                         <ArrowUpRight className="size-3.5 shrink-0 text-primary-text" />
-                      ) : entry.action.type === "theme" &&
-                        entry.action.mode === "dark" ? (
+                      ) : entry.action.type === 'theme' && entry.action.mode === 'dark' ? (
                         <Moon className="size-3.5 shrink-0 text-muted-foreground" />
-                      ) : entry.action.type === "theme" &&
-                        entry.action.mode === "light" ? (
+                      ) : entry.action.type === 'theme' && entry.action.mode === 'light' ? (
                         <Sun className="size-3.5 shrink-0 text-muted-foreground" />
-                      ) : entry.action.type === "theme" ? (
+                      ) : entry.action.type === 'theme' ? (
                         <Monitor className="size-3.5 shrink-0 text-muted-foreground" />
                       ) : (
                         <Palette className="size-3.5 shrink-0 text-muted-foreground" />

@@ -17,12 +17,9 @@ export default function CaseStudyLoading() {
 
       {/* Metadata Rail + Prose Blocks */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="space-y-3 rounded-sm border border-line bg-surface-solid/45 p-5 lg:col-span-4">
+        <div className="space-y-3 rounded-xs border border-line bg-surface-solid/45 p-5 lg:col-span-4">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-10 animate-pulse rounded-xs bg-surface-solid/70"
-            />
+            <div key={i} className="h-10 animate-pulse rounded-xs bg-surface-solid/70" />
           ))}
         </div>
 
@@ -30,7 +27,7 @@ export default function CaseStudyLoading() {
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="h-32 animate-pulse rounded-sm border border-line bg-surface-solid/50"
+              className="h-32 animate-pulse rounded-xs border border-line bg-surface-solid/50"
             />
           ))}
         </div>

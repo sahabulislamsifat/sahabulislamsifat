@@ -1,16 +1,7 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import {
-  ArrowDown,
-  ArrowUp,
-  Loader2,
-  Plus,
-  RotateCcw,
-  Save,
-  Terminal,
-  Trash2,
-} from "lucide-react";
+import * as React from 'react';
+import { ArrowDown, ArrowUp, Loader2, Plus, RotateCcw, Save, Terminal, Trash2 } from 'lucide-react';
 import {
   ADMIN_SELECT_CLASS,
   AdminCopyText,
@@ -18,22 +9,19 @@ import {
   AdminFrostedCard,
   AdminNestedWell,
   AdminWorkspaceHeader,
-} from "@/components/admin/admin-ui";
-import { useAdminWorkspace } from "@/components/admin/admin-workspace-context";
-import { useLocale } from "@/components/providers/locale-provider";
-import {
-  BilingualInput,
-  BilingualTextarea,
-} from "@/components/admin/bilingual-field";
-import { BiographyEditorCard } from "@/components/admin/biography-editor";
-import { TotpManagerCard } from "@/components/admin/totp-manager-card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
-import { adminFetch } from "@/lib/admin-fetch";
-import { cn } from "@/lib/utils";
-import type { SiteConfigPayload } from "@/lib/validations";
+} from '@/components/admin/admin-ui';
+import { useAdminWorkspace } from '@/components/admin/admin-workspace-context';
+import { useLocale } from '@/components/providers/locale-provider';
+import { BilingualInput, BilingualTextarea } from '@/components/admin/bilingual-field';
+import { BiographyEditorCard } from '@/components/admin/biography-editor';
+import { TotpManagerCard } from '@/components/admin/totp-manager-card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import { adminFetch } from '@/lib/admin-fetch';
+import { cn } from '@/lib/utils';
+import type { SiteConfigPayload } from '@/lib/validations';
 
 export interface MediaOption {
   id: string;
@@ -62,7 +50,7 @@ interface SiteConfigApiResponse {
 
 function pickSectionSlice<K extends SiteSectionKey>(
   payload: SiteConfigPayload,
-  keys: readonly K[]
+  keys: readonly K[],
 ): Pick<SiteConfigPayload, K> {
   const result = {} as Pick<SiteConfigPayload, K>;
   for (const key of keys) {
@@ -74,46 +62,32 @@ function pickSectionSlice<K extends SiteSectionKey>(
 function useSiteConfigSectionsDraft<K extends SiteSectionKey>(
   keys: readonly K[],
   initialValue: Pick<SiteConfigPayload, K>,
-  successLabel: string
+  successLabel: string,
 ) {
-  const { applyRevisionUpdate, notify, registerEditorState } =
-    useAdminWorkspace();
-  const [savedSnapshot, setSavedSnapshot] = React.useState(() =>
-    JSON.stringify(initialValue)
-  );
-  const [state, setState] = React.useState<Pick<SiteConfigPayload, K>>(
-    initialValue
-  );
+  const { applyRevisionUpdate, notify, registerEditorState } = useAdminWorkspace();
+  const [savedSnapshot, setSavedSnapshot] = React.useState(() => JSON.stringify(initialValue));
+  const [state, setState] = React.useState<Pick<SiteConfigPayload, K>>(initialValue);
   const [saving, setSaving] = React.useState(false);
   const [reverting, setReverting] = React.useState(false);
 
   const isDirty = React.useMemo(
     () => JSON.stringify(state) !== savedSnapshot,
-    [savedSnapshot, state]
+    [savedSnapshot, state],
   );
 
-  const keysKey = keys.join("|");
-  const stableKeys = React.useMemo(
-    () => keysKey.split("|") as K[],
-    [keysKey]
-  );
+  const keysKey = keys.join('|');
+  const stableKeys = React.useMemo(() => keysKey.split('|') as K[], [keysKey]);
 
   const saveDraft = React.useCallback(async () => {
     setSaving(true);
     try {
-      const result = await adminFetch<SiteConfigApiResponse>(
-        "/api/admin/site-config",
-        {
-          method: "PATCH",
-          body: state,
-        }
-      );
+      const result = await adminFetch<SiteConfigApiResponse>('/api/admin/site-config', {
+        method: 'PATCH',
+        body: state,
+      });
 
       if (!result.ok || !result.data.draftPayload) {
-        notify(
-          "error",
-          result.ok ? `Failed to save ${successLabel}.` : result.error
-        );
+        notify('error', result.ok ? `Failed to save ${successLabel}.` : result.error);
         return;
       }
 
@@ -128,16 +102,16 @@ function useSiteConfigSectionsDraft<K extends SiteSectionKey>(
           hasUnpublished: data.hasUnpublished,
           publishedAt: data.publishedAt,
         },
-        data.draftPayload!.identity
+        data.draftPayload!.identity,
       );
       notify(
-        "success",
+        'success',
         data.hasUnpublished
-          ? `Saved ${successLabel} to Draft r${data.draftRevision ?? ""}.`
-          : `${successLabel} matches live snapshot — workspace auto-synced.`
+          ? `Saved ${successLabel} to Draft r${data.draftRevision ?? ''}.`
+          : `${successLabel} matches live snapshot — workspace auto-synced.`,
       );
     } catch {
-      notify("error", `Unexpected error while saving ${successLabel}.`);
+      notify('error', `Unexpected error while saving ${successLabel}.`);
     } finally {
       setSaving(false);
     }
@@ -150,18 +124,12 @@ function useSiteConfigSectionsDraft<K extends SiteSectionKey>(
       let latestMeta: SiteConfigApiResponse = {};
 
       for (const section of stableKeys) {
-        const result = await adminFetch<SiteConfigApiResponse>(
-          "/api/admin/site-config/discard",
-          {
-            method: "POST",
-            body: { section },
-          }
-        );
+        const result = await adminFetch<SiteConfigApiResponse>('/api/admin/site-config/discard', {
+          method: 'POST',
+          body: { section },
+        });
         if (!result.ok || !result.data.draftPayload) {
-          notify(
-            "error",
-            result.ok ? `Failed to revert ${successLabel}.` : result.error
-          );
+          notify('error', result.ok ? `Failed to revert ${successLabel}.` : result.error);
           return false;
         }
         latestPayload = result.data.draftPayload;
@@ -179,13 +147,16 @@ function useSiteConfigSectionsDraft<K extends SiteSectionKey>(
             hasUnpublished: latestMeta.hasUnpublished,
             publishedAt: latestMeta.publishedAt,
           },
-          latestPayload.identity
+          latestPayload.identity,
         );
-        notify("success", `Reverted ${successLabel} back to Live r${latestMeta.liveRevision ?? ""}.`);
+        notify(
+          'success',
+          `Reverted ${successLabel} back to Live r${latestMeta.liveRevision ?? ''}.`,
+        );
       }
       return true;
     } catch {
-      notify("error", `Network error while reverting ${successLabel}.`);
+      notify('error', `Network error while reverting ${successLabel}.`);
       return false;
     } finally {
       setReverting(false);
@@ -231,10 +202,8 @@ function EditorDraftActions({
   return (
     <div className="flex flex-wrap items-center gap-2">
       {confirming ? (
-        <div className="flex items-center gap-1.5 rounded-sm border border-destructive/40 bg-destructive/10 px-2.5 py-1">
-          <span className="text-[11px] font-medium text-destructive">
-            Revert section to Live?
-          </span>
+        <div className="flex items-center gap-1.5 rounded-xs border border-destructive/40 bg-destructive/10 px-2.5 py-1">
+          <span className="text-[11px] font-medium text-destructive">Revert section to Live?</span>
           <Button
             type="button"
             size="xs"
@@ -248,7 +217,7 @@ function EditorDraftActions({
                 <span>Reverting...</span>
               </>
             ) : (
-              "Confirm"
+              'Confirm'
             )}
           </Button>
           <Button
@@ -275,12 +244,8 @@ function EditorDraftActions({
       )}
 
       <Button type="submit" size="sm" disabled={!isDirty || saving}>
-        {saving ? (
-          <Loader2 className="size-3.5 animate-spin" />
-        ) : (
-          <Save className="size-3.5" />
-        )}
-        <span>{saving ? "Saving..." : "Save Draft"}</span>
+        {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
+        <span>{saving ? 'Saving...' : 'Save Draft'}</span>
       </Button>
     </div>
   );
@@ -291,15 +256,15 @@ export function SeoEditor({
   initialIdentity,
   mediaOptions,
 }: {
-  initialSeo: SiteConfigPayload["seo"];
-  initialIdentity: SiteConfigPayload["identity"];
+  initialSeo: SiteConfigPayload['seo'];
+  initialIdentity: SiteConfigPayload['identity'];
   mediaOptions: MediaOption[];
 }) {
   const { state, setState, isDirty, saving, reverting, saveDraft, revertToLive } =
     useSiteConfigSectionsDraft(
-      ["seo", "identity"],
+      ['seo', 'identity'],
       { seo: initialSeo, identity: initialIdentity },
-      "Site & SEO"
+      'Site & SEO',
     );
   const value = state.seo;
 
@@ -387,13 +352,10 @@ export function SeoEditor({
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <AdminFieldLabel
-              htmlFor="seo-og-url"
-              label="Open Graph Image URL (optional)"
-            />
+            <AdminFieldLabel htmlFor="seo-og-url" label="Open Graph Image URL (optional)" />
             <Input
               id="seo-og-url"
-              value={value.ogImageUrl ?? ""}
+              value={value.ogImageUrl ?? ''}
               placeholder="Leave blank or pick an R2 asset"
               onChange={(e) =>
                 setState((prev) => ({
@@ -405,13 +367,10 @@ export function SeoEditor({
           </div>
 
           <div>
-            <AdminFieldLabel
-              htmlFor="seo-og-picker"
-              label="Select from R2 Media Library"
-            />
+            <AdminFieldLabel htmlFor="seo-og-picker" label="Select from R2 Media Library" />
             <select
               id="seo-og-picker"
-              value={value.ogImageUrl ?? ""}
+              value={value.ogImageUrl ?? ''}
               onChange={(e) =>
                 setState((prev) => ({
                   ...prev,
@@ -437,7 +396,7 @@ export function SeoEditor({
           />
           <select
             id="seo-og-banner-slot"
-            value={state.identity.mediaSlots.ogBannerUrl ?? ""}
+            value={state.identity.mediaSlots.ogBannerUrl ?? ''}
             onChange={(e) =>
               setState((prev) => ({
                 ...prev,
@@ -454,7 +413,9 @@ export function SeoEditor({
           >
             <option value="">Use generated Open Graph image</option>
             {mediaOptions.map((asset) => (
-              <option key={asset.id} value={asset.url}>{asset.filename}</option>
+              <option key={asset.id} value={asset.url}>
+                {asset.filename}
+              </option>
             ))}
           </select>
         </div>
@@ -470,20 +431,20 @@ export function IdentityEditor({
   totpEnabled,
   totpKeyConfigured,
 }: {
-  initialIdentity: SiteConfigPayload["identity"];
-  initialBilingualOverrides: SiteConfigPayload["bilingualOverrides"];
+  initialIdentity: SiteConfigPayload['identity'];
+  initialBilingualOverrides: SiteConfigPayload['bilingualOverrides'];
   mediaOptions: MediaOption[];
   totpEnabled: boolean;
   totpKeyConfigured: boolean;
 }) {
   const { state, setState, isDirty, saving, reverting, saveDraft, revertToLive } =
     useSiteConfigSectionsDraft(
-      ["identity", "bilingualOverrides"],
+      ['identity', 'bilingualOverrides'],
       {
         identity: initialIdentity,
         bilingualOverrides: initialBilingualOverrides,
       },
-      "Identity & Bilingual Profile"
+      'Identity & Bilingual Profile',
     );
 
   const value = state.identity;
@@ -561,7 +522,7 @@ export function IdentityEditor({
                     ...prev,
                     identity: {
                       ...prev.identity,
-                      terminalHandle: e.target.value.replace(/[^a-z0-9-]/gi, ""),
+                      terminalHandle: e.target.value.replace(/[^a-z0-9-]/gi, ''),
                     },
                   }))
                 }
@@ -570,7 +531,7 @@ export function IdentityEditor({
               />
               <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-xs border border-line bg-(--cms-well) px-2 py-0.5 font-mono text-[10.5px] text-primary-text">
                 <Terminal className="size-3" />
-                <span>~/{value.terminalHandle || "sifat"} — zsh</span>
+                <span>~/{value.terminalHandle || 'sifat'} — zsh</span>
               </div>
             </div>
           </div>
@@ -598,7 +559,7 @@ export function IdentityEditor({
               required
               bnPlaceholder="এআই-ফার্স্ট ফুল-স্ট্যাক ওয়েব, অ্যাপ ও সফটওয়্যার ডেভেলপার"
               valueEn={value.title}
-              valueBn={bn.identityTitleBn ?? ""}
+              valueBn={bn.identityTitleBn ?? ''}
               onChangeEn={(v) =>
                 setState((prev) => ({
                   ...prev,
@@ -619,19 +580,23 @@ export function IdentityEditor({
 
           <div className="space-y-3 border-t border-line pt-4">
             <h2 className="text-sm font-semibold text-foreground">Surface Portraits</h2>
-            <p className="text-xs text-muted-foreground">Each surface can use its own image and falls back to the primary portrait.</p>
+            <p className="text-xs text-muted-foreground">
+              Each surface can use its own image and falls back to the primary portrait.
+            </p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {([
-                ["navbarAvatarUrl", "Navbar Avatar"],
-                ["storyPortraitUrl", "Story Hero Portrait"],
-                ["resumePortraitUrl", "Résumé Headshot"],
-                ["linksPortraitUrl", "Links Calling Card"],
-              ] as const).map(([slot, label]) => (
+              {(
+                [
+                  ['navbarAvatarUrl', 'Navbar Avatar'],
+                  ['storyPortraitUrl', 'Story Hero Portrait'],
+                  ['resumePortraitUrl', 'Résumé Headshot'],
+                  ['linksPortraitUrl', 'Links Calling Card'],
+                ] as const
+              ).map(([slot, label]) => (
                 <div key={slot}>
                   <AdminFieldLabel htmlFor={`identity-slot-${slot}`} label={label} />
                   <select
                     id={`identity-slot-${slot}`}
-                    value={value.mediaSlots[slot] ?? ""}
+                    value={value.mediaSlots[slot] ?? ''}
                     onChange={(e) =>
                       setState((prev) => ({
                         ...prev,
@@ -648,7 +613,9 @@ export function IdentityEditor({
                   >
                     <option value="">Use primary portrait</option>
                     {mediaOptions.map((asset) => (
-                      <option key={asset.id} value={asset.url}>{asset.filename}</option>
+                      <option key={asset.id} value={asset.url}>
+                        {asset.filename}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -695,7 +662,7 @@ export function IdentityEditor({
             required
             bnPlaceholder="এআই-ফার্স্ট ওয়েব ও সফটওয়্যার সিস্টেম নির্মাণে সক্রিয়"
             valueEn={value.statusLabel}
-            valueBn={bn.identityStatusBn ?? ""}
+            valueBn={bn.identityStatusBn ?? ''}
             onChangeEn={(v) =>
               setState((prev) => ({
                 ...prev,
@@ -720,7 +687,7 @@ export function IdentityEditor({
             required
             rows={2}
             valueEn={value.philosophy}
-            valueBn={bn.identityPhilosophyBn ?? ""}
+            valueBn={bn.identityPhilosophyBn ?? ''}
             onChangeEn={(v) =>
               setState((prev) => ({
                 ...prev,
@@ -746,7 +713,7 @@ export function IdentityEditor({
               />
               <select
                 id="id-avatar-picker"
-                value={value.avatarUrl ?? ""}
+                value={value.avatarUrl ?? ''}
                 onChange={(e) =>
                   setState((prev) => ({
                     ...prev,
@@ -758,9 +725,7 @@ export function IdentityEditor({
                 }
                 className={ADMIN_SELECT_CLASS}
               >
-                <option value="">
-                  Use Typographic Monogram ({value.monogram})
-                </option>
+                <option value="">Use Typographic Monogram ({value.monogram})</option>
                 {mediaOptions.map((asset) => (
                   <option key={asset.id} value={asset.url}>
                     {asset.filename}
@@ -773,7 +738,7 @@ export function IdentityEditor({
               <AdminFieldLabel htmlFor="id-avatar-url" label="Custom Avatar URL" />
               <Input
                 id="id-avatar-url"
-                value={value.avatarUrl ?? ""}
+                value={value.avatarUrl ?? ''}
                 placeholder="Empty = crisp rounded-xs SI monogram"
                 onChange={(e) =>
                   setState((prev) => ({
@@ -789,13 +754,10 @@ export function IdentityEditor({
           </div>
 
           <div>
-            <AdminFieldLabel
-              htmlFor="bn-footer"
-              label="Footer Custom Note (বাংলা, optional)"
-            />
+            <AdminFieldLabel htmlFor="bn-footer" label="Footer Custom Note (বাংলা, optional)" />
             <Input
               id="bn-footer"
-              value={bn.footerNoteBn ?? ""}
+              value={bn.footerNoteBn ?? ''}
               placeholder="ঢাকা ও বিশ্বজুড়ে নির্ভরযোগ্য এআই-ফার্স্ট ওয়েব ও সফটওয়্যার নির্মাণ।"
               onChange={(e) =>
                 setState((prev) => ({
@@ -812,21 +774,12 @@ export function IdentityEditor({
         </AdminFrostedCard>
       </form>
 
-      <TotpManagerCard
-        initialEnabled={totpEnabled}
-        keyConfigured={totpKeyConfigured}
-      />
+      <TotpManagerCard initialEnabled={totpEnabled} keyConfigured={totpKeyConfigured} />
     </div>
   );
 }
 
-const VENTURE_EMBLEMS = [
-  "travel",
-  "agency",
-  "independent",
-  "product",
-  "software",
-] as const;
+const VENTURE_EMBLEMS = ['travel', 'agency', 'independent', 'product', 'software'] as const;
 
 export function HeroEditor({
   initialHero,
@@ -835,15 +788,15 @@ export function HeroEditor({
   initialVentures,
   initialBilingualOverrides,
 }: {
-  initialHero: SiteConfigPayload["hero"];
-  initialLayers: SiteConfigPayload["stackLayers"];
-  initialQuoteBand: SiteConfigPayload["quoteBand"];
-  initialVentures: SiteConfigPayload["ventures"];
-  initialBilingualOverrides: SiteConfigPayload["bilingualOverrides"];
+  initialHero: SiteConfigPayload['hero'];
+  initialLayers: SiteConfigPayload['stackLayers'];
+  initialQuoteBand: SiteConfigPayload['quoteBand'];
+  initialVentures: SiteConfigPayload['ventures'];
+  initialBilingualOverrides: SiteConfigPayload['bilingualOverrides'];
 }) {
   const { state, setState, isDirty, saving, reverting, saveDraft, revertToLive } =
     useSiteConfigSectionsDraft(
-      ["hero", "stackLayers", "quoteBand", "ventures", "bilingualOverrides"],
+      ['hero', 'stackLayers', 'quoteBand', 'ventures', 'bilingualOverrides'],
       {
         hero: initialHero,
         stackLayers: initialLayers,
@@ -851,7 +804,7 @@ export function HeroEditor({
         ventures: initialVentures,
         bilingualOverrides: initialBilingualOverrides,
       },
-      "Home Hero, Metrics, Stack & Ventures"
+      'Home Hero, Metrics, Stack & Ventures',
     );
 
   const [activeLayerIdx, setActiveLayerIdx] = React.useState(0);
@@ -860,13 +813,13 @@ export function HeroEditor({
 
   function updateCurrentLayer(
     updater: (
-      layer: SiteConfigPayload["stackLayers"][number]
-    ) => SiteConfigPayload["stackLayers"][number]
+      layer: SiteConfigPayload['stackLayers'][number],
+    ) => SiteConfigPayload['stackLayers'][number],
   ) {
     setState((prev) => ({
       ...prev,
       stackLayers: prev.stackLayers.map((item, idx) =>
-        idx === activeLayerIdx ? updater(item) : item
+        idx === activeLayerIdx ? updater(item) : item,
       ),
     }));
   }
@@ -928,7 +881,7 @@ export function HeroEditor({
           hint="Use [brackets] for accent color highlight"
           required
           valueEn={hero.headline}
-          valueBn={bn.heroHeadlineBn ?? ""}
+          valueBn={bn.heroHeadlineBn ?? ''}
           onChangeEn={(v) =>
             setState((prev) => ({
               ...prev,
@@ -952,7 +905,7 @@ export function HeroEditor({
           required
           rows={2}
           valueEn={hero.subheadline}
-          valueBn={bn.heroSubheadlineBn ?? ""}
+          valueBn={bn.heroSubheadlineBn ?? ''}
           onChangeEn={(v) =>
             setState((prev) => ({
               ...prev,
@@ -975,7 +928,7 @@ export function HeroEditor({
           label="Primary CTA Label"
           required
           valueEn={hero.primaryCtaLabel}
-          valueBn={bn.heroPrimaryCtaBn ?? ""}
+          valueBn={bn.heroPrimaryCtaBn ?? ''}
           onChangeEn={(v) =>
             setState((prev) => ({
               ...prev,
@@ -998,7 +951,7 @@ export function HeroEditor({
           label="Secondary CTA Label"
           required
           valueEn={hero.secondaryCtaLabel}
-          valueBn={bn.heroSecondaryCtaBn ?? ""}
+          valueBn={bn.heroSecondaryCtaBn ?? ''}
           onChangeEn={(v) =>
             setState((prev) => ({
               ...prev,
@@ -1041,9 +994,9 @@ export function HeroEditor({
                     metrics: [
                       ...prev.hero.metrics,
                       {
-                        label: "Focus",
-                        value: "AI + Full-Stack",
-                        detail: "Production builds",
+                        label: 'Focus',
+                        value: 'AI + Full-Stack',
+                        detail: 'Production builds',
                       },
                     ],
                   },
@@ -1104,14 +1057,14 @@ export function HeroEditor({
                 label="Label"
                 required
                 valueEn={metric.label}
-                valueBn={metric.labelBn ?? ""}
+                valueBn={metric.labelBn ?? ''}
                 onChangeEn={(v) =>
                   setState((prev) => ({
                     ...prev,
                     hero: {
                       ...prev.hero,
                       metrics: prev.hero.metrics.map((m, i) =>
-                        i === idx ? { ...m, label: v } : m
+                        i === idx ? { ...m, label: v } : m,
                       ),
                     },
                   }))
@@ -1122,7 +1075,7 @@ export function HeroEditor({
                     hero: {
                       ...prev.hero,
                       metrics: prev.hero.metrics.map((m, i) =>
-                        i === idx ? { ...m, labelBn: v.trim() || null } : m
+                        i === idx ? { ...m, labelBn: v.trim() || null } : m,
                       ),
                     },
                   }))
@@ -1133,14 +1086,14 @@ export function HeroEditor({
                 label="Value"
                 required
                 valueEn={metric.value}
-                valueBn={metric.valueBn ?? ""}
+                valueBn={metric.valueBn ?? ''}
                 onChangeEn={(v) =>
                   setState((prev) => ({
                     ...prev,
                     hero: {
                       ...prev.hero,
                       metrics: prev.hero.metrics.map((m, i) =>
-                        i === idx ? { ...m, value: v } : m
+                        i === idx ? { ...m, value: v } : m,
                       ),
                     },
                   }))
@@ -1151,7 +1104,7 @@ export function HeroEditor({
                     hero: {
                       ...prev.hero,
                       metrics: prev.hero.metrics.map((m, i) =>
-                        i === idx ? { ...m, valueBn: v.trim() || null } : m
+                        i === idx ? { ...m, valueBn: v.trim() || null } : m,
                       ),
                     },
                   }))
@@ -1161,14 +1114,14 @@ export function HeroEditor({
                 id={`metric-detail-${idx}`}
                 label="Detail note"
                 valueEn={metric.detail}
-                valueBn={metric.detailBn ?? ""}
+                valueBn={metric.detailBn ?? ''}
                 onChangeEn={(v) =>
                   setState((prev) => ({
                     ...prev,
                     hero: {
                       ...prev.hero,
                       metrics: prev.hero.metrics.map((m, i) =>
-                        i === idx ? { ...m, detail: v } : m
+                        i === idx ? { ...m, detail: v } : m,
                       ),
                     },
                   }))
@@ -1179,7 +1132,7 @@ export function HeroEditor({
                     hero: {
                       ...prev.hero,
                       metrics: prev.hero.metrics.map((m, i) =>
-                        i === idx ? { ...m, detailBn: v.trim() || null } : m
+                        i === idx ? { ...m, detailBn: v.trim() || null } : m,
                       ),
                     },
                   }))
@@ -1198,7 +1151,9 @@ export function HeroEditor({
               Ventures &amp; Leadership Cards ({ventures.length} / 8)
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              <AdminCopyText>Displayed dynamically in Band 02 on / above System & Analytics.</AdminCopyText>
+              <AdminCopyText>
+                Displayed dynamically in Band 02 on / above System & Analytics.
+              </AdminCopyText>
             </p>
           </div>
           {ventures.length < 8 ? (
@@ -1213,14 +1168,14 @@ export function HeroEditor({
                     ...prev.ventures,
                     {
                       id: `venture-${Date.now()}`,
-                      name: "New Venture",
-                      role: "Partner & Engineering Lead",
-                      period: "2026 – Present",
-                      summary: "Describe engineering ownership and production scope.",
-                      tags: ["Next.js", "TypeScript"],
+                      name: 'New Venture',
+                      role: 'Partner & Engineering Lead',
+                      period: '2026 – Present',
+                      summary: 'Describe engineering ownership and production scope.',
+                      tags: ['Next.js', 'TypeScript'],
                       url: null,
-                      urlLabel: "Overview",
-                      emblem: "software",
+                      urlLabel: 'Overview',
+                      emblem: 'software',
                       sortOrder: prev.ventures.length + 1,
                     },
                   ],
@@ -1280,12 +1235,12 @@ export function HeroEditor({
                 label="Organization"
                 required
                 valueEn={venture.name}
-                valueBn={venture.nameBn ?? ""}
+                valueBn={venture.nameBn ?? ''}
                 onChangeEn={(v) =>
                   setState((prev) => ({
                     ...prev,
                     ventures: prev.ventures.map((item) =>
-                      item.id === venture.id ? { ...item, name: v } : item
+                      item.id === venture.id ? { ...item, name: v } : item,
                     ),
                   }))
                 }
@@ -1293,9 +1248,7 @@ export function HeroEditor({
                   setState((prev) => ({
                     ...prev,
                     ventures: prev.ventures.map((item) =>
-                      item.id === venture.id
-                        ? { ...item, nameBn: v.trim() || null }
-                        : item
+                      item.id === venture.id ? { ...item, nameBn: v.trim() || null } : item,
                     ),
                   }))
                 }
@@ -1306,12 +1259,12 @@ export function HeroEditor({
                 label="Role"
                 required
                 valueEn={venture.role}
-                valueBn={venture.roleBn ?? ""}
+                valueBn={venture.roleBn ?? ''}
                 onChangeEn={(v) =>
                   setState((prev) => ({
                     ...prev,
                     ventures: prev.ventures.map((item) =>
-                      item.id === venture.id ? { ...item, role: v } : item
+                      item.id === venture.id ? { ...item, role: v } : item,
                     ),
                   }))
                 }
@@ -1319,9 +1272,7 @@ export function HeroEditor({
                   setState((prev) => ({
                     ...prev,
                     ventures: prev.ventures.map((item) =>
-                      item.id === venture.id
-                        ? { ...item, roleBn: v.trim() || null }
-                        : item
+                      item.id === venture.id ? { ...item, roleBn: v.trim() || null } : item,
                     ),
                   }))
                 }
@@ -1332,12 +1283,12 @@ export function HeroEditor({
                 label="Verified Dates"
                 required
                 valueEn={venture.period}
-                valueBn={venture.periodBn ?? ""}
+                valueBn={venture.periodBn ?? ''}
                 onChangeEn={(v) =>
                   setState((prev) => ({
                     ...prev,
                     ventures: prev.ventures.map((item) =>
-                      item.id === venture.id ? { ...item, period: v } : item
+                      item.id === venture.id ? { ...item, period: v } : item,
                     ),
                   }))
                 }
@@ -1345,9 +1296,7 @@ export function HeroEditor({
                   setState((prev) => ({
                     ...prev,
                     ventures: prev.ventures.map((item) =>
-                      item.id === venture.id
-                        ? { ...item, periodBn: v.trim() || null }
-                        : item
+                      item.id === venture.id ? { ...item, periodBn: v.trim() || null } : item,
                     ),
                   }))
                 }
@@ -1359,12 +1308,12 @@ export function HeroEditor({
                 required
                 rows={2}
                 valueEn={venture.summary}
-                valueBn={venture.summaryBn ?? ""}
+                valueBn={venture.summaryBn ?? ''}
                 onChangeEn={(v) =>
                   setState((prev) => ({
                     ...prev,
                     ventures: prev.ventures.map((item) =>
-                      item.id === venture.id ? { ...item, summary: v } : item
+                      item.id === venture.id ? { ...item, summary: v } : item,
                     ),
                   }))
                 }
@@ -1372,9 +1321,7 @@ export function HeroEditor({
                   setState((prev) => ({
                     ...prev,
                     ventures: prev.ventures.map((item) =>
-                      item.id === venture.id
-                        ? { ...item, summaryBn: v.trim() || null }
-                        : item
+                      item.id === venture.id ? { ...item, summaryBn: v.trim() || null } : item,
                     ),
                   }))
                 }
@@ -1385,12 +1332,12 @@ export function HeroEditor({
                 label="Link Label"
                 required
                 valueEn={venture.urlLabel}
-                valueBn={venture.urlLabelBn ?? ""}
+                valueBn={venture.urlLabelBn ?? ''}
                 onChangeEn={(v) =>
                   setState((prev) => ({
                     ...prev,
                     ventures: prev.ventures.map((item) =>
-                      item.id === venture.id ? { ...item, urlLabel: v } : item
+                      item.id === venture.id ? { ...item, urlLabel: v } : item,
                     ),
                   }))
                 }
@@ -1398,9 +1345,7 @@ export function HeroEditor({
                   setState((prev) => ({
                     ...prev,
                     ventures: prev.ventures.map((item) =>
-                      item.id === venture.id
-                        ? { ...item, urlLabelBn: v.trim() || null }
-                        : item
+                      item.id === venture.id ? { ...item, urlLabelBn: v.trim() || null } : item,
                     ),
                   }))
                 }
@@ -1420,7 +1365,7 @@ export function HeroEditor({
                                 ...v,
                                 emblem: e.target.value as (typeof VENTURE_EMBLEMS)[number],
                               }
-                            : v
+                            : v,
                         ),
                       }))
                     }
@@ -1437,15 +1382,13 @@ export function HeroEditor({
                 <div>
                   <AdminFieldLabel label="Link URL (optional)" />
                   <Input
-                    value={venture.url ?? ""}
+                    value={venture.url ?? ''}
                     placeholder="https://... or blank"
                     onChange={(e) =>
                       setState((prev) => ({
                         ...prev,
                         ventures: prev.ventures.map((v) =>
-                          v.id === venture.id
-                            ? { ...v, url: e.target.value.trim() || null }
-                            : v
+                          v.id === venture.id ? { ...v, url: e.target.value.trim() || null } : v,
                         ),
                       }))
                     }
@@ -1455,10 +1398,10 @@ export function HeroEditor({
                 <div>
                   <AdminFieldLabel label="Tags (comma)" />
                   <Input
-                    value={venture.tags.join(", ")}
+                    value={venture.tags.join(', ')}
                     onChange={(e) => {
                       const items = e.target.value
-                        .split(",")
+                        .split(',')
                         .map((s) => s.trim())
                         .filter(Boolean);
                       setState((prev) => ({
@@ -1466,7 +1409,7 @@ export function HeroEditor({
                         ventures: prev.ventures.map((v) =>
                           v.id === venture.id
                             ? { ...v, tags: items.length > 0 ? items : [e.target.value] }
-                            : v
+                            : v,
                         ),
                       }));
                     }}
@@ -1492,10 +1435,10 @@ export function HeroEditor({
                 type="button"
                 onClick={() => setActiveLayerIdx(idx)}
                 className={cn(
-                  "rounded-xs border px-3 py-1 font-mono text-[11px] transition-colors",
+                  'rounded-xs border px-3 py-1 font-mono text-[11px] transition-colors',
                   idx === activeLayerIdx
-                    ? "border-primary-line bg-primary-soft text-foreground"
-                    : "border-line bg-(--cms-well) text-ink-soft hover:text-foreground"
+                    ? 'border-primary-line bg-primary-soft text-foreground'
+                    : 'border-line bg-(--cms-well) text-ink-soft hover:text-foreground',
                 )}
               >
                 {layer.index} {layer.title}
@@ -1511,10 +1454,8 @@ export function HeroEditor({
               label="Layer Title"
               required
               valueEn={currentLayer.title}
-              valueBn={currentLayer.titleBn ?? ""}
-              onChangeEn={(v) =>
-                updateCurrentLayer((l) => ({ ...l, title: v }))
-              }
+              valueBn={currentLayer.titleBn ?? ''}
+              onChangeEn={(v) => updateCurrentLayer((l) => ({ ...l, title: v }))}
               onChangeBn={(v) =>
                 updateCurrentLayer((l) => ({
                   ...l,
@@ -1528,10 +1469,8 @@ export function HeroEditor({
               label="Responsibility"
               required
               valueEn={currentLayer.role}
-              valueBn={currentLayer.roleBn ?? ""}
-              onChangeEn={(v) =>
-                updateCurrentLayer((l) => ({ ...l, role: v }))
-              }
+              valueBn={currentLayer.roleBn ?? ''}
+              onChangeEn={(v) => updateCurrentLayer((l) => ({ ...l, role: v }))}
               onChangeBn={(v) =>
                 updateCurrentLayer((l) => ({
                   ...l,
@@ -1541,17 +1480,13 @@ export function HeroEditor({
             />
 
             <div>
-              <AdminFieldLabel
-                htmlFor="layer-stack"
-                label="Stack Tags"
-                hint="Comma-separated"
-              />
+              <AdminFieldLabel htmlFor="layer-stack" label="Stack Tags" hint="Comma-separated" />
               <Input
                 id="layer-stack"
-                value={currentLayer.stack.join(", ")}
+                value={currentLayer.stack.join(', ')}
                 onChange={(e) => {
                   const items = e.target.value
-                    .split(",")
+                    .split(',')
                     .map((s) => s.trim())
                     .filter(Boolean);
                   updateCurrentLayer((l) => ({
@@ -1572,10 +1507,10 @@ export function HeroEditor({
                 id="layer-trace"
                 rows={3}
                 className="font-mono text-xs"
-                value={currentLayer.trace.join("\n")}
+                value={currentLayer.trace.join('\n')}
                 onChange={(e) => {
                   const rows = e.target.value
-                    .split("\n")
+                    .split('\n')
                     .map((s) => s.trim())
                     .filter(Boolean);
                   updateCurrentLayer((l) => ({
@@ -1594,15 +1529,13 @@ export function HeroEditor({
       <AdminFrostedCard className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3.5">
           <div>
-            <h2 className="text-base font-semibold text-foreground">
-              Editorial Quote Band
-            </h2>
+            <h2 className="text-base font-semibold text-foreground">Editorial Quote Band</h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
               Mid-page manifesto pull-quote displayed on the home page between Work and Path.
             </p>
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2 rounded-sm border border-line bg-(--cms-well) px-3 py-1.5 text-xs font-medium text-foreground">
+          <label className="flex cursor-pointer items-center gap-2 rounded-xs border border-line bg-(--cms-well) px-3 py-1.5 text-xs font-medium text-foreground">
             <Switch
               checked={quoteBand.enabled}
               onCheckedChange={(checked) =>
@@ -1613,7 +1546,7 @@ export function HeroEditor({
               }
               aria-label="Enable editorial quote band on home page"
             />
-            <span>{quoteBand.enabled ? "Visible on /" : "Hidden on /"}</span>
+            <span>{quoteBand.enabled ? 'Visible on /' : 'Hidden on /'}</span>
           </label>
         </div>
 
@@ -1624,7 +1557,7 @@ export function HeroEditor({
           required
           rows={2}
           valueEn={quoteBand.quote}
-          valueBn={bn.quoteTextBn ?? quoteBand.quoteBn ?? ""}
+          valueBn={bn.quoteTextBn ?? quoteBand.quoteBn ?? ''}
           onChangeEn={(v) =>
             setState((prev) => ({
               ...prev,
@@ -1664,7 +1597,7 @@ export function HeroEditor({
           label="Role / Title"
           required
           valueEn={quoteBand.role}
-          valueBn={quoteBand.roleBn ?? ""}
+          valueBn={quoteBand.roleBn ?? ''}
           onChangeEn={(v) =>
             setState((prev) => ({
               ...prev,
@@ -1683,8 +1616,8 @@ export function HeroEditor({
           id="quote-context"
           label="Context Pill"
           hint="optional"
-          valueEn={quoteBand.context ?? ""}
-          valueBn={quoteBand.contextBn ?? ""}
+          valueEn={quoteBand.context ?? ''}
+          valueBn={quoteBand.contextBn ?? ''}
           onChangeEn={(v) =>
             setState((prev) => ({
               ...prev,
@@ -1707,19 +1640,19 @@ export function ContactEditor({
   initialContact,
   initialGlobalPresence,
 }: {
-  initialContact: SiteConfigPayload["contact"];
-  initialGlobalPresence: SiteConfigPayload["globalPresence"];
+  initialContact: SiteConfigPayload['contact'];
+  initialGlobalPresence: SiteConfigPayload['globalPresence'];
 }) {
   const { locale } = useLocale();
-  const isBn = locale === "bn";
+  const isBn = locale === 'bn';
   const { state, setState, isDirty, saving, reverting, saveDraft, revertToLive } =
     useSiteConfigSectionsDraft(
-      ["contact", "globalPresence"],
+      ['contact', 'globalPresence'],
       {
         contact: initialContact,
         globalPresence: initialGlobalPresence,
       },
-      "Contact & Global Presence"
+      'Contact & Global Presence',
     );
 
   const value = state.contact;
@@ -1734,11 +1667,17 @@ export function ContactEditor({
       className="space-y-6"
     >
       <AdminWorkspaceHeader
-        eyebrow={isBn ? "পরিচিতি · যোগাযোগ ও বিশ্বজুড়ে উপস্থিতি" : "IDENTITY · CONTACT & GLOBAL PRESENCE"}
-        title={isBn ? "যোগাযোগের মাধ্যম ও বিশ্বজুড়ে উপস্থিতি" : "Contact Channels & Global Presence"}
-        description={isBn
-          ? "প্রকাশ্য ইমেইল, অনুমোদিত ব্যবসায়িক WhatsApp, কাজের সুযোগ এবং বিশ্বজুড়ে সহযোগিতার অঞ্চল পরিচালনা করুন। ব্যক্তিগত নম্বর বা আবাসিক ঠিকানা এখানে দেবেন না।"
-          : "Manage the public email, approved business WhatsApp channel, availability note, and regional collaboration hubs. Keep personal numbers and residential addresses out of this public profile."}
+        eyebrow={
+          isBn ? 'পরিচিতি · যোগাযোগ ও বিশ্বজুড়ে উপস্থিতি' : 'IDENTITY · CONTACT & GLOBAL PRESENCE'
+        }
+        title={
+          isBn ? 'যোগাযোগের মাধ্যম ও বিশ্বজুড়ে উপস্থিতি' : 'Contact Channels & Global Presence'
+        }
+        description={
+          isBn
+            ? 'প্রকাশ্য ইমেইল, অনুমোদিত ব্যবসায়িক WhatsApp, কাজের সুযোগ এবং বিশ্বজুড়ে সহযোগিতার অঞ্চল পরিচালনা করুন। ব্যক্তিগত নম্বর বা আবাসিক ঠিকানা এখানে দেবেন না।'
+            : 'Manage the public email, approved business WhatsApp channel, availability note, and regional collaboration hubs. Keep personal numbers and residential addresses out of this public profile.'
+        }
         actions={
           <EditorDraftActions
             isDirty={isDirty}
@@ -1751,7 +1690,10 @@ export function ContactEditor({
 
       <AdminFrostedCard className="space-y-5">
         <div>
-          <AdminFieldLabel htmlFor="contact-email" label={isBn ? "প্রকাশ্য ইমেইল" : "Public Email"} />
+          <AdminFieldLabel
+            htmlFor="contact-email"
+            label={isBn ? 'প্রকাশ্য ইমেইল' : 'Public Email'}
+          />
           <Input
             id="contact-email"
             type="email"
@@ -1769,7 +1711,10 @@ export function ContactEditor({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <AdminFieldLabel htmlFor="contact-whatsapp-number" label={isBn ? "ব্যবসায়িক WhatsApp নম্বর" : "Business WhatsApp number"} />
+            <AdminFieldLabel
+              htmlFor="contact-whatsapp-number"
+              label={isBn ? 'ব্যবসায়িক WhatsApp নম্বর' : 'Business WhatsApp number'}
+            />
             <Input
               id="contact-whatsapp-number"
               type="tel"
@@ -1786,7 +1731,10 @@ export function ContactEditor({
             />
           </div>
           <div>
-            <AdminFieldLabel htmlFor="contact-whatsapp-url" label={isBn ? "WhatsApp লিংক" : "WhatsApp link"} />
+            <AdminFieldLabel
+              htmlFor="contact-whatsapp-url"
+              label={isBn ? 'WhatsApp লিংক' : 'WhatsApp link'}
+            />
             <Input
               id="contact-whatsapp-url"
               type="url"
@@ -1802,19 +1750,21 @@ export function ContactEditor({
               required
             />
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              {isBn ? "ব্যবসায়িক যোগাযোগের জন্য প্রকাশ্য লিংক দিন।" : "Public business channel. Use the matching wa.me link."}
+              {isBn
+                ? 'ব্যবসায়িক যোগাযোগের জন্য প্রকাশ্য লিংক দিন।'
+                : 'Public business channel. Use the matching wa.me link.'}
             </p>
           </div>
         </div>
 
         <BilingualTextarea
           id="contact-note"
-          label={isBn ? "কাজের সুযোগ ও প্রাপ্যতা" : "Availability Note"}
+          label={isBn ? 'কাজের সুযোগ ও প্রাপ্যতা' : 'Availability Note'}
           hint={`${value.availabilityNote.length} / 200`}
           required
           rows={3}
           valueEn={value.availabilityNote}
-          valueBn={value.availabilityNoteBn ?? ""}
+          valueBn={value.availabilityNoteBn ?? ''}
           onChangeEn={(v) =>
             setState((prev) => ({
               ...prev,
@@ -1837,12 +1787,12 @@ export function ContactEditor({
       <AdminFrostedCard className="space-y-5">
         <div className="border-b border-line pb-3">
           <h2 className="text-base font-semibold text-foreground">
-            {isBn ? "মানচিত্র ও সহযোগিতার অঞ্চল" : "World Map & Collaboration Hubs"}
+            {isBn ? 'মানচিত্র ও সহযোগিতার অঞ্চল' : 'World Map & Collaboration Hubs'}
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {isBn
-              ? "হোম পেজের মানচিত্র, সময় অঞ্চল ও সহযোগিতার কেন্দ্রগুলো এখান থেকে সম্পাদনা করুন।"
-              : "Edit the homepage map, time zones, and collaboration hubs here."}
+              ? 'হোম পেজের মানচিত্র, সময় অঞ্চল ও সহযোগিতার কেন্দ্রগুলো এখান থেকে সম্পাদনা করুন।'
+              : 'Edit the homepage map, time zones, and collaboration hubs here.'}
           </p>
         </div>
 
@@ -1851,7 +1801,7 @@ export function ContactEditor({
           label="Base City"
           required
           valueEn={presence.baseCity}
-          valueBn={presence.baseCityBn ?? ""}
+          valueBn={presence.baseCityBn ?? ''}
           onChangeEn={(v) =>
             setState((prev) => ({
               ...prev,
@@ -1874,7 +1824,7 @@ export function ContactEditor({
           label="Base Country"
           required
           valueEn={presence.baseCountry}
-          valueBn={presence.baseCountryBn ?? ""}
+          valueBn={presence.baseCountryBn ?? ''}
           onChangeEn={(v) =>
             setState((prev) => ({
               ...prev,
@@ -1977,7 +1927,7 @@ export function ContactEditor({
           label="Availability Badge"
           required
           valueEn={presence.availabilityBadge}
-          valueBn={presence.availabilityBadgeBn ?? ""}
+          valueBn={presence.availabilityBadgeBn ?? ''}
           onChangeEn={(v) =>
             setState((prev) => ({
               ...prev,
@@ -2003,7 +1953,7 @@ export function ContactEditor({
           label="Map Subtitle"
           required
           valueEn={presence.subtitle}
-          valueBn={presence.subtitleBn ?? ""}
+          valueBn={presence.subtitleBn ?? ''}
           onChangeEn={(v) =>
             setState((prev) => ({
               ...prev,
@@ -2030,7 +1980,7 @@ export function ContactEditor({
           required
           rows={2}
           valueEn={presence.summary}
-          valueBn={presence.summaryBn ?? ""}
+          valueBn={presence.summaryBn ?? ''}
           onChangeEn={(v) =>
             setState((prev) => ({
               ...prev,
@@ -2070,8 +2020,8 @@ export function ContactEditor({
                         ...prev.globalPresence.hubs,
                         {
                           id: `hub-${Date.now()}`,
-                          city: "Berlin",
-                          timezone: "CET",
+                          city: 'Berlin',
+                          timezone: 'CET',
                           lat: 52.52,
                           lng: 13.4,
                         },
@@ -2101,9 +2051,7 @@ export function ContactEditor({
                           ...prev,
                           globalPresence: {
                             ...prev.globalPresence,
-                            hubs: prev.globalPresence.hubs.filter(
-                              (h) => h.id !== hub.id
-                            ),
+                            hubs: prev.globalPresence.hubs.filter((h) => h.id !== hub.id),
                           },
                         }))
                       }
@@ -2120,14 +2068,14 @@ export function ContactEditor({
                   label="Hub City"
                   required
                   valueEn={hub.city}
-                  valueBn={hub.cityBn ?? ""}
+                  valueBn={hub.cityBn ?? ''}
                   onChangeEn={(v) =>
                     setState((prev) => ({
                       ...prev,
                       globalPresence: {
                         ...prev.globalPresence,
                         hubs: prev.globalPresence.hubs.map((h) =>
-                          h.id === hub.id ? { ...h, city: v } : h
+                          h.id === hub.id ? { ...h, city: v } : h,
                         ),
                       },
                     }))
@@ -2138,9 +2086,7 @@ export function ContactEditor({
                       globalPresence: {
                         ...prev.globalPresence,
                         hubs: prev.globalPresence.hubs.map((h) =>
-                          h.id === hub.id
-                            ? { ...h, cityBn: v.trim() || null }
-                            : h
+                          h.id === hub.id ? { ...h, cityBn: v.trim() || null } : h,
                         ),
                       },
                     }))
@@ -2157,9 +2103,7 @@ export function ContactEditor({
                         globalPresence: {
                           ...prev.globalPresence,
                           hubs: prev.globalPresence.hubs.map((h) =>
-                            h.id === hub.id
-                              ? { ...h, timezone: e.target.value }
-                              : h
+                            h.id === hub.id ? { ...h, timezone: e.target.value } : h,
                           ),
                         },
                       }))
@@ -2180,7 +2124,7 @@ export function ContactEditor({
                           hubs: prev.globalPresence.hubs.map((h) =>
                             h.id === hub.id
                               ? { ...h, lat: Number.parseFloat(e.target.value) || 0 }
-                              : h
+                              : h,
                           ),
                         },
                       }))
@@ -2201,7 +2145,7 @@ export function ContactEditor({
                           hubs: prev.globalPresence.hubs.map((h) =>
                             h.id === hub.id
                               ? { ...h, lng: Number.parseFloat(e.target.value) || 0 }
-                              : h
+                              : h,
                           ),
                         },
                       }))
@@ -2224,17 +2168,13 @@ export function ResumeEditor({
   initialBiography,
   initialExperiences,
 }: {
-  initialResumeMeta: SiteConfigPayload["resumeMeta"];
-  initialBiography: SiteConfigPayload["biography"];
+  initialResumeMeta: SiteConfigPayload['resumeMeta'];
+  initialBiography: SiteConfigPayload['biography'];
   initialExperiences: ResumeExperienceOption[];
 }) {
   const { applyRevisionUpdate, notify } = useAdminWorkspace();
   const { state, setState, isDirty, saving, reverting, saveDraft, revertToLive } =
-    useSiteConfigSectionsDraft(
-      ["resumeMeta"],
-      { resumeMeta: initialResumeMeta },
-      "Résumé Meta"
-    );
+    useSiteConfigSectionsDraft(['resumeMeta'], { resumeMeta: initialResumeMeta }, 'Résumé Meta');
   const [experiences, setExperiences] = React.useState(initialExperiences);
   const [togglingId, setTogglingId] = React.useState<string | null>(null);
   const value = state.resumeMeta;
@@ -2250,26 +2190,24 @@ export function ResumeEditor({
           hasUnpublished: boolean;
         };
       }>(`/api/admin/experience/${id}`, {
-        method: "PATCH",
+        method: 'PATCH',
         body: { showOnResume: nextValue },
       });
 
       if (!result.ok) {
-        notify("error", result.error);
+        notify('error', result.error);
         return;
       }
 
       setExperiences((prev) =>
-        prev.map((exp) =>
-          exp.id === id ? { ...exp, showOnResume: nextValue } : exp
-        )
+        prev.map((exp) => (exp.id === id ? { ...exp, showOnResume: nextValue } : exp)),
       );
       if (result.data.revision) {
         applyRevisionUpdate(result.data.revision);
       }
-      notify("success", "Updated experience visibility for /resume.");
+      notify('success', 'Updated experience visibility for /resume.');
     } catch {
-      notify("error", "Unexpected error updating résumé visibility.");
+      notify('error', 'Unexpected error updating résumé visibility.');
     } finally {
       setTogglingId(null);
     }
@@ -2303,7 +2241,7 @@ export function ResumeEditor({
             label="Résumé Headline"
             required
             valueEn={value.headline}
-            valueBn={value.headlineBn ?? ""}
+            valueBn={value.headlineBn ?? ''}
             onChangeEn={(v) =>
               setState((prev) => ({
                 ...prev,
@@ -2325,7 +2263,7 @@ export function ResumeEditor({
             required
             rows={4}
             valueEn={value.summary}
-            valueBn={value.summaryBn ?? ""}
+            valueBn={value.summaryBn ?? ''}
             onChangeEn={(v) =>
               setState((prev) => ({
                 ...prev,
@@ -2354,29 +2292,22 @@ export function ResumeEditor({
 
         <div className="divide-y divide-border-subtle">
           {experiences.map((exp) => (
-            <div
-              key={exp.id}
-              className="flex items-center justify-between gap-4 py-3"
-            >
+            <div key={exp.id} className="flex items-center justify-between gap-4 py-3">
               <div>
                 <div className="text-sm font-medium text-text-primary">
                   {exp.role} · {exp.organization}
                 </div>
-                <div className="font-mono text-xs text-text-muted">
-                  {exp.periodLabel}
-                </div>
+                <div className="font-mono text-xs text-text-muted">{exp.periodLabel}</div>
               </div>
 
               <div className="flex items-center gap-2">
                 <span className="font-mono text-[11px] text-text-secondary">
-                  {exp.showOnResume ? "Visible" : "Hidden"}
+                  {exp.showOnResume ? 'Visible' : 'Hidden'}
                 </span>
                 <Switch
                   checked={exp.showOnResume}
                   disabled={togglingId === exp.id}
-                  onCheckedChange={(checked) =>
-                    void handleToggleExperience(exp.id, checked)
-                  }
+                  onCheckedChange={(checked) => void handleToggleExperience(exp.id, checked)}
                   aria-label={`Show ${exp.organization} on résumé`}
                 />
               </div>
@@ -2385,10 +2316,7 @@ export function ResumeEditor({
         </div>
       </AdminFrostedCard>
 
-      <BiographyEditorCard
-        initialBiography={initialBiography}
-        defaultTab="education"
-      />
+      <BiographyEditorCard initialBiography={initialBiography} defaultTab="education" />
     </div>
   );
 }

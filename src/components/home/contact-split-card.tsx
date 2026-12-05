@@ -1,27 +1,24 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
-import { WhatsAppIcon } from "@/components/chrome/chrome-icons";
-import {
-  usePrefersReducedMotion,
-  useSpotlight,
-} from "@/components/motion/home-motion";
-import { useLocale } from "@/components/providers/locale-provider";
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
+import { WhatsAppIcon } from '@/components/chrome/chrome-icons';
+import { usePrefersReducedMotion, useSpotlight } from '@/components/motion/home-motion';
+import { useLocale } from '@/components/providers/locale-provider';
 import {
   ArchitecturalCorners,
   MonoLabel,
   Section,
   StatusDot,
   useCopyToClipboard,
-} from "@/components/ui/portfolio-primitives";
-import type { ChromeProfileLinkSummary } from "@/lib/chrome-data";
-import { pickLocalizedText } from "@/lib/i18n/localize";
-import type { SiteConfigPayload } from "@/lib/validations";
+} from '@/components/ui/portfolio-primitives';
+import type { ChromeProfileLinkSummary } from '@/lib/chrome-data';
+import { pickLocalizedText } from '@/lib/i18n/localize';
+import type { SiteConfigPayload } from '@/lib/validations';
 
 const SPRING = {
-  type: "spring",
+  type: 'spring',
   stiffness: 420,
   damping: 26,
   mass: 0.7,
@@ -32,8 +29,8 @@ function CopyEmail({ email }: { email: string }) {
   const { status, copy } = useCopyToClipboard(2400);
   const reduceMotion = usePrefersReducedMotion();
   const [burst, setBurst] = useState(0);
-  const copied = status === "copied";
-  const failed = status === "failed";
+  const copied = status === 'copied';
+  const failed = status === 'failed';
 
   return (
     <>
@@ -48,7 +45,7 @@ function CopyEmail({ email }: { email: string }) {
         whileTap={reduceMotion ? undefined : { scale: 0.96 }}
         transition={SPRING}
         aria-label={`${messages.contact.copyEmail}: ${email}`}
-        className="contact-copy group/copy relative isolate inline-flex h-10 max-w-full cursor-pointer items-center gap-2.5 rounded-sm bg-primary pr-1.5 pl-4 text-left text-primary-foreground shadow-accent outline-offset-4 sm:h-11 sm:gap-3 sm:pr-2 sm:pl-5"
+        className="contact-copy group/copy relative isolate inline-flex h-10 max-w-full cursor-pointer items-center gap-2.5 rounded-xs bg-primary pr-1.5 pl-4 text-left text-primary-foreground shadow-accent outline-offset-4 lg:h-11 lg:gap-3 lg:pr-2 lg:pl-5"
       >
         <AnimatePresence>
           {burst > 0 && !reduceMotion ? (
@@ -59,7 +56,7 @@ function CopyEmail({ email }: { email: string }) {
               animate={{ opacity: 0, scale: 1.25 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="pointer-events-none absolute inset-0 -z-10 rounded-sm border-2 border-primary-line"
+              className="pointer-events-none absolute inset-0 -z-10 rounded-xs border-2 border-primary-line"
             />
           ) : null}
         </AnimatePresence>
@@ -78,9 +75,7 @@ function CopyEmail({ email }: { email: string }) {
                 key="check"
                 viewBox="0 0 16 16"
                 className="size-[18px] fill-none stroke-current stroke-[2] [stroke-linecap:round] [stroke-linejoin:round]"
-                initial={
-                  reduceMotion ? false : { scale: 0.4, opacity: 0, rotate: -20 }
-                }
+                initial={reduceMotion ? false : { scale: 0.4, opacity: 0, rotate: -20 }}
                 animate={{ scale: 1, opacity: 1, rotate: 0 }}
                 exit={reduceMotion ? undefined : { scale: 0.4, opacity: 0 }}
                 transition={SPRING}
@@ -110,10 +105,7 @@ function CopyEmail({ email }: { email: string }) {
         </span>
       </motion.button>
 
-      <p
-        className="mono-label m-0 min-h-5 text-muted-foreground"
-        aria-live="polite"
-      >
+      <p className="mono-label m-0 min-h-5 text-muted-foreground" aria-live="polite">
         {copied ? (
           <span className="text-success">{messages.contact.copied}</span>
         ) : failed ? (
@@ -130,7 +122,7 @@ export function ContactSplitCard({
   contact,
   profileLinks,
 }: {
-  contact: SiteConfigPayload["contact"];
+  contact: SiteConfigPayload['contact'];
   profileLinks: ChromeProfileLinkSummary[];
 }) {
   const { locale, messages } = useLocale();
@@ -138,26 +130,22 @@ export function ContactSplitCard({
   const reachLinks = profileLinks
     .filter(
       (link) =>
-        !link.url.startsWith("mailto:") &&
-        link.iconKey.toLowerCase() !== "mail" &&
-        link.iconKey.toLowerCase() !== "whatsapp"
+        !link.url.startsWith('mailto:') &&
+        link.iconKey.toLowerCase() !== 'mail' &&
+        link.iconKey.toLowerCase() !== 'whatsapp',
     )
     .slice(0, 6);
 
   const rowClass =
-    "group/row flex min-h-14 w-full min-w-0 items-center justify-between gap-4 border-b border-line py-3 text-[15.5px] font-medium text-foreground no-underline transition-colors duration-200 pointer-fine:hover:text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+    'group/row flex min-h-14 w-full min-w-0 items-center justify-between gap-4 border-b border-line py-3 text-[15.5px] font-medium text-foreground no-underline transition-colors duration-200 pointer-fine:hover:text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
   return (
-    <Section
-      aria-labelledby="contact-title"
-      data-slot="contact-band"
-      className="relative"
-    >
+    <Section aria-labelledby="contact-title" data-slot="contact-band" className="relative">
       <div
         {...spotlight}
         data-interactive-surface=""
         data-reveal=""
-        className="group/contact relative isolate min-w-0 overflow-hidden rounded-sm border border-line bg-surface-solid px-[clamp(24px,6vw,88px)] pt-[clamp(40px,6vw,88px)] pb-[clamp(32px,5vw,72px)] shadow-surface transition-[border-color,box-shadow] duration-200"
+        className="group/contact relative isolate min-w-0 overflow-hidden rounded-xs border border-line bg-surface-solid px-[clamp(24px,6vw,88px)] pt-[clamp(40px,6vw,88px)] pb-[clamp(32px,5vw,72px)] shadow-surface transition-[border-color,box-shadow] duration-200"
       >
         <ArchitecturalCorners />
         <div
@@ -169,7 +157,7 @@ export function ContactSplitCard({
           className="pointer-events-none absolute inset-x-[clamp(24px,6vw,88px)] top-0 z-10 h-px origin-center scale-x-75 opacity-60 transition-[opacity,scale] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover/contact:scale-x-100 group-hover/contact:opacity-100 group-focus-within/contact:scale-x-100 group-focus-within/contact:opacity-100"
           style={{
             background:
-              "linear-gradient(90deg, transparent, color-mix(in srgb, var(--theme-accent) 42%, transparent) 18%, var(--theme-highlight) 50%, color-mix(in srgb, var(--theme-accent) 42%, transparent) 82%, transparent)",
+              'linear-gradient(90deg, transparent, color-mix(in srgb, var(--theme-accent) 42%, transparent) 18%, var(--theme-highlight) 50%, color-mix(in srgb, var(--theme-accent) 42%, transparent) 82%, transparent)',
           }}
         />
 
@@ -187,11 +175,7 @@ export function ContactSplitCard({
               {messages.contact.title}
             </h2>
             <p className="mt-5 mb-0 max-w-[48ch] text-lead text-ink-soft">
-              {pickLocalizedText(
-                locale,
-                contact.availabilityNote,
-                contact.availabilityNoteBn
-              )}
+              {pickLocalizedText(locale, contact.availabilityNote, contact.availabilityNoteBn)}
             </p>
             {contact.email ? (
               <div className="mt-8 grid min-w-0 justify-items-start gap-2.5 md:mt-10">
@@ -216,23 +200,20 @@ export function ContactSplitCard({
             <dl className="m-0 grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2 lg:grid-cols-1">
               <div className="min-w-0">
                 <dt className="mono-label text-muted-foreground">
-                  {locale === "bn" ? "কাজের অবস্থান" : "Availability"}
+                  {locale === 'bn' ? 'কাজের অবস্থান' : 'Availability'}
                 </dt>
                 <dd className="m-0 mt-2 flex items-start gap-2.5 text-[15.5px] leading-snug text-ink-soft">
-                  <span
-                    aria-hidden="true"
-                    className="relative mt-[0.45em] flex size-2 shrink-0"
-                  >
+                  <span aria-hidden="true" className="relative mt-[0.45em] flex size-2 shrink-0">
                     <span className="absolute inset-0 rounded-full bg-primary opacity-45 motion-safe:animate-ping motion-reduce:animate-none" />
                     <StatusDot className="relative z-10" />
                   </span>
                   <span>
-                    {locale === "bn" ? "ঢাকা, বাংলাদেশ" : "Dhaka, Bangladesh"}
+                    {locale === 'bn' ? 'ঢাকা, বাংলাদেশ' : 'Dhaka, Bangladesh'}
                     <br />
                     <span className="text-muted-foreground">
-                      {locale === "bn"
-                        ? "রিমোট কলাবোরেশন ও প্রোডাক্ট নির্মাণ"
-                        : "Remote collaborations & product builds"}
+                      {locale === 'bn'
+                        ? 'রিমোট কলাবোরেশন ও প্রোডাক্ট নির্মাণ'
+                        : 'Remote collaborations & product builds'}
                     </span>
                   </span>
                 </dd>
@@ -246,10 +227,7 @@ export function ContactSplitCard({
                   <li className="min-w-0">
                     <a href={`mailto:${contact.email}`} className={rowClass}>
                       <span>{messages.contact.sendEmail}</span>
-                      <span
-                        aria-hidden="true"
-                        className="text-muted-foreground"
-                      >
+                      <span aria-hidden="true" className="text-muted-foreground">
                         @
                       </span>
                     </a>

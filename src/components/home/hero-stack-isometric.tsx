@@ -1,34 +1,34 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 import {
   useHydrated,
   useOffscreenPause,
   usePrefersReducedMotion,
-} from "@/components/motion/home-motion";
-import { LayerInspectorCard } from "@/components/home/layer-inspector-card";
-import { LayerMini } from "@/components/home/layer-minis";
+} from '@/components/motion/home-motion';
+import { LayerInspectorCard } from '@/components/home/layer-inspector-card';
+import { LayerMini } from '@/components/home/layer-minis';
 import {
   initialRun,
   resolveLayerVisualId,
   runReducer,
   STACK_CSS,
   useRunVisibility,
-} from "@/components/home/stack-trace-data";
-import { useLocale } from "@/components/providers/locale-provider";
-import { ArchitecturalCorners } from "@/components/ui/portfolio-primitives";
-import { pickLocalizedText } from "@/lib/i18n/localize";
-import type { SiteConfigPayload } from "@/lib/validations";
-import { cn } from "@/lib/utils";
+} from '@/components/home/stack-trace-data';
+import { useLocale } from '@/components/providers/locale-provider';
+import { ArchitecturalCorners } from '@/components/ui/portfolio-primitives';
+import { pickLocalizedText } from '@/lib/i18n/localize';
+import type { SiteConfigPayload } from '@/lib/validations';
+import { cn } from '@/lib/utils';
 
-type RunStatus = "idle" | "running" | "paused" | "done";
+type RunStatus = 'idle' | 'running' | 'paused' | 'done';
 
 function RunGlyph({ status }: { status: RunStatus }) {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-      {status === "running" ? (
+      {status === 'running' ? (
         <path d="M5.5 3.5v9m5-9v9" />
-      ) : status === "paused" ? (
+      ) : status === 'paused' ? (
         <path d="M5.5 3.5v9l6-4.5z" fill="currentColor" />
       ) : (
         <>
@@ -41,7 +41,7 @@ function RunGlyph({ status }: { status: RunStatus }) {
   );
 }
 
-const pad = (value: number) => String(value).padStart(2, "0");
+const pad = (value: number) => String(value).padStart(2, '0');
 
 const TOUR_MS = 4500;
 const SEND_STEP_MS = 760;
@@ -49,7 +49,7 @@ const SEND_LAND_MS = 1500;
 const STILL_STEP_MS = 260;
 
 interface HeroStackIsometricProps {
-  layers: SiteConfigPayload["stackLayers"];
+  layers: SiteConfigPayload['stackLayers'];
   className?: string;
 }
 
@@ -57,10 +57,7 @@ interface HeroStackIsometricProps {
  * Interactive 6-layer isometric glass architecture stack paired with a live
  * request trace runner and synced inspector panel matching `the external design reference`.
  */
-export function HeroStackIsometric({
-  layers,
-  className,
-}: HeroStackIsometricProps) {
+export function HeroStackIsometric({ layers, className }: HeroStackIsometricProps) {
   const { locale, messages } = useLocale();
   const baseId = React.useId();
   const runLabels: Record<RunStatus, string> = {
@@ -75,7 +72,7 @@ export function HeroStackIsometric({
   const [hovering, setHovering] = React.useState(false);
   const [dragging, setDragging] = React.useState(false);
   const [run, dispatch] = React.useReducer(runReducer, initialRun);
-  const [announcement, setAnnouncement] = React.useState("");
+  const [announcement, setAnnouncement] = React.useState('');
   const [hovered, setHovered] = React.useState<number | null>(null);
   const [touring, setTouring] = React.useState(true);
   const [pointerInside, setPointerInside] = React.useState(false);
@@ -98,12 +95,11 @@ export function HeroStackIsometric({
   const runVisible = useRunVisibility(rootRef, count > 0);
 
   const last = count - 1;
-  const lastLayerName = layers[last]?.title ?? "the last layer";
-  const sending = run.status === "running" || run.status === "paused";
+  const lastLayerName = layers[last]?.title ?? 'the last layer';
+  const sending = run.status === 'running' || run.status === 'paused';
   const active = Math.min(sending ? run.layer : selected, Math.max(0, last));
-  const runPaused = run.status === "paused" || (sending && !runVisible);
-  const tourOn =
-    hydrated && touring && !sending && !reducedMotion && count > 1;
+  const runPaused = run.status === 'paused' || (sending && !runVisible);
+  const tourOn = hydrated && touring && !sending && !reducedMotion && count > 1;
   const stepMs = sending
     ? reducedMotion
       ? STILL_STEP_MS
@@ -116,12 +112,12 @@ export function HeroStackIsometric({
   React.useEffect(() => {
     if (!sending || runPaused || count === 0) return;
     const timer = window.setTimeout(() => {
-      if (document.visibilityState === "hidden") return;
+      if (document.visibilityState === 'hidden') return;
       if (active < last) {
-        dispatch({ type: "step", last });
+        dispatch({ type: 'step', last });
       } else {
         setSelected(last);
-        dispatch({ type: "finish" });
+        dispatch({ type: 'finish' });
         setAnnouncement(`The request reached ${lastLayerName}.`);
       }
     }, stepMs);
@@ -134,7 +130,7 @@ export function HeroStackIsometric({
 
   const select = (index: number, { focus = false } = {}) => {
     const next = Math.max(0, Math.min(count - 1, index));
-    dispatch({ type: "cancel" });
+    dispatch({ type: 'cancel' });
     setTouring(false);
     setSelected(next);
     if (focus) tabRefs.current[next]?.focus();
@@ -144,43 +140,38 @@ export function HeroStackIsometric({
 
   const playRequest = () => {
     if (sending) {
-      dispatch({ type: "toggle" });
+      dispatch({ type: 'toggle' });
       const layerName = layers[active]?.title;
       setAnnouncement(
-        run.status === "paused"
-          ? `Tracing again from ${layerName}.`
-          : `Paused at ${layerName}.`
+        run.status === 'paused' ? `Tracing again from ${layerName}.` : `Paused at ${layerName}.`,
       );
       return;
     }
     setTouring(false);
-    dispatch({ type: "send" });
-    setAnnouncement("Tracing a request through the stack.");
+    dispatch({ type: 'send' });
+    setAnnouncement('Tracing a request through the stack.');
   };
 
-  const onTabKeyDown = (
-    event: React.KeyboardEvent<HTMLButtonElement>,
-    index: number
-  ) => {
+  const onTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
     const row = (rootRef.current?.offsetWidth ?? Infinity) <= 480 ? 2 : 1;
     let next: number;
     switch (event.key) {
-      case "ArrowDown":
+      case 'ArrowDown':
         next = Math.min(count - 1, index + row);
         break;
-      case "ArrowRight":
+      case 'ArrowRight':
         next = (index + 1) % count;
         break;
-      case "ArrowUp":
+      case 'ArrowUp':
         next = Math.max(0, index - row);
         break;
-      case "ArrowLeft":
+      case 'ArrowLeft':
         next = (index - 1 + count) % count;
         break;
-      case "Home":
+      case 'Home':
         next = 0;
         break;
-      case "End":
+      case 'End':
         next = count - 1;
         break;
       default:
@@ -195,19 +186,19 @@ export function HeroStackIsometric({
   };
 
   const onRootPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (reducedMotion || event.pointerType !== "mouse" || drag.current?.moved) {
+    if (reducedMotion || event.pointerType !== 'mouse' || drag.current?.moved) {
       return;
     }
     const rect = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width - 0.5;
     const y = (event.clientY - rect.top) / rect.height - 0.5;
-    setRigVar("--tilt-z", x * 10);
-    setRigVar("--tilt-x", y * -8);
+    setRigVar('--tilt-z', x * 10);
+    setRigVar('--tilt-x', y * -8);
   };
 
   const resetTilt = () => {
-    setRigVar("--tilt-z", 0);
-    setRigVar("--tilt-x", 0);
+    setRigVar('--tilt-z', 0);
+    setRigVar('--tilt-x', 0);
   };
 
   const onScenePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -225,17 +216,14 @@ export function HeroStackIsometric({
     if (!current || current.id !== event.pointerId) return;
     const dx = event.clientX - current.x;
     if (!current.moved) {
-      if (
-        Math.abs(dx) < 8 ||
-        Math.abs(dx) < Math.abs(event.clientY - current.y)
-      ) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(event.clientY - current.y)) {
         return;
       }
       current.moved = true;
       event.currentTarget.setPointerCapture(event.pointerId);
       setDragging(true);
     }
-    setRigVar("--spin", Math.max(-40, Math.min(40, dx * 0.3)));
+    setRigVar('--spin', Math.max(-40, Math.min(40, dx * 0.3)));
   };
 
   const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -247,7 +235,7 @@ export function HeroStackIsometric({
     window.setTimeout(() => {
       suppressClick.current = false;
     }, 0);
-    setRigVar("--spin", 0);
+    setRigVar('--spin', 0);
     setDragging(false);
   };
 
@@ -259,31 +247,31 @@ export function HeroStackIsometric({
       ref={rootRef}
       data-slot="stack-trace"
       className={cn(
-        "st relative min-w-0 overflow-hidden rounded-sm border border-line/70 bg-[color-mix(in_srgb,var(--theme-surface-solid)_45%,transparent)] p-3 sm:p-4",
-        className
+        'st relative min-w-0 overflow-hidden rounded-xs border border-line/70 bg-[color-mix(in_srgb,var(--theme-surface-solid)_45%,transparent)] p-3 sm:p-4',
+        className,
       )}
-      data-open={open ? "" : undefined}
-      data-pinned={pinned ? "" : undefined}
-      data-moving={moving ? "" : undefined}
-      data-touring={tourOn ? "" : undefined}
-      data-hold={tourOn && (pointerInside || focusWithin) ? "" : undefined}
-      data-sending={sending && !reducedMotion ? "" : undefined}
-      data-run-paused={runPaused ? "" : undefined}
-      data-landing={moving && active === last ? "" : undefined}
-      data-first={moving && active === 0 ? "" : undefined}
+      data-open={open ? '' : undefined}
+      data-pinned={pinned ? '' : undefined}
+      data-moving={moving ? '' : undefined}
+      data-touring={tourOn ? '' : undefined}
+      data-hold={tourOn && (pointerInside || focusWithin) ? '' : undefined}
+      data-sending={sending && !reducedMotion ? '' : undefined}
+      data-run-paused={runPaused ? '' : undefined}
+      data-landing={moving && active === last ? '' : undefined}
+      data-first={moving && active === 0 ? '' : undefined}
       style={
         {
-          "--count": count,
-          "--mid": last / 2,
-          "--active": active,
-          "--to": Math.min(active + 1, last),
-          "--step": `${stepMs}ms`,
-          "--col": Math.floor(active / 3),
-          "--row": active % 3,
+          '--count': count,
+          '--mid': last / 2,
+          '--active': active,
+          '--to': Math.min(active + 1, last),
+          '--step': `${stepMs}ms`,
+          '--col': Math.floor(active / 3),
+          '--row': active % 3,
         } as React.CSSProperties
       }
       onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") setPointerInside(true);
+        if (event.pointerType === 'mouse') setPointerInside(true);
       }}
       onPointerLeave={() => {
         setPointerInside(false);
@@ -292,7 +280,7 @@ export function HeroStackIsometric({
       onPointerMove={onRootPointerMove}
       onFocus={(event) => {
         if (event.target instanceof HTMLElement) {
-          setFocusWithin(event.target.matches(":focus-visible"));
+          setFocusWithin(event.target.matches(':focus-visible'));
         }
       }}
       onBlur={(event) => {
@@ -309,9 +297,9 @@ export function HeroStackIsometric({
           <span className="text-primary-text">{messages.hero.consoleTitle}</span>
           <span className="st-head-sub">
             <span aria-hidden="true"> · </span>
-            {run.status === "done"
+            {run.status === 'done'
               ? messages.hero.pipelineVerified
-              : locale === "bn"
+              : locale === 'bn'
                 ? `${pad(count)} ${messages.hero.interactiveLayersSuffix}`
                 : `${pad(count)} ${messages.hero.interactiveLayersSuffix}`}
           </span>
@@ -321,7 +309,7 @@ export function HeroStackIsometric({
           <button
             type="button"
             className="st-pull st-send"
-            data-busy={sending ? "" : undefined}
+            data-busy={sending ? '' : undefined}
             onClick={playRequest}
             onKeyDown={(event) => {
               if (sending) onTabKeyDown(event, active);
@@ -329,10 +317,7 @@ export function HeroStackIsometric({
           >
             <span className="st-send-labels">
               {Object.entries(runLabels).map(([status, label]) => (
-                <span
-                  key={status}
-                  aria-hidden={run.status !== status || undefined}
-                >
+                <span key={status} aria-hidden={run.status !== status || undefined}>
                   <RunGlyph status={status as RunStatus} />
                   {label}
                 </span>
@@ -351,11 +336,7 @@ export function HeroStackIsometric({
               <path d="m2.5 8.4 5.5 3.2 5.5-3.2" opacity="0.7" />
               <path d="m2.5 11.6 5.5 3.2 5.5-3.2" opacity="0.45" />
             </svg>
-            <span>
-              {pinned
-                ? messages.hero.collapseLayers
-                : messages.hero.explodeLayers}
-            </span>
+            <span>{pinned ? messages.hero.collapseLayers : messages.hero.explodeLayers}</span>
           </button>
         </div>
       </div>
@@ -365,7 +346,7 @@ export function HeroStackIsometric({
           className="st-scene"
           aria-hidden="true"
           onPointerEnter={(event) => {
-            if (!reducedMotion && event.pointerType === "mouse") {
+            if (!reducedMotion && event.pointerType === 'mouse') {
               setHovering(true);
             }
           }}
@@ -376,18 +357,14 @@ export function HeroStackIsometric({
           onPointerCancel={endDrag}
         >
           <span className="st-glow" />
-          <div
-            ref={rigRef}
-            className="st-rig"
-            data-dragging={dragging ? "" : undefined}
-          >
+          <div ref={rigRef} className="st-rig" data-dragging={dragging ? '' : undefined}>
             {layers.map((layer, index) => (
               <span
                 key={`shadow-${layer.index}`}
                 className="st-shadow"
-                data-active={index === active ? "" : undefined}
-                data-floor={index === last ? "" : undefined}
-                style={{ "--i": index } as React.CSSProperties}
+                data-active={index === active ? '' : undefined}
+                data-floor={index === last ? '' : undefined}
+                style={{ '--i': index } as React.CSSProperties}
               />
             ))}
             <span className="st-wire" />
@@ -398,10 +375,10 @@ export function HeroStackIsometric({
                 <div
                   key={layer.index}
                   className="st-plane"
-                  data-active={index === active ? "" : undefined}
-                  data-lit={index < active ? "" : undefined}
-                  data-hover={index === hovered ? "" : undefined}
-                  style={{ "--i": index } as React.CSSProperties}
+                  data-active={index === active ? '' : undefined}
+                  data-lit={index < active ? '' : undefined}
+                  data-hover={index === hovered ? '' : undefined}
+                  style={{ '--i': index } as React.CSSProperties}
                   onClick={() => {
                     if (!suppressClick.current) select(index);
                   }}
@@ -410,11 +387,7 @@ export function HeroStackIsometric({
                   <span className="st-plane-name">
                     {pickLocalizedText(locale, layer.title, layer.titleBn)}
                   </span>
-                  <svg
-                    viewBox="0 0 100 100"
-                    className="st-mini"
-                    focusable="false"
-                  >
+                  <svg viewBox="0 0 100 100" className="st-mini" focusable="false">
                     <LayerMini id={visualId} />
                   </svg>
                 </div>
@@ -448,13 +421,13 @@ export function HeroStackIsometric({
                 aria-controls={panelId(index)}
                 tabIndex={isSelected ? 0 : -1}
                 className="st-tab"
-                data-active={isSelected ? "" : undefined}
-                data-lit={index < active ? "" : undefined}
-                data-hover={index === hovered ? "" : undefined}
-                style={{ "--i": index } as React.CSSProperties}
+                data-active={isSelected ? '' : undefined}
+                data-lit={index < active ? '' : undefined}
+                data-hover={index === hovered ? '' : undefined}
+                style={{ '--i': index } as React.CSSProperties}
                 onClick={() => select(index)}
                 onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse") setHovered(index);
+                  if (event.pointerType === 'mouse') setHovered(index);
                 }}
                 onPointerLeave={() => setHovered(null)}
                 onKeyDown={(event) => onTabKeyDown(event, index)}
@@ -491,7 +464,7 @@ export function HeroStackIsometric({
             return;
           }
           if (sending) setSelected(active);
-          dispatch({ type: "cancel" });
+          dispatch({ type: 'cancel' });
           setPointerInside(false);
           setFocusWithin(false);
           setTouring(true);

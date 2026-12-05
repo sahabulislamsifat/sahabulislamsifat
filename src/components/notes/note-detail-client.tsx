@@ -1,28 +1,23 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import Image from "next/image";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useLocale } from "@/components/providers/locale-provider";
-import { MarkdownProse } from "@/components/shared/markdown-prose";
-import { ReadingProgress } from "@/components/shared/reading-progress";
-import {
-  MonoLabel,
-  PageHeader,
-  PageShell,
-  TagList,
-} from "@/components/ui/portfolio-primitives";
-import { pickLocalizedText } from "@/lib/i18n/localize";
-import type { PublicFieldNote } from "@/lib/public-pages-data";
+import Link from 'next/link';
+import Image from 'next/image';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { useLocale } from '@/components/providers/locale-provider';
+import { MarkdownProse } from '@/components/shared/markdown-prose';
+import { ReadingProgress } from '@/components/shared/reading-progress';
+import { MonoLabel, PageHeader, PageShell, TagList } from '@/components/ui/portfolio-primitives';
+import { pickLocalizedText } from '@/lib/i18n/localize';
+import type { PublicFieldNote } from '@/lib/public-pages-data';
 
 function formatNoteDate(value: string | null, isBn: boolean): string {
-  if (!value) return isBn ? "প্রকাশিত" : "Published";
+  if (!value) return isBn ? 'প্রকাশিত' : 'Published';
   const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return isBn ? "প্রকাশিত" : "Published";
-  return new Intl.DateTimeFormat(isBn ? "bn-BD" : "en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
+  if (Number.isNaN(parsed.getTime())) return isBn ? 'প্রকাশিত' : 'Published';
+  return new Intl.DateTimeFormat(isBn ? 'bn-BD' : 'en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
   }).format(parsed);
 }
 
@@ -33,7 +28,7 @@ function estimateReadMinutes(markdown: string): number {
 
 export function NoteDetailClient({ note }: { note: PublicFieldNote }) {
   const { locale, messages } = useLocale();
-  const isBn = locale === "bn";
+  const isBn = locale === 'bn';
 
   const title = pickLocalizedText(locale, note.title, note.titleBn);
   const summary = pickLocalizedText(locale, note.summary, note.summaryBn);
@@ -70,8 +65,16 @@ export function NoteDetailClient({ note }: { note: PublicFieldNote }) {
       >
         {note.tags.length > 0 ? <TagList items={note.tags} className="mt-6" /> : null}
         {note.coverImageUrl ? (
-          <div className="relative mt-8 aspect-[16/10] w-full overflow-hidden rounded-sm border border-line bg-surface-raised">
-            <Image src={note.coverImageUrl} alt={title} fill sizes="(max-width: 768px) 100vw, 900px" priority unoptimized className="rounded-xs object-cover" />
+          <div className="relative mt-8 aspect-[16/10] w-full overflow-hidden rounded-xs border border-line bg-surface-raised">
+            <Image
+              src={note.coverImageUrl}
+              alt={title}
+              fill
+              sizes="(max-width: 768px) 100vw, 900px"
+              priority
+              unoptimized
+              className="rounded-xs object-cover"
+            />
           </div>
         ) : null}
       </PageHeader>

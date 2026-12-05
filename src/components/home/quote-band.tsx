@@ -1,20 +1,17 @@
-"use client";
+'use client';
 
-import { useLocale } from "@/components/providers/locale-provider";
-import {
-  ArchitecturalCorners,
-  Section,
-} from "@/components/ui/portfolio-primitives";
-import { pickLocalizedText } from "@/lib/i18n/localize";
-import type { SiteConfigPayload } from "@/lib/validations";
+import { useLocale } from '@/components/providers/locale-provider';
+import { ArchitecturalCorners, Section } from '@/components/ui/portfolio-primitives';
+import { pickLocalizedText } from '@/lib/i18n/localize';
+import type { SiteConfigPayload } from '@/lib/validations';
 
 function getInitials(name: string): string {
   return name
     .split(/\s+/u)
     .filter(Boolean)
     .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
 }
 
 export function QuoteBand({
@@ -22,27 +19,19 @@ export function QuoteBand({
   quoteTextBn,
   className,
 }: {
-  quoteBand: SiteConfigPayload["quoteBand"];
+  quoteBand: SiteConfigPayload['quoteBand'];
   quoteTextBn?: string | null;
   className?: string;
 }) {
   const { locale, messages } = useLocale();
   const baseQuote = quoteBand.quote.trim();
-  const quote = pickLocalizedText(
-    locale,
-    baseQuote,
-    quoteBand.quoteBn || quoteTextBn
-  ).trim();
+  const quote = pickLocalizedText(locale, baseQuote, quoteBand.quoteBn || quoteTextBn).trim();
   if (!quoteBand.enabled || !quote) return null;
 
-  const author = quoteBand.author.trim() || "Sahabul Islam Sifat";
+  const author = quoteBand.author.trim() || 'Sahabul Islam Sifat';
   const role = pickLocalizedText(locale, quoteBand.role, quoteBand.roleBn).trim();
-  const context = pickLocalizedText(
-    locale,
-    quoteBand.context ?? "",
-    quoteBand.contextBn
-  ).trim();
-  const initials = getInitials(author) || "SI";
+  const context = pickLocalizedText(locale, quoteBand.context ?? '', quoteBand.contextBn).trim();
+  const initials = getInitials(author) || 'SI';
 
   return (
     <Section aria-label={messages.quote.eyebrow} className={className} spacing="compact">
@@ -51,7 +40,7 @@ export function QuoteBand({
         data-interactive-surface=""
         data-spotlight=""
         data-reveal=""
-        className="relative isolate m-0 min-w-0 overflow-hidden rounded-sm border border-line bg-surface-solid px-6 py-8 shadow-raised transition-colors duration-200 sm:px-10 sm:py-12"
+        className="relative isolate m-0 min-w-0 overflow-hidden rounded-xs border border-line bg-surface-solid px-6 py-8 shadow-raised transition-colors duration-200 sm:px-10 sm:py-12"
       >
         <ArchitecturalCorners />
         <div
@@ -78,7 +67,7 @@ export function QuoteBand({
         <figcaption className="mt-8 flex min-w-0 max-w-full flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-5 text-[14.5px] text-muted-foreground">
           <span
             aria-hidden="true"
-            className="grid size-10 shrink-0 place-items-center rounded-sm border border-primary-line/35 bg-primary-soft text-[12px] font-semibold tracking-[0.04em] text-primary-text"
+            className="grid size-10 shrink-0 place-items-center rounded-xs border border-primary-line/35 bg-primary-soft text-[12px] font-semibold tracking-[0.04em] text-primary-text"
           >
             {initials}
           </span>
@@ -87,9 +76,7 @@ export function QuoteBand({
               {author}
             </span>
             {role ? (
-              <span className="min-w-0 text-[13px] [overflow-wrap:anywhere]">
-                {role}
-              </span>
+              <span className="min-w-0 text-[13px] [overflow-wrap:anywhere]">{role}</span>
             ) : null}
           </span>
         </figcaption>

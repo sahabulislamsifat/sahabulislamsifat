@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { usePathname } from "next/navigation";
-import { AdminCommandPalette } from "@/components/admin/admin-command-palette";
-import { AdminSidebar } from "@/components/admin/admin-sidebar";
-import { AdminToastRegion } from "@/components/admin/admin-toast";
+import * as React from 'react';
+import { usePathname } from 'next/navigation';
+import { AdminCommandPalette } from '@/components/admin/admin-command-palette';
+import { AdminSidebar } from '@/components/admin/admin-sidebar';
+import { AdminToastRegion } from '@/components/admin/admin-toast';
 import {
   AdminWorkspaceProvider,
   useAdminWorkspace,
-} from "@/components/admin/admin-workspace-context";
-import { TopPublishBar } from "@/components/admin/top-publish-bar";
-import type { AdminShellSnapshot } from "@/lib/admin-data";
+} from '@/components/admin/admin-workspace-context';
+import { TopPublishBar } from '@/components/admin/top-publish-bar';
+import type { AdminShellSnapshot } from '@/lib/admin-data';
 
 function AdminShellInner({
   ownerEmail,
@@ -23,8 +23,7 @@ function AdminShellInner({
 }) {
   const pathname = usePathname();
   const mainRef = React.useRef<HTMLElement>(null);
-  const { canSave, dismissToast, isDirty, toasts, triggerSave } =
-    useAdminWorkspace();
+  const { canSave, dismissToast, isDirty, toasts, triggerSave } = useAdminWorkspace();
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = React.useState(false);
   const [quickSearchOpen, setQuickSearchOpen] = React.useState(false);
@@ -34,7 +33,7 @@ function AdminShellInner({
       const scrollOptions: ScrollToOptions = {
         top: 0,
         left: 0,
-        behavior: "instant",
+        behavior: 'instant',
       };
       mainRef.current?.scrollTo(scrollOptions);
       (document.scrollingElement as HTMLElement | null)?.scrollTo(scrollOptions);
@@ -58,13 +57,13 @@ function AdminShellInner({
   React.useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       const key = event.key.toLowerCase();
-      if ((event.metaKey || event.ctrlKey) && key === "k") {
+      if ((event.metaKey || event.ctrlKey) && key === 'k') {
         event.preventDefault();
         setQuickSearchOpen((prev) => !prev);
-      } else if ((event.metaKey || event.ctrlKey) && key === "\\") {
+      } else if ((event.metaKey || event.ctrlKey) && key === '\\') {
         event.preventDefault();
         setSidebarCollapsed((prev) => !prev);
-      } else if ((event.metaKey || event.ctrlKey) && key === "s") {
+      } else if ((event.metaKey || event.ctrlKey) && key === 's') {
         if (canSave && isDirty) {
           event.preventDefault();
           void triggerSave();
@@ -72,8 +71,8 @@ function AdminShellInner({
       }
     }
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [canSave, isDirty, triggerSave]);
 
   return (
@@ -97,16 +96,13 @@ function AdminShellInner({
           ref={mainRef}
           id="main-content"
           tabIndex={-1}
-          className="admin-scroll relative z-0 mx-auto min-h-0 w-full min-w-0 max-w-[1160px] flex-1 overflow-x-clip overflow-y-auto px-4 pt-6 pb-20 sm:px-6 sm:pt-8 lg:px-8 max-lg:overflow-y-visible"
+          className="admin-scroll relative z-0 mx-auto min-h-0 w-full min-w-0 max-w-290 flex-1 overflow-x-clip overflow-y-auto px-4 pt-6 pb-20 sm:px-6 sm:pt-8 lg:px-8 max-lg:overflow-y-visible"
         >
           {children}
         </main>
       </div>
 
-      <AdminCommandPalette
-        open={quickSearchOpen}
-        onOpenChange={setQuickSearchOpen}
-      />
+      <AdminCommandPalette open={quickSearchOpen} onOpenChange={setQuickSearchOpen} />
       <AdminToastRegion toasts={toasts} onDismiss={(id) => dismissToast(id)} />
     </div>
   );

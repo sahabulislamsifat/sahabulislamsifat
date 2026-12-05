@@ -1,22 +1,19 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { ArrowUpRight, Loader2, Save, Trash2 } from "lucide-react";
+import * as React from 'react';
+import { ArrowUpRight, Loader2, Save, Trash2 } from 'lucide-react';
 import {
   ADMIN_SELECT_CLASS,
   AdminFieldLabel,
   AdminFrostedCard,
   AdminWorkspaceHeader,
-} from "@/components/admin/admin-ui";
-import { useAdminWorkspace } from "@/components/admin/admin-workspace-context";
-import {
-  BilingualInput,
-  BilingualTextarea,
-} from "@/components/admin/bilingual-field";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { adminFetch } from "@/lib/admin-fetch";
+} from '@/components/admin/admin-ui';
+import { useAdminWorkspace } from '@/components/admin/admin-workspace-context';
+import { BilingualInput, BilingualTextarea } from '@/components/admin/bilingual-field';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { adminFetch } from '@/lib/admin-fetch';
 
 export interface AdminProfileLinkItem {
   id: string;
@@ -26,52 +23,46 @@ export interface AdminProfileLinkItem {
   description: string;
   descriptionBn: string | null;
   url: string;
-  category: "Work" | "Social";
-  iconKey: "github" | "linkedin" | "facebook" | "globe" | "mail" | "whatsapp";
+  category: 'Work' | 'Social';
+  iconKey: 'github' | 'linkedin' | 'facebook' | 'globe' | 'mail' | 'whatsapp';
   featured: boolean;
   sortOrder: number;
 }
 
 const EMPTY_LINK = (sortOrder: number) => ({
-  label: "",
-  labelBn: "",
-  handle: "",
-  description: "",
-  descriptionBn: "",
-  url: "",
-  category: "Work" as AdminProfileLinkItem["category"],
-  iconKey: "globe" as AdminProfileLinkItem["iconKey"],
+  label: '',
+  labelBn: '',
+  handle: '',
+  description: '',
+  descriptionBn: '',
+  url: '',
+  category: 'Work' as AdminProfileLinkItem['category'],
+  iconKey: 'globe' as AdminProfileLinkItem['iconKey'],
   featured: false,
   sortOrder,
 });
 
-export function LinksManager({
-  initialLinks,
-}: {
-  initialLinks: AdminProfileLinkItem[];
-}) {
+export function LinksManager({ initialLinks }: { initialLinks: AdminProfileLinkItem[] }) {
   const { applyRevisionUpdate, notify } = useAdminWorkspace();
   const [links, setLinks] = React.useState(initialLinks);
-  const [editingId, setEditingId] = React.useState<string | "new">("new");
-  const [form, setForm] = React.useState(() =>
-    EMPTY_LINK(initialLinks.length + 1)
-  );
+  const [editingId, setEditingId] = React.useState<string | 'new'>('new');
+  const [form, setForm] = React.useState(() => EMPTY_LINK(initialLinks.length + 1));
   const [saving, setSaving] = React.useState(false);
   const [deletingId, setDeletingId] = React.useState<string | null>(null);
 
   function selectLink(link: AdminProfileLinkItem | null) {
     if (!link) {
-      setEditingId("new");
+      setEditingId('new');
       setForm(EMPTY_LINK(links.length + 1));
       return;
     }
     setEditingId(link.id);
     setForm({
       label: link.label,
-      labelBn: link.labelBn ?? "",
+      labelBn: link.labelBn ?? '',
       handle: link.handle,
       description: link.description,
-      descriptionBn: link.descriptionBn ?? "",
+      descriptionBn: link.descriptionBn ?? '',
       url: link.url,
       category: link.category,
       iconKey: link.iconKey,
@@ -85,7 +76,7 @@ export function LinksManager({
     if (saving) return;
     setSaving(true);
     try {
-      const isCreate = editingId === "new";
+      const isCreate = editingId === 'new';
       const payload = {
         label: form.label.trim(),
         labelBn: form.labelBn.trim() || null,
@@ -105,31 +96,27 @@ export function LinksManager({
           liveRevision: number;
           hasUnpublished: boolean;
         };
-      }>(isCreate ? "/api/admin/links" : `/api/admin/links/${editingId}`, {
-        method: isCreate ? "POST" : "PATCH",
+      }>(isCreate ? '/api/admin/links' : `/api/admin/links/${editingId}`, {
+        method: isCreate ? 'POST' : 'PATCH',
         body: payload,
       });
 
       if (!result.ok || !result.data.link) {
-        notify(
-          "error",
-          result.ok ? "Failed to save profile link." : result.error
-        );
+        notify('error', result.ok ? 'Failed to save profile link.' : result.error);
         return;
       }
 
       const saved = result.data.link;
       setLinks((prev) =>
-        (isCreate
-          ? [...prev, saved]
-          : prev.map((l) => (l.id === saved.id ? saved : l))
-        ).sort((a, b) => a.sortOrder - b.sortOrder)
+        (isCreate ? [...prev, saved] : prev.map((l) => (l.id === saved.id ? saved : l))).sort(
+          (a, b) => a.sortOrder - b.sortOrder,
+        ),
       );
       selectLink(null);
       if (result.data.revision) applyRevisionUpdate(result.data.revision);
-      notify("success", `Saved link "${saved.label}".`);
+      notify('success', `Saved link "${saved.label}".`);
     } catch {
-      notify("error", "Unexpected error saving profile link.");
+      notify('error', 'Unexpected error saving profile link.');
     } finally {
       setSaving(false);
     }
@@ -145,18 +132,18 @@ export function LinksManager({
           liveRevision: number;
           hasUnpublished: boolean;
         };
-      }>(`/api/admin/links/${id}`, { method: "DELETE" });
+      }>(`/api/admin/links/${id}`, { method: 'DELETE' });
 
       if (!result.ok) {
-        notify("error", result.error);
+        notify('error', result.error);
         return;
       }
       setLinks((prev) => prev.filter((l) => l.id !== id));
       if (editingId === id) selectLink(null);
       if (result.data.revision) applyRevisionUpdate(result.data.revision);
-      notify("success", "Removed profile link.");
+      notify('success', 'Removed profile link.');
     } catch {
-      notify("error", "Unexpected error removing profile link.");
+      notify('error', 'Unexpected error removing profile link.');
     } finally {
       setDeletingId(null);
     }
@@ -180,9 +167,7 @@ export function LinksManager({
                     <span className="font-mono text-[10px] text-text-muted tabular-nums">
                       #{link.sortOrder}
                     </span>
-                    <span className="text-sm font-semibold text-text-primary">
-                      {link.label}
-                    </span>
+                    <span className="text-sm font-semibold text-text-primary">{link.label}</span>
                     {link.labelBn ? (
                       <span className="font-bengali text-xs text-muted-foreground">
                         ({link.labelBn})
@@ -203,9 +188,7 @@ export function LinksManager({
                     <ArrowUpRight className="size-3" />
                   </div>
 
-                  <p className="mt-1 text-xs text-text-secondary">
-                    {link.description}
-                  </p>
+                  <p className="mt-1 text-xs text-text-secondary">{link.description}</p>
                 </div>
 
                 <div className="flex shrink-0 gap-1">
@@ -242,9 +225,9 @@ export function LinksManager({
         <AdminFrostedCard className="lg:col-span-6">
           <div className="mb-4 flex items-center justify-between border-b border-border-subtle pb-3">
             <h2 className="text-sm font-semibold text-text-primary">
-              {editingId === "new" ? "Add Profile Link" : "Edit Profile Link"}
+              {editingId === 'new' ? 'Add Profile Link' : 'Edit Profile Link'}
             </h2>
-            {editingId !== "new" ? (
+            {editingId !== 'new' ? (
               <Button
                 type="button"
                 size="sm"
@@ -274,9 +257,7 @@ export function LinksManager({
                 <Input
                   id="lnk-handle"
                   value={form.handle}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, handle: e.target.value }))
-                  }
+                  onChange={(e) => setForm((prev) => ({ ...prev, handle: e.target.value }))}
                   className="font-mono"
                   required
                 />
@@ -291,9 +272,7 @@ export function LinksManager({
                 <Input
                   id="lnk-url"
                   value={form.url}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, url: e.target.value }))
-                  }
+                  onChange={(e) => setForm((prev) => ({ ...prev, url: e.target.value }))}
                   className="font-mono"
                   required
                 />
@@ -309,7 +288,7 @@ export function LinksManager({
                   onChange={(e) =>
                     setForm((prev) => ({
                       ...prev,
-                      category: e.target.value as AdminProfileLinkItem["category"],
+                      category: e.target.value as AdminProfileLinkItem['category'],
                     }))
                   }
                   className={ADMIN_SELECT_CLASS}
@@ -327,7 +306,7 @@ export function LinksManager({
                   onChange={(e) =>
                     setForm((prev) => ({
                       ...prev,
-                      iconKey: e.target.value as AdminProfileLinkItem["iconKey"],
+                      iconKey: e.target.value as AdminProfileLinkItem['iconKey'],
                     }))
                   }
                   className={ADMIN_SELECT_CLASS}
@@ -366,23 +345,15 @@ export function LinksManager({
               rows={2}
               valueEn={form.description}
               valueBn={form.descriptionBn}
-              onChangeEn={(v) =>
-                setForm((prev) => ({ ...prev, description: v }))
-              }
-              onChangeBn={(v) =>
-                setForm((prev) => ({ ...prev, descriptionBn: v }))
-              }
+              onChangeEn={(v) => setForm((prev) => ({ ...prev, description: v }))}
+              onChangeBn={(v) => setForm((prev) => ({ ...prev, descriptionBn: v }))}
             />
 
-            <div className="flex items-center justify-between rounded-sm border border-line bg-(--cms-well) px-3.5 py-2.5">
-              <span className="text-xs font-medium text-foreground">
-                Featured Highlight
-              </span>
+            <div className="flex items-center justify-between rounded-xs border border-line bg-(--cms-well) px-3.5 py-2.5">
+              <span className="text-xs font-medium text-foreground">Featured Highlight</span>
               <Switch
                 checked={form.featured}
-                onCheckedChange={(checked) =>
-                  setForm((prev) => ({ ...prev, featured: checked }))
-                }
+                onCheckedChange={(checked) => setForm((prev) => ({ ...prev, featured: checked }))}
               />
             </div>
 
@@ -394,10 +365,10 @@ export function LinksManager({
               )}
               <span>
                 {saving
-                  ? "Saving..."
-                  : editingId === "new"
-                    ? "Create Profile Link"
-                    : "Save Profile Link"}
+                  ? 'Saving...'
+                  : editingId === 'new'
+                    ? 'Create Profile Link'
+                    : 'Save Profile Link'}
               </span>
             </Button>
           </form>
