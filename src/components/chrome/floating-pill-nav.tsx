@@ -155,7 +155,7 @@ export function FloatingPillNav({
     cn(
       'pressable group/link relative flex min-h-9 min-w-0 items-center justify-center rounded-xs whitespace-nowrap text-ink-soft no-underline [overflow-wrap:normal] outline-hidden hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:text-foreground',
       key === 'home'
-        ? 'max-lg:min-h-12 max-lg:w-auto max-lg:flex-row max-lg:gap-2.5 max-lg:rounded-xs max-lg:bg-transparent! max-lg:px-1'
+        ? 'max-lg:min-h-14 max-lg:w-auto max-lg:flex-row max-lg:gap-2.5 max-lg:rounded-xs max-lg:bg-transparent! max-lg:px-1'
         : 'max-lg:min-h-11 max-lg:w-full max-lg:flex-col max-lg:gap-[3px] max-lg:rounded-xs max-lg:px-1',
       'lg:min-h-9 lg:shrink-0 lg:rounded-xs lg:px-2.5 lg:text-[13.5px] lg:font-medium lg:tracking-[-0.01em] lg:px-3',
       'lg:h-9 lg:w-auto lg:min-w-0',
@@ -199,6 +199,7 @@ export function FloatingPillNav({
         aria-label="Primary"
         className={cn(
           'group/dock fixed left-1/2 z-(--z-dock) -translate-x-1/2',
+          (mobileMenuOpen || paletteOpen) && 'max-lg:z-(--z-palette)',
           'max-lg:top-(--dock-inset-top) max-lg:w-[min(calc(100%-16px-env(safe-area-inset-left)-env(safe-area-inset-right)),460px)]',
           'lg:top-(--dock-inset-top) lg:w-[min(calc(100%-2*var(--page-gutter)),var(--page-max))]',
         )}
@@ -223,7 +224,7 @@ export function FloatingPillNav({
           }}
           className={cn(
             'glass relative isolate flex items-center transition-colors duration-150',
-            'max-lg:h-12 max-lg:gap-2 max-lg:rounded-xs max-lg:border max-lg:border-line-strong/85 max-lg:bg-surface-solid! max-lg:px-2 max-lg:py-0 max-lg:shadow-[0_1px_2px_var(--theme-shadow-soft),0_12px_30px_var(--theme-shadow-strong),inset_0_1px_0_var(--theme-highlight)] dark:max-lg:bg-[color-mix(in_srgb,var(--theme-ink)_10%,var(--theme-surface-solid))]!',
+            'max-lg:h-14 max-lg:gap-2 max-lg:rounded-xs max-lg:border max-lg:border-line-strong max-lg:bg-surface-solid! max-lg:px-2.5 max-lg:py-0 max-lg:shadow-[0_1px_2px_var(--theme-shadow-soft),0_12px_30px_var(--theme-shadow-strong),inset_0_1px_0_var(--theme-highlight)] dark:max-lg:bg-[color-mix(in_srgb,var(--theme-ink)_7%,var(--theme-surface-solid))]!',
             'lg:grid lg:h-(--dock-height) lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:justify-between lg:gap-3 lg:rounded-xs lg:border lg:border-line-strong/80 lg:px-3.5 lg:py-1 xl:gap-4 xl:px-5',
             'lg:shadow-[0_1px_2px_var(--theme-shadow-soft),0_12px_32px_var(--theme-shadow),inset_0_1px_0_var(--theme-highlight)]',
           )}
@@ -268,7 +269,7 @@ export function FloatingPillNav({
             {...hoverProps('home')}
           >
             <span
-              className="relative grid h-7 w-7 min-h-7 min-w-7 shrink-0 place-items-center overflow-hidden rounded-full lg:h-7 lg:w-7 lg:min-h-7 lg:min-w-7"
+              className="relative grid h-8 w-8 min-h-8 min-w-8 shrink-0 place-items-center overflow-hidden rounded-full lg:h-7 lg:w-7 lg:min-h-7 lg:min-w-7"
               aria-hidden="true"
             >
               <Monogram
@@ -277,12 +278,12 @@ export function FloatingPillNav({
                 alt={identity.fullName}
                 showDot={false}
                 circular
-                className="size-7 rounded-full overflow-hidden transition-transform duration-300 ease-trace group-hover/mark:-translate-y-px lg:size-7"
+                className="size-8 rounded-full overflow-hidden transition-transform duration-300 ease-trace group-hover/mark:-translate-y-px lg:size-7"
               />
             </span>
             <span
               className={cn(
-                'relative z-1 inline-block max-w-[min(42vw,11rem)] shrink-0 truncate whitespace-nowrap text-[13.5px] font-semibold tracking-[-0.015em] lg:max-w-none lg:text-[14px]',
+                'relative z-1 inline-block max-w-[min(45vw,12rem)] shrink-0 truncate whitespace-nowrap text-[14.5px] font-semibold tracking-[-0.015em] lg:max-w-none lg:text-[14px]',
                 current === 'home' ? 'text-foreground' : 'text-foreground/90',
               )}
             >
@@ -364,11 +365,11 @@ export function FloatingPillNav({
               aria-keyshortcuts="Meta+K Control+K /"
               onClick={() => onOpenCommandPalette('search')}
               className={cn(
-                'pressable relative inline-flex h-9 min-h-9 w-9 min-w-9 shrink-0 items-center justify-center whitespace-nowrap rounded-xs border border-line bg-transparent text-ink-soft outline-hidden hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                'pressable relative inline-flex h-9.5 min-h-9.5 w-9.5 min-w-9.5 shrink-0 items-center justify-center whitespace-nowrap rounded-xs border border-line bg-transparent text-ink-soft outline-hidden hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                 'lg:h-8 lg:min-h-8 lg:w-auto lg:min-w-0 lg:gap-2 lg:rounded-xs lg:border-line lg:bg-[color-mix(in_srgb,var(--theme-ink)_4%,transparent)] lg:px-2.5 lg:hover:border-line-strong lg:hover:bg-[color-mix(in_srgb,var(--theme-ink)_7%,transparent)]',
               )}
             >
-              <SearchIcon className="h-4 w-4 shrink-0" />
+              <SearchIcon className="size-4.5 shrink-0 lg:size-4" />
               <span className="hidden text-[13px] text-muted-foreground lg:inline">
                 {messages.nav.searchPlaceholder}
               </span>
@@ -377,16 +378,16 @@ export function FloatingPillNav({
               </kbd>
             </button>
 
-            <ThemeAccentPopover className="h-9 w-9 min-h-9 min-w-9 shrink-0 lg:h-8 lg:w-8 lg:min-h-8 lg:min-w-8" />
+            <ThemeAccentPopover className="h-9.5 w-9.5 min-h-9.5 min-w-9.5 shrink-0 lg:h-8 lg:w-8 lg:min-h-8 lg:min-w-8" />
 
             <DialogPrimitive.Root open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <DialogPrimitive.Trigger asChild>
                 <button
                   type="button"
                   aria-label={locale === 'bn' ? 'মেনু খুলুন' : 'Open menu'}
-                  className="pressable inline-flex h-9 min-h-9 w-9 min-w-9 shrink-0 items-center justify-center rounded-xs border border-line bg-transparent text-ink-soft outline-hidden transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:hidden"
+                  className="pressable inline-flex h-9.5 min-h-9.5 w-9.5 min-w-9.5 shrink-0 items-center justify-center rounded-xs border border-line bg-transparent text-ink-soft outline-hidden transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:hidden"
                 >
-                  <Menu className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <Menu className="size-4.5 shrink-0" aria-hidden="true" />
                 </button>
               </DialogPrimitive.Trigger>
               <DialogPrimitive.Portal>
@@ -400,7 +401,7 @@ export function FloatingPillNav({
                   data-slot="mobile-menu-panel"
                   aria-hidden={!mobileMenuOpen}
                   inert={!mobileMenuOpen}
-                  className="glass fixed top-[calc(var(--mobile-nav-bottom,calc(env(safe-area-inset-top)+56px))-1px)] right-(--mobile-nav-right,8px) left-auto! z-(--z-palette) flex max-h-[calc(100dvh-6rem)] w-[min(calc(100vw-24px),280px)] flex-col overflow-y-auto rounded-xs rounded-t-none border border-line-strong bg-surface-solid! p-1.5 pb-[calc(12px+env(safe-area-inset-bottom))] text-foreground shadow-raised outline-hidden data-[state=closed]:pointer-events-none"
+                  className="glass fixed top-[calc(var(--mobile-nav-bottom,calc(env(safe-area-inset-top)+64px))-1px)] right-(--mobile-nav-right,8px) left-auto! z-(--z-palette) flex max-h-[calc(100dvh-6rem)] w-[min(calc(100vw-24px),264px)] flex-col overflow-y-auto rounded-xs rounded-t-none border border-line-strong bg-surface-solid! p-1.5 pb-[calc(12px+env(safe-area-inset-bottom))] text-foreground shadow-raised outline-hidden data-[state=closed]:pointer-events-none dark:bg-[color-mix(in_srgb,var(--theme-ink)_7%,var(--theme-surface-solid))]!"
                 >
                   <div className="flex items-start justify-between gap-2 border-b border-line px-2.5 py-1.5">
                     <div className="min-w-0">
@@ -463,7 +464,7 @@ export function FloatingPillNav({
                       href="https://wa.me/8801571527837"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="pressable flex h-8 min-h-8 items-center gap-2 rounded-xs border border-line bg-surface-solid px-2.5 text-xs font-medium text-foreground no-underline outline-hidden transition-colors hover:border-line-strong focus-visible:outline-2 focus-visible:outline-ring"
+                      className="pressable flex h-8 min-h-8 items-center gap-2 rounded-xs border border-line bg-transparent px-2.5 text-xs font-medium text-foreground no-underline outline-hidden transition-colors hover:border-line-strong hover:bg-[color-mix(in_srgb,var(--theme-ink)_4%,transparent)] focus-visible:outline-2 focus-visible:outline-ring"
                     >
                       <MessageCircle
                         className="size-4 shrink-0 text-primary-text"
@@ -477,7 +478,7 @@ export function FloatingPillNav({
                     </a>
                     <a
                       href="mailto:sahabulislamsifat@gmail.com"
-                      className="pressable flex h-8 min-h-8 min-w-0 items-center gap-2 rounded-xs border border-line bg-surface-solid px-2.5 text-xs font-medium text-foreground no-underline outline-hidden transition-colors hover:border-line-strong focus-visible:outline-2 focus-visible:outline-ring"
+                      className="pressable flex h-8 min-h-8 min-w-0 items-center gap-2 rounded-xs border border-line bg-transparent px-2.5 text-xs font-medium text-foreground no-underline outline-hidden transition-colors hover:border-line-strong hover:bg-[color-mix(in_srgb,var(--theme-ink)_4%,transparent)] focus-visible:outline-2 focus-visible:outline-ring"
                     >
                       <Mail className="size-4 shrink-0 text-primary-text" aria-hidden="true" />
                       <span className="min-w-0 truncate">sahabulislamsifat@gmail.com</span>

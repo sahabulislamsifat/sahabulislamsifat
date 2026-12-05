@@ -157,7 +157,7 @@ function SelectionHighlight({ targetId, resetKey }: { targetId: string | null; r
       ref={ref}
       aria-hidden="true"
       data-slot="palette-highlight"
-      className="pointer-events-none absolute inset-x-2 top-0 rounded-xs bg-[color-mix(in_srgb,var(--theme-ink)_7%,transparent)] opacity-0 transition-[translate,height,opacity] duration-200 ease-trace data-instant:transition-none motion-reduce:transition-none"
+      className="pointer-events-none absolute inset-x-1.5 top-0 rounded-xs bg-[color-mix(in_srgb,var(--theme-ink)_7%,transparent)] opacity-0 transition-[translate,height,opacity] duration-200 ease-trace data-instant:transition-none motion-reduce:transition-none lg:inset-x-2"
     />
   );
 }
@@ -197,11 +197,11 @@ function PaletteSection({
           if (event.pointerType === 'mouse' && !active) onHover(item.id);
         }}
         onClick={(event) => onRun(item, event.currentTarget)}
-        className="group/option @container relative flex min-h-9 cursor-default items-center gap-2 rounded-xs px-2.5 py-1.5 text-[12.5px] select-none lg:min-h-12 lg:gap-3 lg:px-3 lg:py-2 lg:text-[15px]"
+        className="group/option @container relative flex min-h-10 cursor-default items-center gap-2.5 rounded-xs px-2.5 py-1.5 text-[13px] select-none lg:min-h-12 lg:gap-3 lg:px-3 lg:py-2 lg:text-[15px]"
       >
         <span
           className={cn(
-            'grid size-8 shrink-0 place-items-center rounded-xs text-ink-soft transition-[background-color,color,box-shadow] duration-200 ease-trace',
+            'grid size-7 shrink-0 place-items-center rounded-xs text-ink-soft transition-[background-color,color,box-shadow] duration-200 ease-trace max-lg:[&_svg]:size-3.5 lg:size-8',
             active
               ? 'bg-surface-raised text-primary-text shadow-raised'
               : 'bg-[color-mix(in_srgb,var(--theme-ink)_5%,transparent)]',
@@ -214,7 +214,7 @@ function PaletteSection({
           <span
             className={cn(
               'truncate font-medium tracking-[-0.01em]',
-              item.command && 'font-mono text-[14px] tracking-normal',
+              item.command && 'font-mono text-[13px] tracking-normal lg:text-[14px]',
             )}
           >
             {item.command ? (
@@ -225,7 +225,9 @@ function PaletteSection({
             {item.label}
           </span>
           {item.detail ? (
-            <span className="truncate text-[13px] text-muted-foreground">{item.detail}</span>
+            <span className="truncate text-[11.5px] text-muted-foreground lg:text-[13px]">
+              {item.detail}
+            </span>
           ) : null}
         </span>
         {item.checked ? <CheckIcon className="size-4 shrink-0 text-primary-text" /> : null}
@@ -254,7 +256,7 @@ function PaletteSection({
                   : 'Open ↗'
                 : item.stayOpen
                   ? isBn
-                    ? 'প্রয়োগ'
+                    ? 'প্রয়োগ'
                     : 'Apply'
                   : isBn
                     ? 'যান'
@@ -268,7 +270,11 @@ function PaletteSection({
   if (!group) return <>{options}</>;
   const groupLabel = messages.palette.groups[group] ?? group;
   return (
-    <div role="group" aria-labelledby={headingId} className="pb-1.5 not-first:pt-1.5">
+    <div
+      role="group"
+      aria-labelledby={headingId}
+      className="pb-1 not-first:pt-1 lg:pb-1.5 lg:not-first:pt-1.5"
+    >
       <div
         id={headingId}
         className="mono-label px-2.5 pt-1.5 pb-1 text-[10px] text-muted-foreground lg:px-3 lg:pt-2 lg:pb-1.5 lg:text-[11px]"
@@ -476,8 +482,8 @@ export function CommandPalette({
         id: 'page-story',
         group: 'Pages',
         label: messages.nav.story,
-        detail: isBn ? 'ইঞ্জিনিয়ারিং গল্প ও শিক্ষাজীবন' : 'Engineering narrative & craft',
-        keywords: 'about background narrative story পরিচয়',
+        detail: isBn ? 'ইঞ্জিনিয়ারিং গল্প ও শিক্ষাজীবন' : 'Engineering narrative & craft',
+        keywords: 'about background narrative story পরিচয়',
         icon: <StoryIcon />,
         action: { type: 'route', href: '/story' },
       },
@@ -503,7 +509,7 @@ export function CommandPalette({
         id: 'page-notes',
         group: 'Pages',
         label: messages.nav.notes,
-        detail: isBn ? 'ইঞ্জিনিয়ারিং নোটস ও গবেষণা' : 'Engineering notes & explorations',
+        detail: isBn ? 'ইঞ্জিনিয়ারিং নোটস ও গবেষণা' : 'Engineering notes & explorations',
         keywords: 'field notes writing essays blog নোটস',
         icon: <NotesIcon />,
         action: { type: 'route', href: '/notes' },
@@ -584,7 +590,7 @@ export function CommandPalette({
         icon: (
           <span
             aria-hidden="true"
-            className="m-[3px] size-3.5 rounded-xs shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]"
+            className="m-0.75 size-3.5 rounded-xs shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]"
             style={{
               background: resolvedTheme === 'dark' ? opt.darkSwatch : opt.swatch,
             }}
@@ -834,12 +840,10 @@ export function CommandPalette({
     >
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay
-          forceMount
           data-slot="command-palette-backdrop"
-          className="fixed inset-0 z-(--z-palette) bg-[rgb(0_0_0/0.2)] dark:bg-[rgb(0_0_0/0.5)]"
+          className="fixed inset-0 z-(--z-overlay) bg-black/35 max-lg:backdrop-blur-none! lg:z-(--z-palette) lg:bg-[rgb(0_0_0/0.2)] dark:lg:bg-[rgb(0_0_0/0.5)]"
         />
         <DialogPrimitive.Content
-          forceMount
           data-slot="command-palette"
           data-material="glass"
           data-mode={mode}
@@ -857,9 +861,9 @@ export function CommandPalette({
             }
           }}
           className={cn(
-            'glass fixed z-(--z-palette) flex flex-col overflow-hidden bg-surface-solid! text-foreground outline-hidden',
-            'top-[calc(var(--mobile-nav-bottom,calc(env(safe-area-inset-top)+52px))-1px)] right-[var(--mobile-nav-right,10px)] left-[var(--mobile-nav-left,10px)] max-h-[54dvh] translate-x-0 translate-y-0 rounded-xs rounded-t-none pb-[calc(12px+env(safe-area-inset-bottom))] data-[state=closed]:pointer-events-none',
-            'lg:right-auto lg:bottom-auto lg:top-[max(12vh,88px)] lg:left-[calc(50%-min(320px,50vw-16px))] lg:max-h-[min(560px,76vh)] lg:w-[min(640px,calc(100vw-32px))] lg:rounded-xs lg:pb-0',
+            'glass fixed z-(--z-palette) flex flex-col overflow-hidden text-foreground outline-hidden',
+            'max-lg:top-[calc(var(--mobile-nav-bottom,calc(env(safe-area-inset-top)+64px))-1px)] max-lg:right-(--mobile-nav-right,8px) max-lg:left-(--mobile-nav-left,8px) max-lg:max-h-[min(56dvh,420px)] max-lg:translate-x-0 max-lg:translate-y-0 max-lg:rounded-xs max-lg:rounded-t-none max-lg:border max-lg:border-line-strong max-lg:bg-surface-solid! max-lg:pb-[calc(10px+env(safe-area-inset-bottom))] max-lg:shadow-raised dark:max-lg:bg-[color-mix(in_srgb,var(--theme-ink)_7%,var(--theme-surface-solid))]!',
+            'lg:right-auto lg:bottom-auto lg:top-[max(12vh,88px)] lg:left-[calc(50%-min(320px,50vw-16px))] lg:max-h-[min(560px,76vh)] lg:w-[min(640px,calc(100vw-32px))] lg:rounded-xs lg:bg-[color-mix(in_srgb,var(--theme-surface-solid)_90%,transparent)]! lg:pb-0',
           )}
         >
           <VisuallyHidden.Root>
@@ -874,7 +878,7 @@ export function CommandPalette({
           </VisuallyHidden.Root>
 
           {/* Input Row */}
-          <div className="relative flex shrink-0 items-center gap-2 border-b border-line px-3 py-1 lg:gap-3 lg:px-5">
+          <div className="relative flex shrink-0 items-center gap-2.5 border-b border-line px-3.5 py-0.5 lg:gap-3 lg:px-5 lg:py-1">
             <span className="relative grid size-5 shrink-0 place-items-center" aria-hidden="true">
               <SearchIcon
                 className={cn(
@@ -917,8 +921,8 @@ export function CommandPalette({
                 else onSearchKeyDown(event);
               }}
               className={cn(
-                'h-10 min-w-0 flex-1 border-0 bg-transparent text-[16px] text-foreground outline-hidden placeholder:text-muted-foreground lg:text-sm',
-                terminal ? 'font-mono caret-[var(--theme-accent-line)]' : 'tracking-[-0.01em]',
+                'h-11 min-w-0 flex-1 border-0 bg-transparent text-base text-foreground outline-hidden placeholder:text-muted-foreground lg:h-14 lg:text-sm',
+                terminal ? 'font-mono caret-primary-line' : 'tracking-[-0.01em]',
               )}
             />
 
@@ -957,14 +961,11 @@ export function CommandPalette({
                 data-slot="palette-terminal"
                 data-lenis-prevent=""
                 onClick={() => inputRef.current?.focus({ preventScroll: true })}
-                className="h-[min(340px,48dvh)] min-h-0 overflow-y-auto overscroll-contain px-3 py-3 font-mono text-[13px] leading-[1.65] lg:px-5 lg:py-4"
+                className="h-[min(340px,42dvh)] min-h-0 overflow-y-auto overscroll-contain px-4 py-3 font-mono text-[12.5px] leading-[1.6] lg:h-[min(340px,48dvh)] lg:px-5 lg:py-4 lg:text-[13px] lg:leading-[1.65]"
               >
                 {log.map((line) =>
                   line.kind === 'cmd' ? (
-                    <p
-                      key={line.id}
-                      className="m-0 mt-2 text-foreground [overflow-wrap:anywhere] first:mt-0"
-                    >
+                    <p key={line.id} className="m-0 mt-2 text-foreground wrap-anywhere first:mt-0">
                       <span aria-hidden="true" className="text-primary-text">
                         ❯{' '}
                       </span>
@@ -975,7 +976,7 @@ export function CommandPalette({
                     <p
                       key={line.id}
                       className={cn(
-                        'm-0 whitespace-pre-wrap [overflow-wrap:anywhere]',
+                        'm-0 whitespace-pre-wrap wrap-anywhere',
                         line.kind === 'out' && 'text-ink-soft',
                         line.kind === 'muted' && 'text-muted-foreground',
                         line.kind === 'error' && 'text-destructive',
@@ -988,7 +989,7 @@ export function CommandPalette({
                 )}
               </div>
 
-              <div className="flex shrink-0 flex-wrap gap-1.5 border-t border-line px-3 py-2.5">
+              <div className="flex shrink-0 flex-wrap gap-1 border-t border-line px-2.5 py-2 lg:gap-1.5 lg:px-3 lg:py-2.5">
                 {TERMINAL_QUICK_COMMANDS.map((cmd) => (
                   <button
                     key={cmd}
@@ -997,7 +998,7 @@ export function CommandPalette({
                       executeTerminal(cmd);
                       inputRef.current?.focus({ preventScroll: true });
                     }}
-                    className="pressable min-h-9 rounded-xs border-0 bg-transparent px-2.5 font-mono text-[12px] text-muted-foreground outline-hidden transition-[background-color,color,scale] duration-200 focus-visible:outline-2 focus-visible:outline-ring pointer-fine:hover:bg-[color-mix(in_srgb,var(--theme-ink)_6%,transparent)] pointer-fine:hover:text-foreground max-lg:min-h-9"
+                    className="pressable min-h-8 rounded-xs border-0 bg-transparent px-2.5 font-mono text-[11.5px] text-muted-foreground outline-hidden transition-[background-color,color,scale] duration-200 focus-visible:outline-2 focus-visible:outline-ring pointer-fine:hover:bg-[color-mix(in_srgb,var(--theme-ink)_6%,transparent)] pointer-fine:hover:text-foreground lg:min-h-9 lg:px-3 lg:text-[12px]"
                   >
                     <span className="sr-only">Run </span>
                     {cmd}
@@ -1013,7 +1014,7 @@ export function CommandPalette({
               role="listbox"
               aria-label="Results"
               tabIndex={-1}
-              className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-py-2 p-2"
+              className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-py-2 p-1.5 lg:p-2"
             >
               <SelectionHighlight
                 targetId={activeItem ? `${optionPrefix}-${activeItem.id}` : null}
@@ -1031,8 +1032,8 @@ export function CommandPalette({
                 />
               ))}
               {flat.length === 0 ? (
-                <div className="grid justify-items-center gap-1.5 px-4 py-8 text-center lg:px-6 lg:py-12">
-                  <p className="m-0 text-[13px] font-medium lg:text-[15px]">
+                <div className="grid justify-items-center gap-1.5 px-6 py-10 text-center lg:py-12">
+                  <p className="m-0 text-[14px] font-medium lg:text-[15px]">
                     {messages.palette.noMatches} &ldquo;{trimmedQuery}&rdquo;
                   </p>
                   <p className="m-0 text-xs text-muted-foreground lg:text-sm">
